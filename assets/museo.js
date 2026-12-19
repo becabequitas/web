@@ -237,7 +237,7 @@
 
   // Mueble de madera (frente = foto MUEBLE DE MADERA recortada)
   // ry: giro del mueble · front/top: fotos del frente y de la tapa · inner: lo que va encima (coordenadas del mueble)
-  M.chest = ({ x = 0, z = 0, ry = 0, w = 560, h = 280, d = 200, attrs = '', inner = '', side = 'chest-side', inset = 16, back = true,
+  M.chest = ({ x = 0, z = 0, ry = 0, w = 560, h = 280, d = 200, attrs = '', inner = '', side = 'chest-side', inset = 16, back = true, cls = '',
     front = 'assets/img/mueble-frente.png', top = 'assets/img/mueble-tapa.jpg' } = {}) => {
     const P = M.plane;
     let s = '';
@@ -247,12 +247,12 @@
     s += P(side, { w: d, h: h - 30, x: w / 2 - inset, y: -h / 2 + 15, ry: 90 });
     s += P(side, { w: d, h: h - 30, x: -w / 2 + inset, y: -h / 2 + 15, ry: -90 });
     s += P('chest-top', { w: w - 4, h: d + 8, y: -h, rx: 90, img: img(top) });
-    return P('chest', { x, y: FLOOR, z, ry }, s + inner, attrs);
+    return P(('chest ' + cls).trim(), { x, y: FLOOR, z, ry }, s + inner, attrs);
   };
 
   // Aparador de madera (foto APARADOR MADERA) con la cala blanca a la izquierda y un hueco a la derecha para una pieza 3D
   M.APARADOR = { w: 540, h: 238, d: 150 };
-  M.aparador = ({ x = 0, z = 0, ry = 0, pieza = {}, attrs = '' } = {}) => {
+  M.aparador = ({ x = 0, z = 0, ry = 0, pieza = {}, attrs = '', cls = '' } = {}) => {
     const P = M.plane, { w, h, d } = M.APARADOR, top = -h;
     // (un solo plano, paralelo al frente: los planos cruzados confunden a Chrome al ordenar el frente)
     let s = P('plant', { w: 120, h: 216, x: -w / 2 + 95, y: top - 108, z: 20, img: img('assets/img/plantas/cala.svg') });
@@ -263,9 +263,19 @@
     } else {
       s += P('ceramic-slot', { w: 130, h: 175, x: w / 2 - 110, y: top - 88, z: 20, img: img('assets/img/ceramica-hueco.svg') });
     }
-    return M.chest({ x, z, ry, w, h, d, attrs, inner: s, side: 'apa-side', inset: 0, back: false,
+    return M.chest({ x, z, ry, w, h, d, attrs, inner: s, cls, side: 'apa-side', inset: 0, back: false,
       front: 'assets/img/aparador-frente.png', top: 'assets/img/aparador-tapa.jpg' });
   };
+
+  // Grafiti en blanco con trazos de tag (líneas largas que cruzan y la punta en «V», como en la foto TIPOGRAFÍA GRAFITI)
+  M.grafitiHTML = (lines = []) => `<div class="grafiti">`
+    + `<svg class="trazo" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">`
+    + `<path d="M6 262 L28 261" stroke-width="7"/><path d="M42 260 C 300 252, 640 242, 972 226" stroke-width="6"/>`
+    + `<path d="M60 330 C 250 290, 420 282, 560 284 C 720 286, 860 298, 994 326 C 900 306, 800 300, 700 300" stroke-width="7"/>`
+    + `<path d="M560 284 C 590 304, 606 336, 612 372 C 628 334, 668 308, 760 296" stroke-width="7"/>`
+    + `<path d="M600 -18 C 700 -46, 820 -50, 900 -26" stroke-width="5"/><path d="M914 -40 L934 -44" stroke-width="5"/>`
+    + `<path d="M930 130 l22 -4 M936 146 l20 -4" stroke-width="5"/>`
+    + `</svg>${lines.map((l, i) => `<span class="l${i + 1}">${M.esc(l)}</span>`).join('')}</div>`;
 
   // Cintas amarillas de obra cruzando una pared (z: la pared)
   M.CINTA_TXT = 'Precaución · Obras · No pasar';

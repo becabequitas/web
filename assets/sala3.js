@@ -2,6 +2,7 @@
    Sala III · cuadros «nostalgia // no te sulfures»
    Pared central: en obras (cintas amarillas y grafiti) o 8 cuadros cuando abra
    Pared izquierda: vuelta a la Sala II · Pared derecha: paso a la Sala IV
+   Pared de detrás: aparador de madera con una cala blanca y un hueco para una pieza de cerámica en 3D
    ========================================================== */
 (function () {
   const M = window.Museo, C = window.CONTENIDO || {};
@@ -14,6 +15,8 @@
     sala2:     { x: -1130, y: 40,  z: -300, yaw: -90, pitch: 0 },
     sala4:     { x: 1130,  y: 40,  z: -300, yaw: 90,  pitch: 0 },
   };
+  // darse la vuelta para ver el aparador de la pared de detrás
+  const VISTAS = { aparador: { name: 'Aparador', sub: 'Pared de detrás', pose: { x: 0, y: 30, z: 390, yaw: 180, pitch: -8 } } };
   const TARGETS = [
     { id: 'sala2',     name: '← Sala II', sub: 'qui sóc' },
     { id: 'nostalgia', name: 'nostalgia // no te sulfures', sub: (C.sala3 || {}).enObras ? 'En obras' : 'Pared central' },
@@ -31,6 +34,11 @@
     h += P('m-wall', { w: 2000, h: 1000, z: -1000 }, skirt + ring, 'data-target="nostalgia"');
     h += M.door({ side: 'left', target: 'sala2', label: '← Sala II' });
     h += M.door({ side: 'right', target: 'sala4', label: 'Sala IV →' });
+
+    // pared de detrás (solo se ve desde dentro: la cámara entra a la sala por aquí) con el aparador
+    h += P('m-wall solo-dentro', { w: 2000, h: 1000, z: 1000, ry: 180 }, skirt);
+    [-300, 300].forEach(x => { h += P('m-pool m-glow solo-dentro', { w: 560, h: 640, x, y: -170, z: 998, ry: 180 }); });
+    h += M.aparador({ x: 0, z: 1000 - M.APARADOR.d / 2 - 14, ry: 180, pieza: (C.sala3 || {}).aparador, attrs: 'data-target="aparador"', cls: 'solo-dentro' });
 
     // luces
     [-690, -230, 230, 690].forEach(x => { h += P('m-pool m-glow', { w: 560, h: 640, x, y: -170, z: -998 }); });
@@ -53,7 +61,7 @@
     const S3 = C.sala3 || {};
     if (S3.enObras) {
       const g = S3.grafiti || [];
-      h += P('', { w: 1500, h: 460, y: -40, z: -995 }, `<div class="grafiti">${g.map((l, i) => `<span class="l${i + 1}">${M.esc(l)}</span>`).join('')}</div>`, 'data-target="nostalgia"');
+      h += P('', { w: 1500, h: 460, y: -40, z: -995 }, M.grafitiHTML(g), 'data-target="nostalgia"');
       h += M.cintas(-993);
       return h;
     }
@@ -70,5 +78,5 @@
 
   // sentada en el banco, mirando a los cuadros
   const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
-  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3', seat: SEAT, mesita: MESITA }), POSES };
+  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3', seat: SEAT, mesita: MESITA, vistas: VISTAS }), POSES };
 })();

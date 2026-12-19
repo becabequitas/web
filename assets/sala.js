@@ -114,12 +114,15 @@
 
     // chips
     const MESA = def.mesita;  // { x, z } de la mesita de las pegatinas
-    const chipList = [...TARGETS, ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : [])];
+    // vistas: girarse a mirar algo de la sala sin salir de ella, p. ej. { aparador: { pose, name, sub } }
+    const VISTAS = def.vistas || {};
+    const chipList = [...TARGETS, ...Object.entries(VISTAS).map(([id, v]) => ({ id, name: v.name, sub: v.sub })),
+      ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : [])];
     chips.innerHTML = chipList.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
     const chipEls = [...chips.children];
     if (hint) hint.textContent = hints.normal;
     chipEls.forEach(c => {
-      c.addEventListener('click', () => pick(c.dataset.pick));
+      c.addEventListener('click', () => pick(c.dataset.pick, true));
       c.addEventListener('pointerenter', () => setHot(c.dataset.pick));
       c.addEventListener('pointerleave', () => setHot(null));
       c.addEventListener('focus', () => setHot(c.dataset.pick));
@@ -198,8 +201,26 @@
       if (sit && onSeat) onSeat();
     }
     addEventListener('keydown', e => {
-      if (e.key === 'Escape' && seated && !document.querySelector('.zoom.on, .tv-wrap.on')) goSeat(false);
+      if (e.key !== 'Escape' || document.querySelector('.zoom.on, .tv-wrap.on')) return;
+      if (seated) goSeat(false); else if (vista) goVista(vista);
     });
+
+    // girarse hacia una vista y volver (el botón cambia a «Volver»)
+    let vista = null;
+    function setVistaUI() {
+      chipEls.forEach(c => { const v = VISTAS[c.dataset.pick]; if (v) c.innerHTML = vista === c.dataset.pick ? '<b>Volver</b><span>A la sala</span>' : `<b>${v.name}</b><span>${v.sub}</span>`; });
+    }
+    async function goVista(id) {
+      if (!enabled || flying) return;
+      flying = true; setHot(null);
+      const from = current(); off.yaw = offT.yaw = 0; off.pitch = offT.pitch = 0; par.x = par.y = 0; base = from;
+      if (seated) { seated = false; setSeatUI(); }
+      const back = vista === id;
+      vista = back ? null : id; setVistaUI();
+      await M.tween(back ? 1100 : 1300, t => { base = M.mixPose(from, back ? POSES.overview : VISTAS[id].pose, t); });
+      flying = false;
+      if (!back && onHot) onHot(id);
+    }
 
     // acercarse a la mesita y abrir la pegatina; al cerrarla, la cámara vuelve
     async function goMesita() {
@@ -218,8 +239,10 @@
       if (window.Guia && Guia.sticker) Guia.sticker(back); else back();
     }
 
-    async function pick(id) {
-      if (id === 'banco') return goSeat(!seated);
+    async function pick(id, fromChip) {
+      if (VISTAS[id]) return (fromChip || vista !== id) ? goVista(id) : undefined;
+      if (vista && id !== 'banco' && id !== 'mesita') { vista = null; setVistaUI(); }
+      if (id === 'banco') { if (vista) { vista = null; setVistaUI(); } return goSeat(!seated); }
       if (id === 'mesita') return goMesita();
       if (!enabled || flying || !POSES[id]) return;
       flying = true; setHot(id); seated = false;
@@ -246,13 +269,16 @@
       if (interactive) enable(true);
     }
 
-    let last = performance.now();
+    let last = performance.now(), wasOut = null;
     (function loop(now) {
       const dt = Math.min(64, now - last); last = now;
       const k = M.reduce ? 1 : 1 - Math.pow(1 - 0.1, dt / 16.7);
       off.yaw += (offT.yaw - off.yaw) * k; off.pitch += (offT.pitch - off.pitch) * k;
       if (!M.reduce && !flying) { par.x += (parT.x - par.x) * k * 0.6; par.y += (parT.y - par.y) * k * 0.6; }
-      cam.apply(current());
+      const pose = current();
+      const fuera = pose.z > 985;
+      if (fuera !== wasOut) { wasOut = fuera; world.classList.toggle('fuera', fuera); }
+      cam.apply(pose);
       requestAnimationFrame(loop);
     })(last);
 
