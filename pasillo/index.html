@@ -23,10 +23,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/museo.css?v=202612192236">
+<link rel="stylesheet" href="../assets/museo.css?v=202612192243">
 <style>
   #track{width:1px;pointer-events:none}
   #ficha{position:fixed;z-index:20;left:max(20px,env(safe-area-inset-left,0px));bottom:max(26px,env(safe-area-inset-bottom,0px));max-width:min(520px,calc(100vw - 40px));pointer-events:none;transition:opacity .4s}
+  #ficha .act{pointer-events:auto;margin-top:14px;display:none}
+  #ficha.has-act .act{display:inline-flex}
+  [data-photo]{cursor:zoom-in}
+  .detail [data-photo]{cursor:default}
   #ficha::before{content:"";position:absolute;z-index:-1;inset:-40px -120px -40px -60px;background:radial-gradient(ellipse at 30% 60%,rgba(0,0,70,.75),rgba(0,0,70,0) 70%)}
   #ficha .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ice)}
   #ficha h2{color:var(--on-wall);font-family:var(--f-display);font-weight:400;font-size:clamp(36px,4.6vw,60px);line-height:1;margin:8px 0 10px;text-wrap:balance}
@@ -62,13 +66,13 @@
     <a data-route="sala2" href="../sala-2/">Sala II</a>
   </nav>
 </header>
-<div id="ficha" aria-live="polite"><div class="k"></div><h2></h2><p></p></div>
+<div id="ficha" aria-live="polite"><div class="k"></div><h2></h2><p></p><button type="button" class="chip act" id="ficha-act"><b>Ver de cerca</b><span>Pincha la foto o aquí</span></button></div>
 <div id="progress" aria-hidden="true"></div>
 <button type="button" class="chip" id="cta"><b>Entrar en la Sala II</b><span>Siguiente sala →</span></button>
 <div id="veil"></div>
 
-<script src="../assets/contenido.js?v=202612192236"></script>
-<script src="../assets/museo.js?v=202612192236"></script>
+<script src="../assets/contenido.js?v=202612192243"></script>
+<script src="../assets/museo.js?v=202612192243"></script>
 <script>
 (() => {
   const M = Museo, P = M.plane, $ = s => document.querySelector(s);
@@ -102,14 +106,16 @@
   h += P('m-wall side', { w: 2000, h: 1000, x: -1200, z: END_Z - 1000, ry: 90 }, skirt);
   h += P('m-wall side', { w: 2000, h: 1000, x: 1200, z: END_Z - 1000, ry: -90 }, skirt);
   h += P('m-pool', { w: 1800, h: 1800, y: 499, z: END_Z - 900, rx: 90 });
-  // fotografías
+  // fotografías, alternando pared derecha e izquierda
+  const side = i => (i % 2 ? -1 : 1);                 // 1 = derecha, -1 = izquierda
   FOTOS.forEach((f, i) => {
-    const z = Z0 - i * STEP, s = sizes[i];
-    h += P('m-pool m-glow', { w: 900, h: 900, x: 498, y: -190, z, ry: -90 });
-    h += P('', { w: s.w, h: s.h, x: 494, y: -40, z, ry: -90 },
-      M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }));
-    h += P('', { w: 240, h: 110, x: 494, y: -40 + s.h / 2 - 55, z: z + s.w / 2 + 160, ry: -90 },
-      M.cartela({ k: 'Fotografía ' + M.ROMAN[i], t: f.titulo, s: [f.lugar, f.anio].filter(M.has).join(' · ') || '' }));
+    const z = Z0 - i * STEP, s = sizes[i], sd = side(i), ry = -90 * sd;
+    h += P('m-pool m-glow', { w: 900, h: 900, x: 498 * sd, y: -190, z, ry });
+    h += P('', { w: s.w, h: s.h, x: 494 * sd, y: -40, z, ry },
+      M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }), `data-photo="${i}"`);
+    // la cartela queda siempre del lado por el que llegas
+    h += P('', { w: 240, h: 110, x: 494 * sd, y: -40 + s.h / 2 - 55, z: z + s.w / 2 + 160, ry },
+      M.cartela({ k: 'Fotografía ' + M.ROMAN[i], t: f.titulo, s: [f.lugar, f.anio].filter(M.has).join(' · ') || '' }), `data-photo="${i}"`);
   });
   world.innerHTML = h;
 
@@ -120,10 +126,9 @@
   const INTO = { x: 0, y: 40, z: END_Z - 380, yaw: 0, pitch: 0 };
   let stations = [];
 
-  const beats = [{ t: 'start', w: .5 }];
-  FOTOS.forEach((f, i) => { beats.push({ t: 'move', i, w: i ? 1.1 : 1.2 }); beats.push({ t: 'dwell', i, w: 1 }); });
-  beats.push({ t: 'toEnd', w: 1.5 }, { t: 'end', w: .45 });
-  let acc = 0; beats.forEach(b => { b.start = acc; acc += b.w; }); const TOTAL = acc;
+  // recorrido: un paseo continuo por el centro del pasillo (sin paradas obligatorias)
+  const WALK = 3.4, TAIL = .5, TOTAL = WALK + TAIL;   // en pantallas de scroll
+  const photoZ = i => Z0 - i * STEP;
 
   let unitPx, lastW = 0, lastH = 0;
   function layout(force) {
@@ -131,9 +136,10 @@
     if (!force && w === lastW && Math.abs(hh - lastH) < 140) return;
     lastW = w; lastH = hh;
     cam.layout(.62);
+    // vista de detalle de cada foto: de frente y a la distancia justa para verla entera
     stations = FOTOS.map((f, i) => {
-      const s = sizes[i], d = Math.min(cam.fit(s.w + 340, s.h + 120, .8), 940);
-      return { x: 494 - d, y: -40, z: Z0 - i * STEP + 140, yaw: 90, pitch: 0 };
+      const s = sizes[i], d = Math.min(cam.fit(s.w + 340, s.h + 120, .8), 940), sd = side(i);
+      return { x: sd * (494 - d), y: -40, z: photoZ(i) + 60, yaw: 90 * sd, pitch: 0 };
     });
     unitPx = hh * .8;
     track.style.height = Math.round(TOTAL * unitPx + hh) + 'px';
@@ -142,78 +148,111 @@
   progress.innerHTML = FOTOS.map(() => '<i></i>').join('');
   const ticks = [...progress.children];
 
-  const sample = u => {
-    for (let k = 0; k < beats.length; k++) {
-      const b = beats[k];
-      if (u < b.start + b.w || k === beats.length - 1) return { b, t: M.clamp((u - b.start) / b.w) };
-    }
-  };
-
   let target = 0, cur = 0, last = performance.now(), flying = false, flyPose = null, shown = '';
   let par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
-  addEventListener('scroll', () => { target = scrollY; }, { passive: true });
+  // vista de detalle
+  let detail = -1, detailScroll = 0, blend = 0;   // blend: 0 = caminando, 1 = mirando la foto
+  addEventListener('scroll', () => {
+    target = scrollY;
+    if (detail >= 0 && blend > .98 && Math.abs(scrollY - detailScroll) > 60) closeDetail();   // seguir bajando = seguir caminando
+  }, { passive: true });
   addEventListener('resize', () => layout(false));
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { parT.x = e.clientX / innerWidth - .5; parT.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  function poseAt(b, t) {
-    if (b.t === 'start') return START;
-    if (b.t === 'move') {
-      const A = b.i ? stations[b.i - 1] : START, B = stations[b.i], e = M.ease(t);
-      const p = M.mixPose(A, B, e);
-      if (b.i) { const s = Math.sin(Math.PI * t); p.yaw -= 34 * s; p.x = Math.max(-440, p.x - 170 * s); }  // al avanzar mira un poco por el pasillo
-      return p;
-    }
-    if (b.t === 'dwell') { const p = { ...stations[b.i] }; p.z += 30 * (.5 - t); return p; }
-    if (b.t === 'toEnd') return M.mixPose(stations[stations.length - 1], END, M.ease(t));
-    return END;
+  // pose mientras caminas: avanza por el centro, con un leve balanceo y una mirada de reojo a la foto que pasa
+  function walkPose(u) {
+    const w = M.clamp(u / WALK), z = START.z + (END.z - START.z) * w;
+    const p = { x: START.x * (1 - w), y: -20, z, yaw: 0, pitch: 0 };
+    if (!M.reduce) { p.y += Math.sin(z / 95) * 3.2; p.x += Math.sin(z / 190) * 6; }
+    let glance = 0;
+    FOTOS.forEach((f, i) => {
+      const ahead = z - photoZ(i);                       // > 0: la foto aún está delante
+      const k = Math.exp(-Math.pow((ahead - 420) / 330, 2));
+      glance += side(i) * 11 * k;
+    });
+    p.yaw += glance;
+    return p;
+  }
+  function nearest(u) {
+    const z = START.z + (END.z - START.z) * M.clamp(u / WALK);
+    let best = -1, bd = 1e9;
+    FOTOS.forEach((f, i) => { const ahead = z - photoZ(i); if (ahead > -250 && ahead < 950 && Math.abs(ahead - 300) < bd) { bd = Math.abs(ahead - 300); best = i; } });
+    return best;
   }
 
-  function setFicha(key, k, title, sub) {
+  function setFicha(key, k, title, sub, act) {
+    ficha.classList.toggle('has-act', !!act);
+    if (act) { actBtn.innerHTML = act; }
     if (shown === key) return; shown = key;
     ficha.querySelector('.k').textContent = k;
     ficha.querySelector('h2').innerHTML = title;
     ficha.querySelector('p').innerHTML = sub;
   }
+  const actBtn = $('#ficha-act');
+  const fotoSub = f => [f.lugar, f.anio].filter(M.has).map(M.esc).join(' · ') || '<span class="tbd">Lugar · año</span>';
 
   function render() {
-    const { b, t } = sample(cur / unitPx);
-    const pose = flying ? flyPose : poseAt(b, t);
-    cam.apply({ ...pose, yaw: pose.yaw + par.x * 4, pitch: pose.pitch - par.y * 2.5 + (cam.vh > cam.vw * 1.2 ? -5 : 0) });
+    const u = cur / unitPx;
+    let pose = walkPose(u);
+    if (blend > 0 && detail >= 0) pose = M.mixPose(pose, stations[detail], M.ease(blend));
+    if (flying) pose = flyPose;
+    const look = 1 - blend;   // mirando una foto de cerca, el ratón mueve menos la vista
+    cam.apply({ ...pose, yaw: pose.yaw + par.x * (4 + 26 * look), pitch: pose.pitch - par.y * (2.5 + 5 * look) + (cam.vh > cam.vw * 1.2 ? -5 : 0) });
 
-    let active = -1;
-    if (b.t === 'dwell') active = b.i; else if (b.t === 'move' && t > .7) active = b.i;
-    else if (b.t === 'move' && t < .3 && b.i) active = b.i - 1;
-    ticks.forEach((x, k) => x.classList.toggle('on', k === active));
-
-    const atEnd = b.t === 'end' || (b.t === 'toEnd' && t > .75);
-    cta.classList.toggle('on', atEnd && !flying);
-    if (active >= 0) {
-      const f = FOTOS[active];
-      setFicha('f' + active, `Fotografía ${M.ROMAN[active]} / ${M.ROMAN[FOTOS.length - 1]}`, M.tbd(f.titulo, 'Sin título'),
-        [f.lugar, f.anio].filter(M.has).map(M.esc).join(' · ') || '<span class="tbd">Lugar · año</span>');
+    const near = detail >= 0 ? detail : nearest(u);
+    ticks.forEach((x, k) => x.classList.toggle('on', k === near));
+    const atEnd = u > WALK - .25;
+    cta.classList.toggle('on', atEnd && !flying && detail < 0);
+    if (detail >= 0) {
+      const f = FOTOS[detail];
+      setFicha('d' + detail, `Fotografía ${M.ROMAN[detail]} / ${M.ROMAN[FOTOS.length - 1]}`, M.tbd(f.titulo, 'Sin título'), fotoSub(f), '<b>Seguir caminando</b><span>O baja · Esc</span>');
       ficha.style.opacity = 1;
-    } else if (b.t === 'start' || (b.t === 'move' && b.i === 0 && t < .3)) {
-      setFicha('start', 'Sala I → Sala II', 'Pasillo', 'Baja para recorrerlo');
+    } else if (u < .25) {
+      setFicha('start', 'Sala I → Sala II', 'Pasillo', 'Baja para caminar · pincha una foto para verla de cerca');
       ficha.style.opacity = 1;
     } else if (atEnd) {
       setFicha('end', 'Fin del pasillo', 'Sala II', 'Pincha la entrada para pasar');
       ficha.style.opacity = 1;
+    } else if (near >= 0) {
+      const f = FOTOS[near];
+      setFicha('f' + near, `Fotografía ${M.ROMAN[near]} · ${side(near) > 0 ? 'a tu derecha' : 'a tu izquierda'}`, M.tbd(f.titulo, 'Sin título'), fotoSub(f), '<b>Ver de cerca</b><span>Pincha la foto o aquí</span>');
+      ficha.style.opacity = 1;
     } else ficha.style.opacity = 0;
   }
 
+  // ver una foto con detenimiento
+  async function openDetail(i) {
+    if (flying || i < 0 || i >= FOTOS.length) return;
+    if (detail >= 0 && detail !== i) blend = 0;
+    detail = i; detailScroll = scrollY; document.body.classList.add('detail');
+    const b0 = blend;
+    await M.tween(1100 * (1 - b0) + 1, t => { blend = b0 + (1 - b0) * t; });
+  }
+  async function closeDetail() {
+    if (detail < 0) return;
+    const b0 = blend;
+    await M.tween(900 * b0 + 1, t => { blend = b0 * (1 - t); });
+    detail = -1; blend = 0; document.body.classList.remove('detail');
+  }
+  actBtn.addEventListener('click', () => {
+    if (detail >= 0) closeDetail();
+    else { const n = nearest(cur / unitPx); if (n >= 0) openDetail(n); }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && detail >= 0) closeDetail(); });
+
   async function enterNext() {
     if (flying) return;
-    const { b, t } = sample(cur / unitPx);
-    const from = poseAt(b, t);
+    const from = walkPose(cur / unitPx);
     flying = true; flyPose = from; cta.classList.remove('on');
     setTimeout(() => M.go(M.route('sala2')), M.reduce ? 0 : 700);
     await M.tween(1000, e => { flyPose = M.mixPose(from, INTO, e); });
   }
   cta.addEventListener('click', enterNext);
   viewport.addEventListener('click', e => {
+    const ph = e.target.closest('[data-photo]');
+    if (ph) { const i = +ph.dataset.photo; if (detail === i) closeDetail(); else openDetail(i); return; }
     const tEl = e.target.closest('[data-target="sala2"]');
-    const { b } = sample(cur / unitPx);
-    if (tEl && (b.t === 'end' || b.t === 'toEnd')) enterNext();
+    if (tEl && cur / unitPx > WALK - .6 && detail < 0) enterNext();
   });
   viewport.addEventListener('pointermove', e => {
     const d = e.target.closest && e.target.closest('[data-target]');

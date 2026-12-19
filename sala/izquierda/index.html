@@ -22,18 +22,18 @@
 <script>document.documentElement.classList.add('entering')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612192236">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612192243">
 <style>
   .obra-video{flex:1 1 min(520px,100%);min-width:0;max-width:760px}
   .video-ph .tbd{background:transparent}
   .tablon{flex:1 1 min(440px,100%);min-width:0;max-width:620px;display:flex;flex-direction:column;gap:30px}
   /* post-it grande para escribir */
   .postit-form{aspect-ratio:auto;padding:30px 22px 18px;gap:12px;--rot:-1.2deg}
-  .postit-form h2{margin:0;font-family:"Caveat",cursive;font-weight:600;font-size:30px;line-height:1}
+  .postit-form h2{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.01em}
   .postit-form textarea,.postit-form input[type=text]{width:100%;box-sizing:border-box;border:0;border-bottom:1.5px solid rgba(43,37,16,.35);background:transparent;
-    font-family:"Caveat",cursive;font-size:24px;line-height:1.15;color:#2b2510;padding:4px 2px;resize:none;outline:none}
-  .postit-form textarea{min-height:110px;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(43,37,16,.16) 27px 28px);border-bottom:0}
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#2b2510;padding:4px 2px;resize:none;outline:none}
+  .postit-form textarea{min-height:104px;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(43,37,16,.16) 27px 28px);background-position:0 1px;border-bottom:0}
   .postit-form textarea:focus,.postit-form input[type=text]:focus{border-color:#2b2510}
   .postit-form ::placeholder{color:rgba(43,37,16,.5)}
   .pf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -52,11 +52,11 @@
   .pf-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   /* muro de notas */
   .notas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px;padding-top:6px}
-  .notas .postit blockquote{font-size:20px}
-  .notas-vacio{grid-column:1/-1;font-family:"Caveat",cursive;font-size:24px;color:var(--on-wall-2);text-align:center;padding:10px 0}
+  .notas .postit blockquote{font-size:15px}
+  .notas-vacio{grid-column:1/-1;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:17px;color:var(--on-wall-2);text-align:center;padding:10px 0}
   .notas-mas{all:unset;cursor:pointer;align-self:center;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-wall);border-bottom:1px solid var(--on-wall);padding-bottom:2px}
   .notas-mas:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
-  @media (max-width:700px){.notas{grid-template-columns:repeat(2,1fr);gap:22px 16px}.notas .postit blockquote{font-size:18px}}
+  @media (max-width:700px){.notas{grid-template-columns:repeat(2,1fr);gap:22px 16px}.notas .postit blockquote{font-size:14px}}
 </style>
 </head>
 <body class="wallpage">
@@ -81,9 +81,9 @@
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612192236"></script>
-<script src="../../assets/museo.js?v=202612192236"></script>
-<script src="../../assets/guia.js?v=202612192236"></script>
+<script src="../../assets/contenido.js?v=202612192243"></script>
+<script src="../../assets/museo.js?v=202612192243"></script>
+<script src="../../assets/guia.js?v=202612192243"></script>
 <script>
   const M = Museo, C = window.CONTENIDO || {}, v = C.video || {}, G = C.guia || {};
   const video = M.has(v.youtubeId)
