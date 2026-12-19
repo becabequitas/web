@@ -16,12 +16,19 @@
     pasillo:   { x: 1130, y: 40,  z: -300, yaw: 90,  pitch: 0 },
   };
   const TARGETS = [
-    { id: 'izquierda', name: 'Pared izquierda', sub: 'Vídeo y reseñas' },
+    { id: 'izquierda', name: 'Pared izquierda', sub: 'Vídeo y notas' },
     { id: 'centro',    name: 'Pared central',   sub: '5 favoritos' },
     { id: 'pasillo',   name: 'Pasillo',         sub: 'Fotografías →' },
   ];
   const ring = '<div class="target-ring"></div>';
   const skirt = '<div class="skirt"></div>';
+
+  // tablón de post-its de la sala: hasta 8 notas y un hueco para escribir la tuya
+  function postitBoard(list) {
+    const notes = list.slice(0, 8).map((r, i) => M.postit(r, i, { small: true })).join('');
+    const blanks = list.length ? '' : ['amarillo', 'rosa'].map((c, i) => `<figure class="postit postit-${c}" style="--rot:${i ? 3 : -2}deg"></figure>`).join('');
+    return blanks + notes + '<figure class="postit postit-new" style="--rot:1.5deg">Deja tu nota ✎</figure>';
+  }
 
   function build() {
     let h = '';
@@ -66,11 +73,11 @@
       : '<div class="video-ph"><span class="play"></span></div>';
     h += P('', { w: 560, h: 330, x: -993, y: -70, z: -690, ry: 90 }, M.frame({ cls: 'screen', style: '--fw:560px;--fh:330px;--bw:12px', inner: videoInner }), 'data-target="izquierda"');
     h += P('', { w: 240, h: 90, x: -993, y: 185, z: -530, ry: 90 }, M.cartela({ k: 'Vídeo', t: vid.titulo }), 'data-target="izquierda"');
-    // pared izquierda · reseñas
-    const n = (C.resenas || []).length || 3;
-    h += P('', { w: 340, h: 440, x: -993, y: -60, z: -160, ry: 90 },
-      M.frame({ style: '--fw:340px;--fh:440px;--mat:26px', inner: `<div class="mini-quotes">${'<i></i>'.repeat(n)}</div>` }), 'data-target="izquierda"');
-    h += P('', { w: 220, h: 90, x: -993, y: 230, z: -100, ry: 90 }, M.cartela({ k: 'Reseñas', t: 'Sobre mí', tFallback: 'Sobre mí' }), 'data-target="izquierda"');
+    // pared izquierda · reseñas en post-its (se rellenan cuando llegan las notas)
+    h += P('', { w: 400, h: 420, x: -993, y: -70, z: -150, ry: 90 }, `<div class="postit-board" id="postits-3d">${postitBoard([])}</div>`, 'data-target="izquierda"');
+    // cuando la sala ya está en la página, se cargan las notas
+    setTimeout(() => M.resenas.load().then(list => { const el = document.getElementById('postits-3d'); if (el) el.innerHTML = postitBoard(list); }), 0);
+    h += P('', { w: 220, h: 90, x: -993, y: 215, z: -60, ry: 90 }, M.cartela({ k: 'Reseñas', t: 'Déjame una nota', tFallback: 'Déjame una nota' }), 'data-target="izquierda"');
 
     // pared central · 5 favoritos repartidos uniformemente
     const favs = C.favoritos || [];

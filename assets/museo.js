@@ -220,6 +220,60 @@
     return P('chest', { x, y: FLOOR, z }, s, attrs);
   };
 
+  // ================= RESEÑAS (post-its) =================
+  // Se guardan en una Hoja de cálculo de Google de Beca a través de Google Apps Script.
+  M.POSTIT_COLORS = ['amarillo', 'rosa', 'verde', 'azul', 'naranja'];
+  M.resenas = {
+    cfg() { const r = (window.CONTENIDO || {}).resenas; return r && !Array.isArray(r) ? r : {}; },
+    enabled() { return M.has(this.cfg().url); },
+    // notas propias aún pendientes de revisión (solo las ve quien las escribió, en su navegador)
+    mine() { try { return JSON.parse(localStorage.getItem('resenas-mias') || '[]'); } catch (e) { return []; } },
+    async load() {
+      const fixed = (this.cfg().fijas || []).filter(r => r && M.has(r.texto));
+      let remote = [];
+      if (this.enabled()) {
+        try {
+          const cached = sessionStorage.getItem('resenas-cache');
+          if (cached) { const c = JSON.parse(cached); if (Date.now() - c.t < 120000) remote = c.list; }
+        } catch (e) {}
+        if (!remote.length) {
+          try {
+            const res = await fetch(this.cfg().url, { method: 'GET' });
+            const data = await res.json();
+            remote = Array.isArray(data.resenas) ? data.resenas : [];
+            try { sessionStorage.setItem('resenas-cache', JSON.stringify({ t: Date.now(), list: remote })); } catch (e) {}
+          } catch (e) { remote = []; }
+        }
+      }
+      const seen = new Set(remote.map(r => r.texto));
+      const pending = this.mine().filter(r => !seen.has(r.texto)).map(r => ({ ...r, pendiente: true }));
+      return [...pending, ...remote, ...fixed];
+    },
+    async send({ nombre, texto, color, web }) {
+      if (!this.enabled()) throw new Error('sin-url');
+      // texto plano: así el navegador no hace la consulta previa (CORS) que Apps Script no admite
+      const res = await fetch(this.cfg().url, { method: 'POST', body: JSON.stringify({ nombre, texto, color, web }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'error');
+      try { sessionStorage.removeItem('resenas-cache'); } catch (e) {}
+      if (data.moderada) {
+        try { const m = this.mine(); m.unshift({ nombre, texto, color, fecha: new Date().toISOString().slice(0, 10) }); localStorage.setItem('resenas-mias', JSON.stringify(m.slice(0, 10))); } catch (e) {}
+      }
+      return data;
+    },
+  };
+  // HTML de un post-it (i = posición, para girarlo un poco distinto cada vez)
+  M.postit = (r, i = 0, { small = false } = {}) => {
+    const color = M.POSTIT_COLORS.includes(r.color) ? r.color : M.POSTIT_COLORS[i % 5];
+    const rot = [-3, 2.5, -1.5, 3.5, -2.5, 1.5, -4, 2][i % 8];
+    let t = String(r.texto || '');
+    if (small && t.length > 90) t = t.slice(0, 87).trim() + '…';
+    return `<figure class="postit postit-${color}${r.pendiente ? ' pending' : ''}" style="--rot:${rot}deg">
+      <blockquote>${M.esc(t)}</blockquote>
+      <figcaption>— ${M.esc(r.nombre || 'Anónimo')}${r.pendiente ? '<span class="postit-flag">pendiente de revisión</span>' : ''}</figcaption>
+    </figure>`;
+  };
+
   M.tween = (ms, step) => new Promise(res => {
     if (M.reduce || ms <= 0) { step(1); return res(); }
     const t0 = performance.now();

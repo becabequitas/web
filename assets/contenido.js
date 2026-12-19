@@ -12,12 +12,16 @@ window.CONTENIDO = {
     descripcion: '',
   },
 
-  // Pared izquierda · cuadro de reseñas
-  resenas: [
-    { texto: '', autor: '', cargo: '' },
-    { texto: '', autor: '', cargo: '' },
-    { texto: '', autor: '', cargo: '' },
-  ],
+  // Pared izquierda · reseñas en post-its que escriben los visitantes
+  resenas: {
+    // Dirección de tu «aplicación web» de Google Apps Script (los pasos están en Notion → «pendiente web»).
+    // Mientras esté vacía, la pared muestra el formulario pero no envía nada.
+    url: '',
+    // Notas fijas opcionales (por ejemplo, de gente con la que has trabajado). color: amarillo, rosa, verde, azul o naranja
+    fijas: [
+      // { texto: 'Trabajar con Beca es…', nombre: 'Lucía', color: 'rosa' },
+    ],
+  },
 
   // Pared central · 5 cosas favoritas
   // historia: lo que cuenta la guía al ampliar el cuadro (un texto, o una lista de frases para varios bocadillos)
@@ -107,7 +111,7 @@ window.CONTENIDO = {
     ],
     sala4Vuelta: '¿Necesitas algo más?',
     paredes: {
-      izquierda: 'Pared izquierda: un vídeo para conocer a Beca y, a su lado, lo que dicen de ella.',
+      izquierda: 'Pared izquierda: un vídeo para conocer a Beca y un tablón de post-its con lo que le dice la gente. ¡Déjale tú también una nota!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
@@ -121,6 +125,7 @@ window.CONTENIDO = {
     },
     // al empezar la visita (en la sala por la que se entre)
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',
+    resenaGracias: '¡Qué bonito! Gracias por dejarle una nota a Beca.',
     tarjeta: '¡Toma! Una tarjeta de visita de Beca. Dale la vuelta, que tiene dos caras.',
     // si se pide más de una
     tarjetaOtra: 'Jiji, es muy fácil perderlas, toma otra para que no te olvides de Beca.',
