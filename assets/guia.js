@@ -56,18 +56,23 @@
   // ---- voz de Beks: balbuceo agudo al estilo de Animal Crossing, generado en el navegador ----
   // (una sílaba corta por cada dos letras; la vocal de cada letra da el color del sonido)
   const Voz = (() => {
-    let ctx = null, ruido = null, on = true;
+    let ctx = null, master = null, onda = null, on = true;
     try { on = localStorage.getItem('beks-voz') !== '0'; } catch (e) {}
     const FORM = { a: [850, 1250], e: [500, 2100], i: [330, 2600], o: [520, 880], u: [360, 760] };
     // los navegadores solo dejan sonar audio después de que la visitante toque o pulse algo
     const unlock = () => {
       try {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === 'suspended') ctx.resume();
-        if (!ruido) {
-          ruido = ctx.createBuffer(1, ctx.sampleRate * .05, ctx.sampleRate);
-          const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          // salida común: filtro suave y compresor, para que las sílabas no chasqueen al juntarse
+          master = ctx.createGain(); master.gain.value = .9;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800; lp.Q.value = .4;
+          const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4;
+          master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
+          // onda redonda (pocos armónicos): suena a voz y no a metal
+          onda = ctx.createPeriodicWave(new Float32Array([0, 1, .42, .16, .05]), new Float32Array(5));
         }
+        if (ctx.state === 'suspended') ctx.resume();
       } catch (e) {}
     };
     ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, { passive: true, capture: true }));
@@ -75,26 +80,23 @@
       if (!on || !ctx || ctx.state !== 'running') return;
       const c = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), code = c.charCodeAt(0);
       const vocal = 'aeiou'.includes(c) ? c : 'aeiou'[(code * 7) % 5];
-      const t = ctx.currentTime + .005, dur = .065;
-      const f0 = 520 * (1 + ((code * 13) % 9 - 4) * .035) * (sube ? 1.18 : 1) * (.96 + Math.random() * .08);
-      const out = ctx.createGain();
-      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.12, t + .008); out.gain.exponentialRampToValueAtTime(.001, t + dur);
-      out.connect(ctx.destination);
-      const o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (sube ? 1.25 : 1.06), t + dur);
+      const t = ctx.currentTime + .01;
+      const f0 = 470 * (1 + ((code * 13) % 7 - 3) * .025) * (sube ? 1.15 : 1) * (.98 + Math.random() * .04);
+      // envolvente suave: entra en 15 ms y se apaga poco a poco (sin cortes bruscos)
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(.22, t + .015);
+      env.gain.setTargetAtTime(0, t + .04, .02);
+      env.connect(master);
+      const o = ctx.createOscillator(); o.setPeriodicWave(onda);
+      o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (sube ? 1.18 : 1.03), t + .07);
+      const dry = ctx.createGain(); dry.gain.value = .35; o.connect(dry); dry.connect(env);
       FORM[vocal].forEach((f, i) => {
-        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.35; bp.Q.value = 7;
-        const g = ctx.createGain(); g.gain.value = i ? .5 : 1;
-        o.connect(bp); bp.connect(g); g.connect(out);
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.25; bp.Q.value = i ? 1.6 : 1.2;
+        const g = ctx.createGain(); g.gain.value = i ? .35 : .9;
+        o.connect(bp); bp.connect(g); g.connect(env);
       });
-      o.start(t); o.stop(t + dur + .02);
-      // consonante: un golpecito de ruido al principio
-      if (!'aeiouh'.includes(c) && ruido) {
-        const n = ctx.createBufferSource(); n.buffer = ruido;
-        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2800;
-        const ng = ctx.createGain(); ng.gain.setValueAtTime(.05, t); ng.gain.exponentialRampToValueAtTime(.001, t + .02);
-        n.connect(hp); hp.connect(ng); ng.connect(ctx.destination); n.start(t); n.stop(t + .03);
-      }
+      o.start(t); o.stop(t + .2);
     }
     return {
       blip, get on() { return on; },
