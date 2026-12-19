@@ -53,6 +53,55 @@
   </g>
 </svg>`;
 
+  // ---- voz de Beks: balbuceo agudo al estilo de Animal Crossing, generado en el navegador ----
+  // (una sílaba corta por cada dos letras; la vocal de cada letra da el color del sonido)
+  const Voz = (() => {
+    let ctx = null, ruido = null, on = true;
+    try { on = localStorage.getItem('beks-voz') !== '0'; } catch (e) {}
+    const FORM = { a: [850, 1250], e: [500, 2100], i: [330, 2600], o: [520, 880], u: [360, 760] };
+    // los navegadores solo dejan sonar audio después de que la visitante toque o pulse algo
+    const unlock = () => {
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        if (!ruido) {
+          ruido = ctx.createBuffer(1, ctx.sampleRate * .05, ctx.sampleRate);
+          const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+      } catch (e) {}
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, { passive: true, capture: true }));
+    function blip(ch, sube) {
+      if (!on || !ctx || ctx.state !== 'running') return;
+      const c = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), code = c.charCodeAt(0);
+      const vocal = 'aeiou'.includes(c) ? c : 'aeiou'[(code * 7) % 5];
+      const t = ctx.currentTime + .005, dur = .065;
+      const f0 = 520 * (1 + ((code * 13) % 9 - 4) * .035) * (sube ? 1.18 : 1) * (.96 + Math.random() * .08);
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.12, t + .008); out.gain.exponentialRampToValueAtTime(.001, t + dur);
+      out.connect(ctx.destination);
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (sube ? 1.25 : 1.06), t + dur);
+      FORM[vocal].forEach((f, i) => {
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.35; bp.Q.value = 7;
+        const g = ctx.createGain(); g.gain.value = i ? .5 : 1;
+        o.connect(bp); bp.connect(g); g.connect(out);
+      });
+      o.start(t); o.stop(t + dur + .02);
+      // consonante: un golpecito de ruido al principio
+      if (!'aeiouh'.includes(c) && ruido) {
+        const n = ctx.createBufferSource(); n.buffer = ruido;
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2800;
+        const ng = ctx.createGain(); ng.gain.setValueAtTime(.05, t); ng.gain.exponentialRampToValueAtTime(.001, t + .02);
+        n.connect(hp); hp.connect(ng); ng.connect(ctx.destination); n.start(t); n.stop(t + .03);
+      }
+    }
+    return {
+      blip, get on() { return on; },
+      set(v) { on = v; try { localStorage.setItem('beks-voz', v ? '1' : '0'); } catch (e) {} if (v) unlock(); },
+    };
+  })();
+
   let root, bubble, textEl, nextBtn, body, iris, cardsBtn;
   let lines = [], idx = 0, typing = null, full = '', opts = {}, hideT = null, mounted = false;
 
@@ -69,7 +118,10 @@
         <p class="guia-text" role="status" aria-live="polite"></p>
         <div class="guia-actions">
           <button type="button" class="guia-next">Siguiente →</button>
-          <button type="button" class="guia-close" aria-label="Cerrar">×</button>
+          <span class="guia-right">
+            <button type="button" class="guia-voz" aria-pressed="true"><span class="guia-voz-txt">Voz</span></button>
+            <button type="button" class="guia-close" aria-label="Cerrar">×</button>
+          </span>
         </div>
       </div>
       <button type="button" class="guia-body" aria-label="Hablar con ${M.esc(NAME)}, la guía">${SVG()}</button>
@@ -83,6 +135,10 @@
     cardsBtn = root.querySelector('.guia-cards');
     cardsBtn.addEventListener('click', () => card(cardsBtn));
 
+    const vozBtn = root.querySelector('.guia-voz');
+    const vozUI = () => { vozBtn.setAttribute('aria-pressed', String(Voz.on)); vozBtn.title = vozBtn.ariaLabel = Voz.on ? 'Quitar la voz de Beks' : 'Poner la voz de Beks'; };
+    vozUI();
+    vozBtn.addEventListener('click', () => { Voz.set(!Voz.on); vozUI(); });
     nextBtn.addEventListener('click', next);
     root.querySelector('.guia-close').addEventListener('click', close);
     textEl.addEventListener('click', () => { if (typing) finish(); });
@@ -132,10 +188,13 @@
     nextBtn.textContent = idx >= lines.length - 1 ? 'Vale' : 'Siguiente →';
     root.classList.add('talking'); look(2, -6);
     if (M.reduce) return finish();
-    let n = 0;
+    let n = 0, letras = 0;
+    const pregunta = /\?\s*$/.test(full);
     typing = setInterval(() => {
       n += 1 + (full[n] === ' ' ? 1 : 0);
       textEl.textContent = full.slice(0, n);
+      const ch = full[n - 1] || '';
+      if (/\p{L}/u.test(ch) && letras++ % 2 === 0) Voz.blip(ch, pregunta && n > full.length - 10);
       if (n >= full.length) finish();
     }, 24);
   }
