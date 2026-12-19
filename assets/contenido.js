@@ -1,0 +1,129 @@
+/* ==========================================================
+   CONTENIDO DEL MUSEO — rellena aquí, se usa en todas las rutas.
+   Lo que dejes vacío ('') se muestra como "Por rellenar".
+   Las imágenes van relativas a la raíz del sitio, p. ej. 'assets/img/foto-1.jpg'.
+   ========================================================== */
+window.CONTENIDO = {
+
+  // Pared izquierda · vídeo de YouTube
+  video: {
+    youtubeId: '',          // solo el ID: de https://youtu.be/AbCdEfGh123 → 'AbCdEfGh123'
+    titulo: '',
+    descripcion: '',
+  },
+
+  // Pared izquierda · cuadro de reseñas
+  resenas: [
+    { texto: '', autor: '', cargo: '' },
+    { texto: '', autor: '', cargo: '' },
+    { texto: '', autor: '', cargo: '' },
+  ],
+
+  // Pared central · 5 cosas favoritas
+  // historia: lo que cuenta la guía al ampliar el cuadro (un texto, o una lista de frases para varios bocadillos)
+  favoritos: [
+    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+  ],
+
+  // Pasillo · 5 fotografías (orientacion: 'h' horizontal o 'v' vertical)
+  pasillo: [
+    { titulo: '', lugar: '', anio: '', img: '', orientacion: 'h' },
+    { titulo: '', lugar: '', anio: '', img: '', orientacion: 'v' },
+    { titulo: '', lugar: '', anio: '', img: '', orientacion: 'h' },
+    { titulo: '', lugar: '', anio: '', img: '', orientacion: 'h' },
+    { titulo: '', lugar: '', anio: '', img: '', orientacion: 'v' },
+  ],
+
+  // ---------------- SALA II · cuadros ----------------
+  sala2: {
+    // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos)
+    textoPared: '',
+  },
+
+  // Pared central · 8 cuadros. historia: lo que cuenta la guía al ampliarlo
+  cuadros: [
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+  ],
+
+  // ---------------- SALA III · cerámica ----------------
+  // modelo: archivo 3D .glb de la pieza, p. ej. 'assets/ceramica/pieza-1.glb'
+  ceramica: [
+    { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
+  ],
+
+  // Pared izquierda · estantería: 12 huecos (4 baldas × 3), de arriba abajo y de izquierda a derecha
+  estanteria: Array.from({ length: 12 }, () => ({ titulo: '', anio: '', tecnica: '', modelo: '', historia: '' })),
+
+  // ---------------- SALA IV · contacto ----------------
+  contacto: {
+    email: '',              // tu@correo.com
+    instagram: '',          // @usuario o https://www.instagram.com/usuario
+    web: '',                // https://...
+    cv: '',                 // p. ej. 'assets/cv.pdf'
+    disponibilidad: '',     // p. ej. 'Acepto encargos y colaboraciones'
+  },
+
+  // ---------------- TARJETA DE VISITA ----------------
+  // La reparte Beks. Imágenes del anverso y el reverso, p. ej. 'assets/img/tarjeta-anverso.jpg'
+  tarjeta: { anverso: '', reverso: '' },
+
+  // ---------------- GUÍA DEL MUSEO ----------------
+  // Cada diálogo es una lista de frases: cada frase es un bocadillo.
+  guia: {
+    nombre: 'Beks',
+    sala1: [
+      '¡Hola! Soy Beks, la guía de este museo. Bienvenido a la Sala I.',
+      'Aquí Beca cuelga lo que no cabe en un currículum: quién es y qué le gusta.',
+      'A la izquierda, un vídeo y lo que dicen de ella. Al fondo, cinco favoritos. A la derecha, el pasillo de fotografías.',
+      'Arrastra para mirar alrededor y pincha una pared para acercarte.',
+    ],
+    sala1Vuelta: '¿Qué pared quieres ver ahora?',
+    sala2: [
+      'Bienvenido a la Sala II, la de sus cuadros.',
+      'A la izquierda, unas palabras suyas escritas en la pared. Al fondo, ocho de sus cuadros. Y por la derecha se pasa a la Sala III.',
+    ],
+    sala2Vuelta: '¿Seguimos? Pincha otra pared.',
+    sala3: [
+      'Esta es la Sala III, la de la cerámica.',
+      'Sobre ese mueble de madera antiguo descansan dos de sus piezas, y a la izquierda tienes la estantería con doce más.',
+      'Por la derecha se llega a la Sala IV.',
+    ],
+    sala3Vuelta: '¿Volvemos a mirar la cerámica?',
+    sala4: [
+      'Última parada: la Sala IV.',
+      'Si quieres hablar con Beca, aquí tienes cómo encontrarla.',
+    ],
+    sala4Vuelta: '¿Necesitas algo más?',
+    paredes: {
+      izquierda: 'Pared izquierda: un vídeo para conocer a Beca y, a su lado, lo que dicen de ella.',
+      centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
+      pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
+      texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
+      cuadros: 'Aquí cuelgan ocho de sus cuadros. Amplía uno y te cuento su historia.',
+      sala2: 'Por ahí se vuelve a la Sala II, la de los cuadros.',
+      sala3: 'Por esa abertura se llega a la Sala III, la de la cerámica.',
+      sala4: 'Por esa abertura se llega a la Sala IV: contacto.',
+      ceramica: 'Encima del mueble, sus dos piezas de cerámica. Acércate y gíralas con el dedo o el ratón.',
+      estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
+      contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
+    },
+    // al empezar la visita (en la sala por la que se entre)
+    avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',
+    tarjeta: '¡Toma! Una tarjeta de visita de Beca. Dale la vuelta, que tiene dos caras.',
+    // si se pide más de una
+    tarjetaOtra: 'Jiji, es muy fácil perderlas, toma otra para que no te olvides de Beca.',
+    sinHistoria: 'De esta obra aún no me han contado la historia… vuelve pronto.',
+  },
+};

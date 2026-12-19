@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Texto · BecaBequitas</title>
+<meta name="description" content="Unas palabras de BecaBequitas, artista, escritas en la pared de la Sala II.">
+<link rel="canonical" href="https://becabequitas.com/sala-2/texto/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="Texto · BecaBequitas">
+<meta property="og:description" content="Unas palabras de BecaBequitas, artista, escritas en la pared de la Sala II.">
+<meta property="og:url" content="https://becabequitas.com/sala-2/texto/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css">
+<style>
+  .pared-texto{position:relative;z-index:1;width:100%;max-width:980px;margin:0 auto;font-family:var(--f-display);color:var(--on-wall);
+    font-size:clamp(24px,2.7vw,40px);line-height:1.35;display:flex;flex-direction:column;gap:.7em}
+  .pared-texto p{margin:0}
+  .pared-texto .pending{font-style:italic;opacity:.55;font-size:clamp(36px,5vw,64px)}
+  .pared-texto .tbd{align-self:flex-start;background:none;color:var(--on-wall-2);padding:0}
+</style>
+</head>
+<body class="wallpage">
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Recorrido">
+    <a data-route="sala" href="../../sala/">Sala I</a>
+    <a data-route="sala2" data-hash="desde-texto" href="../../sala-2/#desde-texto">← Sala II</a>
+    <a data-route="texto" aria-current="page" href="../../sala-2/texto/">Texto</a>
+    <a data-route="cuadros" href="../../sala-2/cuadros/">Cuadros</a>
+  </nav>
+</header>
+
+<main class="wall-surface">
+  <div class="ceiling-band" aria-hidden="true"></div>
+  <div class="wall-head">
+    <h1>Unas <em>palabras</em></h1>
+    <p>Sala II · Pared izquierda</p>
+  </div>
+  <div class="pared-texto" id="texto"></div>
+  <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
+</main>
+<div id="veil"></div>
+
+<script src="../../assets/contenido.js"></script>
+<script src="../../assets/museo.js"></script>
+<script src="../../assets/guia.js"></script>
+<script>
+  const M = Museo, t = ((window.CONTENIDO || {}).sala2 || {}).textoPared;
+  const box = document.getElementById('texto');
+  box.innerHTML = M.has(t)
+    ? t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\n/g, '<br>')}</p>`).join('')
+    : '<p class="pending">Texto por llegar</p><span class="tbd">Por rellenar</span>';
+  Guia.wall('texto');
+</script>
+</body>
+</html>

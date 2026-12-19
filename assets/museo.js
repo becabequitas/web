@@ -1,0 +1,256 @@
+/* ==========================================================
+   Museo · utilidades compartidas (rutas, transiciones, cámara 3D)
+   ========================================================== */
+(function () {
+  const html = document.documentElement;
+  const ROOT = html.dataset.root || './';
+
+  // true si tu hosting sirve carpeta/index.html (Netlify, Vercel, GitHub Pages…):
+  // las URLs quedan como /sala/izquierda/ en lugar de /sala/izquierda/index.html
+  const CLEAN_URLS = true;
+
+  const ROUTES = {
+    inicio: '',
+    sala: 'sala/',
+    izquierda: 'sala/izquierda/',
+    centro: 'sala/centro/',
+    pasillo: 'pasillo/',
+    sala2: 'sala-2/',
+    texto: 'sala-2/texto/',
+    cuadros: 'sala-2/cuadros/',
+    sala3: 'sala-3/',
+    ceramica: 'sala-3/ceramica/',
+    estanteria: 'sala-3/estanteria/',
+    sala4: 'sala-4/',
+    contacto: 'sala-4/contacto/',
+  };
+
+  const M = (window.Museo = {});
+  M.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  M.route = (name, hash) => {
+    let p = ROUTES[name] != null ? ROUTES[name] : name;
+    if (!CLEAN_URLS && (p === '' || p.endsWith('/'))) p += 'index.html';
+    return ROOT + p + (hash ? '#' + hash : '');
+  };
+  // enlaces externos seguros (http/https/mailto); devuelve '' si no vale
+  M.url = u => (typeof u === 'string' && /^(https?:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : '');
+  M.asset = p => (/^(https?:|data:|blob:|\/)/.test(p) ? p : ROOT + p);
+
+  // ---- matemáticas ----
+  M.clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  M.smooth = (a, b, v) => { const t = M.clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  M.ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  M.mix = (a, b, t) => a + (b - a) * t;
+  M.mixPose = (A, B, t) => ({
+    x: M.mix(A.x, B.x, t), y: M.mix(A.y, B.y, t), z: M.mix(A.z, B.z, t),
+    yaw: M.mix(A.yaw || 0, B.yaw || 0, t), pitch: M.mix(A.pitch || 0, B.pitch || 0, t),
+  });
+
+  // ---- texto / contenido ----
+  M.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  M.has = v => typeof v === 'string' && v.trim() !== '';
+  M.tbd = (v, fb = 'Por rellenar') => (M.has(v) ? M.esc(v) : `<span class="tbd">${fb}</span>`);
+  M.art = (img, label) => (M.has(img)
+    ? `<img src="${M.esc(M.asset(img))}" alt="${M.esc(label || '')}" loading="lazy">`
+    : `<span class="tbd">${M.esc(label || 'Por rellenar')}</span>`);
+  M.frame = ({ img = '', label = '', cls = '', style = '', inner = null }) =>
+    `<figure class="frame ${cls}" style="${style}"><div class="mat"><div class="art">${inner != null ? inner : M.art(img, label)}</div></div></figure>`;
+  M.cartela = ({ k, t, s, tFallback = 'Sin título' }) =>
+    `<div class="cartela"><b>${k}</b><span class="t">${M.tbd(t, tFallback)}</span>${s !== undefined ? `<span>${M.tbd(s)}</span>` : ''}</div>`;
+  M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+  // Calidad de las superficies grandes (suelo, techo, paredes, luces, plantas…).
+  // En móvil se dibujan a menor resolución y se amplían: se ven casi igual y gastan mucha menos memoria
+  // (sin esto, Safari en iPhone se queda sin memoria y cierra la página).
+  const small = Math.min(screen.width, screen.height);
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  M.Q = coarse && small <= 600 ? 0.4 : coarse && small <= 1100 ? 0.6 : 1;
+  const LOWRES = /(^|\s)(m-floor|m-ceil|m-wall|m-pool|m-glow|m-shade|rug|plant|lamp-halo|lamp-glow|shelf-side|chest-side|ceramic-slot)(\s|$)/;
+
+  // Plano 3D como HTML: números → px, claves que empiezan por r → deg
+  M.plane = (cls, v = {}, inner = '', attrs = '') => {
+    let st = '';
+    // solo planos sin contenido con medidas propias (la pared con texto, por ejemplo, se queda a resolución completa)
+    const q = M.Q < 1 && LOWRES.test(cls) && !/style=/.test(inner) ? M.Q : 1;
+    for (const k in v) {
+      let val = v[k];
+      if (q < 1 && (k === 'w' || k === 'h') && typeof val === 'number') val = Math.max(1, Math.round(val * q));
+      st += `--${k}:${typeof val === 'number' ? val + (k[0] === 'r' ? 'deg' : 'px') : val};`;
+    }
+    if (q < 1) st += `--k:${q};--sc:${1 / q};`;
+    return `<div class="p ${cls}" style="${st}" ${attrs}>${inner}</div>`;
+  };
+
+  // ---- cámara para CSS 3D ----
+  // pose = { x, y, z, yaw, pitch }  (yaw > 0 mira a la derecha; pitch < 0 mira abajo)
+  M.camera = (viewport, world) => {
+    const cam = {
+      P: 800, vw: innerWidth, vh: innerHeight,
+      layout(pFactor = 0.62) {
+        cam.vw = innerWidth; cam.vh = innerHeight;
+        // en vertical (móvil) se abre el campo de visión para que quepa la sala a lo ancho;
+        // en escritorio y en horizontal queda igual que antes
+        cam.P = Math.round(Math.max(cam.vh * 0.42, Math.min(cam.vh * pFactor, cam.vw * 0.75)));
+        viewport.style.perspective = cam.P + 'px';
+      },
+      // distancia a la que un objeto w×h ocupa la fracción f de la pantalla
+      fit(w, h, f = 0.82) { return Math.max(h * cam.P / (f * cam.vh), w * cam.P / (f * cam.vw)); },
+      apply(p) {
+        world.style.transform = `translateZ(${cam.P}px) rotateX(${p.pitch || 0}deg) rotateY(${p.yaw || 0}deg) translate3d(${-p.x}px,${-p.y}px,${-p.z}px)`;
+      },
+    };
+    return cam;
+  };
+
+  // ================= MOBILIARIO Y DECORACIÓN 3D =================
+  // Todo en px de mundo: el suelo está en y = 500 y el techo en y = -500.
+  // Capas del suelo, de abajo arriba: suelo 500 · luz 499 · alfombra 498.6 · sombras 498.2 ·
+  // base de lo que está de pie 497.6. Nada vertical puede cruzar una capa horizontal del suelo:
+  // si lo hace, Chrome a veces dibuja el suelo encima y la planta o el mueble aparecen cortados.
+  const FLOOR = 497.6, SHADE = 498.2;
+  M.FLOOR = FLOOR;
+  // url() absoluta: dentro de una variable CSS, una ruta relativa se resolvería desde museo.css y no desde la página
+  const img = p => `url('${new URL(M.asset(p), location.href).href}')`;
+  M.cssUrl = img;
+
+  // Banqueta de madera con ruedas y cojín de cuadros (foto BANQUETA). ry: 0 → a lo largo de x, 90 → a lo largo de z
+  M.bench = ({ x = 0, z = 0, ry = 0, len = 680, dep = 190 } = {}) => {
+    const P = M.plane, fh = 128, cu = 46, rail = 26, leg = 22, lx = len / 2 - 16, lz = dep / 2 - 16;
+    let h = '';
+    h += P('m-shade', { w: len + 140, h: dep + 140, y: SHADE - FLOOR, rx: 90 });
+    // patas (4 caras cada una) con su rueda
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+      const px = sx * lx, pz = sz * lz, yy = -(fh - 14) / 2 - 14;
+      h += P('bq-wood', { w: leg, h: fh - 14, x: px, y: yy, z: pz + leg / 2 });
+      h += P('bq-wood', { w: leg, h: fh - 14, x: px, y: yy, z: pz - leg / 2, ry: 180 });
+      h += P('bq-wood-d', { w: leg, h: fh - 14, x: px + leg / 2, y: yy, z: pz, ry: 90 });
+      h += P('bq-wood-d', { w: leg, h: fh - 14, x: px - leg / 2, y: yy, z: pz, ry: -90 });
+      [0, 90].forEach(r => { h += P('bq-caster', { w: 16, h: 16, x: px, y: -8, z: pz, ry: r }); });
+    });
+    // travesaños altos (bajo el cojín)
+    h += P('bq-wood', { w: len, h: rail, y: -fh + rail / 2, z: dep / 2 - 4 });
+    h += P('bq-wood', { w: len, h: rail, y: -fh + rail / 2, z: -dep / 2 + 4, ry: 180 });
+    h += P('bq-wood-d', { w: dep - 8, h: rail, x: len / 2, y: -fh + rail / 2, ry: 90 });
+    h += P('bq-wood-d', { w: dep - 8, h: rail, x: -len / 2, y: -fh + rail / 2, ry: -90 });
+    // travesaños bajos en H
+    [-1, 1].forEach(sx => { h += P('bq-wood-d', { w: dep - 32, h: 10, x: sx * lx, y: -38, ry: 90 }); });
+    h += P('bq-wood', { w: len - 32, h: 10, y: -38 });
+    // cojín de cuadros
+    const ct = -fh - cu;
+    h += P('bq-cushion bq-top', { w: len - 16, h: dep - 6, y: ct, rx: 90 });
+    h += P('bq-cushion', { w: len - 16, h: cu, y: ct + cu / 2, z: (dep - 6) / 2 });
+    h += P('bq-cushion', { w: len - 16, h: cu, y: ct + cu / 2, z: -(dep - 6) / 2, ry: 180 });
+    h += P('bq-cushion bq-end', { w: dep - 6, h: cu, x: (len - 16) / 2, y: ct + cu / 2, ry: 90 });
+    h += P('bq-cushion bq-end', { w: dep - 6, h: cu, x: -(len - 16) / 2, y: ct + cu / 2, ry: -90 });
+    return P('bench', { x, y: FLOOR, z, ry }, h);
+  };
+
+  // Compartimentos de la estantería (fracciones de la foto, de izquierda a derecha y de arriba abajo)
+  M.SHELF_COLS = [[.026, .328], [.353, .650], [.676, .974]];
+  M.SHELF_ROWS = [[.078, .287], [.300, .497], [.510, .705], [.720, .912]];
+
+    // Alfombra (foto apaisada en assets/img/alfombra-sala-N.jpg)
+  M.rug = ({ x = 0, z = 0, w = 920, h = 600, sala = 1, ry = 0 } = {}) =>
+    M.plane('rug', { w, h, x, y: 498.6, z, rx: 90, rz: ry, img: img(`assets/img/alfombra-sala-${sala}.jpg`) });
+
+  // Planta o ramo: tres planos cruzados con la ilustración (assets/img/plantas/<kind>.svg)
+  // y = altura de la base (suelo 500, o la parte de arriba de una peana)
+  M.plant = (kind, { x = 0, z = 0, y = FLOOR, w = 360, h = 520 } = {}) =>
+    [0, 60, 120].map(ry => M.plane('plant', { w, h, x, y: y - h / 2, z, ry, img: img(`assets/img/plantas/${kind}.svg`) })).join('');
+
+  // Peana blanca con flores encima
+  M.flowers = (kind, { x = 0, z = 0, ph = 300, pw = 150, w = 230, h = 340 } = {}) => {
+    const P = M.plane, top = FLOOR - ph;
+    let s = '';
+    s += P('m-shade', { w: pw + 80, h: pw + 80, x, y: SHADE, z, rx: 90 });
+    s += P('plinth-top', { w: pw, h: pw, x, y: top, z, rx: 90 });
+    [[0, pw / 2, 0], [0, -pw / 2, 180], [pw / 2, 0, 90], [-pw / 2, 0, -90]].forEach(([dx, dz, ry], i) => {
+      s += P(i < 2 ? 'plinth-f' : 'plinth-s', { w: pw, h: ph, x: x + dx, y: top + ph / 2, z: z + dz, ry });
+    });
+    return s + M.plant(kind, { x, z, y: top + 4, w, h });
+  };
+
+  // Lámpara de cristal verde en tres pisos (como la de la foto LAMPARA)
+  M.lamp = ({ x = 0, z = 0 } = {}) => {
+    const P = M.plane;
+    let h = '';
+    h += P('lamp-gold lamp-round', { w: 56, h: 56, y: 1, rx: 90 });
+    [0, 90].forEach(ry => { h += P('lamp-chain', { w: 5, h: 80, y: 40, ry }); });
+    [0, 90].forEach(ry => { h += P('lamp-gold', { w: 10, h: 36, y: 96, ry }); });
+    [0, 90].forEach(ry => { h += P('lamp-glow', { w: 280, h: 230, y: 140, ry }); });
+    [[132, 26, 104, 44], [98, 20, 136, 47], [64, 14, 166, 44]].forEach(([r, n, y, hh]) => {
+      const w = 2 * Math.PI * r / n * 1.12;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 360, rad = a * Math.PI / 180;
+        h += P('lamp-slat', { w, h: hh, x: r * Math.sin(rad), z: r * Math.cos(rad), y, ry: a });
+      }
+    });
+    h += P('lamp-halo', { w: 600, h: 600, y: 2, rx: 90 });
+    return P('lamp', { x, y: -500, z }, h);
+  };
+
+  // Abertura en una pared lateral hacia otra sala (o el pasillo), con un trozo de la sala siguiente visible.
+  // side: 'right' (x = 1000) o 'left' (x = -1000); hueco de z = -560 a -40 y 720 de alto
+  M.door = ({ side = 'right', target, label = '', ring = '<div class="target-ring"></div>' } = {}) => {
+    const P = M.plane, s = side === 'right' ? 1 : -1, ry = -90 * s, sk = '<div class="skirt"></div>';
+    let h = '';
+    h += P('m-wall side', { w: 440, h: 1000, x: 1000 * s, z: -780, ry }, sk);
+    h += P('m-wall side', { w: 1040, h: 1000, x: 1000 * s, z: 480, ry }, sk);
+    h += P('m-wall side', { w: 520, h: 280, x: 1000 * s, y: -360, z: -300, ry });
+    h += P('door', { w: 520, h: 720, x: 999 * s, y: 140, z: -300, ry }, ring + `<span class="door-label">${label}</span>`, `data-target="${target}"`);
+    // (los muros del tramo van girados hacia dentro: así Chrome los ordena bien en 3D)
+    h += P('m-floor', { w: 1200, h: 520, x: 1600 * s, y: 500, z: -300, rx: 90 });
+    h += P('m-ceil', { w: 1200, h: 520, x: 1600 * s, y: -220, z: -300, rx: 90 });
+    h += P('m-wall side', { w: 1200, h: 720, x: 1600 * s, y: 140, z: -560, ry: s > 0 ? 0 : 180 }, sk);
+    h += P('m-wall', { w: 1200, h: 720, x: 1600 * s, y: 140, z: -40, ry: s > 0 ? 180 : 0 }, sk);
+    h += P('m-wall', { w: 520, h: 720, x: 2200 * s, y: 140, z: -300, ry }, sk);
+    return h;
+  };
+
+  // Mueble de madera (frente = foto MUEBLE DE MADERA recortada)
+  M.chest = ({ x = 0, z = 0, w = 560, h = 280, d = 200, attrs = '' } = {}) => {
+    const P = M.plane;
+    let s = '';
+    s += P('m-shade', { w: w + 120, h: d + 120, y: SHADE - FLOOR, rx: 90 });
+    s += P('chest-front', { w, h, y: -h / 2, z: d / 2, img: img('assets/img/mueble-frente.png') });
+    s += P('chest-side', { w, h: h - 20, y: -h / 2 + 10, z: -d / 2, ry: 180 });
+    s += P('chest-side', { w: d, h: h - 30, x: w / 2 - 16, y: -h / 2 + 15, ry: 90 });
+    s += P('chest-side', { w: d, h: h - 30, x: -w / 2 + 16, y: -h / 2 + 15, ry: -90 });
+    s += P('chest-top', { w: w - 4, h: d + 8, y: -h, rx: 90, img: img('assets/img/mueble-tapa.jpg') });
+    return P('chest', { x, y: FLOOR, z }, s, attrs);
+  };
+
+  M.tween = (ms, step) => new Promise(res => {
+    if (M.reduce || ms <= 0) { step(1); return res(); }
+    const t0 = performance.now();
+    const f = now => { const t = M.clamp((now - t0) / ms); step(M.ease(t)); t < 1 ? requestAnimationFrame(f) : res(); };
+    requestAnimationFrame(f);
+  });
+
+  // ---- navegación con velo blanco ----
+  let leaving = false;
+  M.go = href => {
+    if (leaving) return;
+    leaving = true;
+    html.classList.add('leaving');
+    setTimeout(() => { location.href = href; }, M.reduce ? 0 : 400);
+  };
+  addEventListener('pageshow', e => {
+    if (e.persisted) { leaving = false; html.classList.remove('leaving', 'entering'); }
+  });
+
+  function hydrateLinks() {
+    document.querySelectorAll('[data-route]').forEach(a => {
+      a.href = M.route(a.dataset.route, a.dataset.hash);
+      a.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault(); M.go(a.href);
+      });
+    });
+  }
+  if (!document.getElementById('veil')) {
+    const v = document.createElement('div'); v.id = 'veil'; document.body.append(v);
+  }
+  hydrateLinks();
+  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('entering')));
+})();

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pasillo · BecaBequitas</title>
+<meta name="description" content="Pasillo de fotografías del museo virtual de BecaBequitas.">
+<link rel="canonical" href="https://becabequitas.com/pasillo/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="Pasillo · BecaBequitas">
+<meta property="og:description" content="Pasillo de fotografías del museo virtual de BecaBequitas.">
+<meta property="og:url" content="https://becabequitas.com/pasillo/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/museo.css">
+<style>
+  #track{width:1px;pointer-events:none}
+  #ficha{position:fixed;z-index:20;left:max(20px,env(safe-area-inset-left,0px));bottom:max(26px,env(safe-area-inset-bottom,0px));max-width:min(520px,calc(100vw - 40px));pointer-events:none;transition:opacity .4s}
+  #ficha::before{content:"";position:absolute;z-index:-1;inset:-40px -120px -40px -60px;background:radial-gradient(ellipse at 30% 60%,rgba(0,0,70,.75),rgba(0,0,70,0) 70%)}
+  #ficha .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ice)}
+  #ficha h2{color:var(--on-wall);font-family:var(--f-display);font-weight:400;font-size:clamp(36px,4.6vw,60px);line-height:1;margin:8px 0 10px;text-wrap:balance}
+  #ficha h2 .tbd{font-size:12px;vertical-align:middle;background:none;color:var(--on-wall-2);padding:0}
+  #ficha p{margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-wall-2)}
+  #ficha p .tbd{padding:0;background:none;color:var(--on-wall-2)}
+  #progress{position:fixed;z-index:20;right:max(20px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+  #progress i{display:block;width:18px;height:1px;background:var(--on-wall-line);transition:width .3s,background .3s}
+  #progress i.on{width:34px;background:var(--on-wall)}
+  #cta{position:fixed;z-index:20;left:50%;bottom:max(26px,env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s}
+  #cta.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  @media (max-width:700px){
+    #progress{display:none}
+    #cta{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:translateY(12px)}
+    #cta.on{transform:none}
+    #ficha h2{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div id="track" aria-hidden="true"></div>
+<main class="stage">
+  <section class="room" id="room" aria-label="Pasillo">
+    <div class="viewport"><div class="world" id="world"></div></div>
+  </section>
+</main>
+
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Recorrido">
+    <a data-route="sala" data-hash="desde-pasillo" href="../sala/#desde-pasillo">← Sala I</a>
+    <a data-route="pasillo" aria-current="page" href="../pasillo/">Pasillo</a>
+    <a data-route="sala2" href="../sala-2/">Sala II</a>
+  </nav>
+</header>
+<div id="ficha" aria-live="polite"><div class="k"></div><h2></h2><p></p></div>
+<div id="progress" aria-hidden="true"></div>
+<button type="button" class="chip" id="cta"><b>Entrar en la Sala II</b><span>Siguiente sala →</span></button>
+<div id="veil"></div>
+
+<script src="../assets/contenido.js"></script>
+<script src="../assets/museo.js"></script>
+<script>
+(() => {
+  const M = Museo, P = M.plane, $ = s => document.querySelector(s);
+  const FOTOS = ((window.CONTENIDO || {}).pasillo || []).slice(0, 5);
+  const world = $('#world'), viewport = $('.viewport'), track = $('#track');
+  const ficha = $('#ficha'), cta = $('#cta'), progress = $('#progress');
+
+  // ---- geometría: pasillo de 1000 de ancho, de z=600 a z=-4400; fotos en la pared derecha ----
+  const Z0 = -300, STEP = 750, END_Z = -4400;
+  const sizes = FOTOS.map(f => (f.orientacion === 'v' ? { w: 380, h: 500 } : { w: 600, h: 420 }));
+  const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
+  let h = '';
+  h += P('m-floor', { w: 1000, h: 5000, y: 500, z: -1900, rx: 90 });
+  h += P('m-ceil', { w: 1000, h: 5000, y: -500, z: -1900, rx: 90 });
+  h += P('m-wall side', { w: 5000, h: 1000, x: -500, z: -1900, ry: 90 }, skirt);
+  h += P('m-wall', { w: 5000, h: 1000, x: 500, z: -1900, ry: -90 }, skirt);
+  h += P('m-wall', { w: 1000, h: 1000, z: 600 });
+  // fondo con hueco hacia la Sala II
+  h += P('m-wall', { w: 200, h: 1000, x: -400, z: END_Z }, skirt);
+  h += P('m-wall', { w: 200, h: 1000, x: 400, z: END_Z }, skirt);
+  h += P('m-wall', { w: 600, h: 240, y: -380, z: END_Z });
+  h += P('door', { w: 600, h: 760, y: 120, z: END_Z + 1 }, ring + '<span class="door-label">Sala II →</span>', 'data-target="sala2"');
+  // Sala II vista a través del hueco
+  h += P('m-floor', { w: 2400, h: 2000, y: 500, z: END_Z - 1000, rx: 90 });
+  h += P('m-ceil', { w: 2400, h: 2000, y: -500, z: END_Z - 1000, rx: 90 });
+  h += P('m-wall', { w: 2400, h: 1000, z: END_Z - 2000 }, skirt);
+  h += P('', { w: 900, h: 90, y: -400, z: END_Z - 1996 }, '<div class="vinyl">Cuadros</div>');
+  for (let i = 0; i < 8; i++) {
+    h += P('', { w: 180, h: 240, x: (i - 3.5) * 230, y: -70, z: END_Z - 1993 }, M.frame({ style: '--fw:180px;--fh:240px;--mat:16px', img: (((window.CONTENIDO || {}).cuadros || [])[i] || {}).img || '', label: 'Cuadro ' + M.ROMAN[i] }));
+  }
+  h += P('m-wall side', { w: 2000, h: 1000, x: -1200, z: END_Z - 1000, ry: 90 }, skirt);
+  h += P('m-wall side', { w: 2000, h: 1000, x: 1200, z: END_Z - 1000, ry: -90 }, skirt);
+  h += P('m-pool', { w: 1800, h: 1800, y: 499, z: END_Z - 900, rx: 90 });
+  // fotografías
+  FOTOS.forEach((f, i) => {
+    const z = Z0 - i * STEP, s = sizes[i];
+    h += P('m-pool m-glow', { w: 900, h: 900, x: 498, y: -190, z, ry: -90 });
+    h += P('', { w: s.w, h: s.h, x: 494, y: -40, z, ry: -90 },
+      M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }));
+    h += P('', { w: 240, h: 110, x: 494, y: -40 + s.h / 2 - 55, z: z + s.w / 2 + 160, ry: -90 },
+      M.cartela({ k: 'Fotografía ' + M.ROMAN[i], t: f.titulo, s: [f.lugar, f.anio].filter(M.has).join(' · ') || '' }));
+  });
+  world.innerHTML = h;
+
+  // ---- cámara ----
+  const cam = M.camera(viewport, world);
+  const START = { x: -60, y: -20, z: 480, yaw: 0, pitch: 0 };
+  const END = { x: 0, y: -10, z: -3480, yaw: 0, pitch: 0 };
+  const INTO = { x: 0, y: 40, z: END_Z - 380, yaw: 0, pitch: 0 };
+  let stations = [];
+
+  const beats = [{ t: 'start', w: .5 }];
+  FOTOS.forEach((f, i) => { beats.push({ t: 'move', i, w: i ? 1.1 : 1.2 }); beats.push({ t: 'dwell', i, w: 1 }); });
+  beats.push({ t: 'toEnd', w: 1.5 }, { t: 'end', w: .45 });
+  let acc = 0; beats.forEach(b => { b.start = acc; acc += b.w; }); const TOTAL = acc;
+
+  let unitPx, lastW = 0, lastH = 0;
+  function layout(force) {
+    const w = innerWidth, hh = innerHeight;
+    if (!force && w === lastW && Math.abs(hh - lastH) < 140) return;
+    lastW = w; lastH = hh;
+    cam.layout(.62);
+    stations = FOTOS.map((f, i) => {
+      const s = sizes[i], d = Math.min(cam.fit(s.w + 340, s.h + 120, .8), 940);
+      return { x: 494 - d, y: -40, z: Z0 - i * STEP + 140, yaw: 90, pitch: 0 };
+    });
+    unitPx = hh * .8;
+    track.style.height = Math.round(TOTAL * unitPx + hh) + 'px';
+    target = scrollY;
+  }
+  progress.innerHTML = FOTOS.map(() => '<i></i>').join('');
+  const ticks = [...progress.children];
+
+  const sample = u => {
+    for (let k = 0; k < beats.length; k++) {
+      const b = beats[k];
+      if (u < b.start + b.w || k === beats.length - 1) return { b, t: M.clamp((u - b.start) / b.w) };
+    }
+  };
+
+  let target = 0, cur = 0, last = performance.now(), flying = false, flyPose = null, shown = '';
+  let par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
+  addEventListener('scroll', () => { target = scrollY; }, { passive: true });
+  addEventListener('resize', () => layout(false));
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { parT.x = e.clientX / innerWidth - .5; parT.y = e.clientY / innerHeight - .5; } }, { passive: true });
+
+  function poseAt(b, t) {
+    if (b.t === 'start') return START;
+    if (b.t === 'move') {
+      const A = b.i ? stations[b.i - 1] : START, B = stations[b.i], e = M.ease(t);
+      const p = M.mixPose(A, B, e);
+      if (b.i) { const s = Math.sin(Math.PI * t); p.yaw -= 34 * s; p.x = Math.max(-440, p.x - 170 * s); }  // al avanzar mira un poco por el pasillo
+      return p;
+    }
+    if (b.t === 'dwell') { const p = { ...stations[b.i] }; p.z += 30 * (.5 - t); return p; }
+    if (b.t === 'toEnd') return M.mixPose(stations[stations.length - 1], END, M.ease(t));
+    return END;
+  }
+
+  function setFicha(key, k, title, sub) {
+    if (shown === key) return; shown = key;
+    ficha.querySelector('.k').textContent = k;
+    ficha.querySelector('h2').innerHTML = title;
+    ficha.querySelector('p').innerHTML = sub;
+  }
+
+  function render() {
+    const { b, t } = sample(cur / unitPx);
+    const pose = flying ? flyPose : poseAt(b, t);
+    cam.apply({ ...pose, yaw: pose.yaw + par.x * 4, pitch: pose.pitch - par.y * 2.5 + (cam.vh > cam.vw * 1.2 ? -5 : 0) });
+
+    let active = -1;
+    if (b.t === 'dwell') active = b.i; else if (b.t === 'move' && t > .7) active = b.i;
+    else if (b.t === 'move' && t < .3 && b.i) active = b.i - 1;
+    ticks.forEach((x, k) => x.classList.toggle('on', k === active));
+
+    const atEnd = b.t === 'end' || (b.t === 'toEnd' && t > .75);
+    cta.classList.toggle('on', atEnd && !flying);
+    if (active >= 0) {
+      const f = FOTOS[active];
+      setFicha('f' + active, `Fotografía ${M.ROMAN[active]} / ${M.ROMAN[FOTOS.length - 1]}`, M.tbd(f.titulo, 'Sin título'),
+        [f.lugar, f.anio].filter(M.has).map(M.esc).join(' · ') || '<span class="tbd">Lugar · año</span>');
+      ficha.style.opacity = 1;
+    } else if (b.t === 'start' || (b.t === 'move' && b.i === 0 && t < .3)) {
+      setFicha('start', 'Sala I → Sala II', 'Pasillo', 'Baja para recorrerlo');
+      ficha.style.opacity = 1;
+    } else if (atEnd) {
+      setFicha('end', 'Fin del pasillo', 'Sala II', 'Pincha la entrada para pasar');
+      ficha.style.opacity = 1;
+    } else ficha.style.opacity = 0;
+  }
+
+  async function enterNext() {
+    if (flying) return;
+    const { b, t } = sample(cur / unitPx);
+    const from = poseAt(b, t);
+    flying = true; flyPose = from; cta.classList.remove('on');
+    setTimeout(() => M.go(M.route('sala2')), M.reduce ? 0 : 700);
+    await M.tween(1000, e => { flyPose = M.mixPose(from, INTO, e); });
+  }
+  cta.addEventListener('click', enterNext);
+  viewport.addEventListener('click', e => {
+    const tEl = e.target.closest('[data-target="sala2"]');
+    const { b } = sample(cur / unitPx);
+    if (tEl && (b.t === 'end' || b.t === 'toEnd')) enterNext();
+  });
+  viewport.addEventListener('pointermove', e => {
+    const d = e.target.closest && e.target.closest('[data-target]');
+    world.querySelectorAll('.door').forEach(x => x.classList.toggle('hot', !!d));
+  });
+
+  layout(true);
+  // al volver desde la Sala II, empieza al final del pasillo
+  if (location.hash === '#final') { scrollTo(0, document.documentElement.scrollHeight); }
+  cur = target = scrollY;
+
+  (function loop(now) {
+    const dt = Math.min(64, now - last); last = now;
+    const k = M.reduce ? 1 : 1 - Math.pow(1 - .1, dt / 16.7);
+    cur += (target - cur) * k; if (Math.abs(target - cur) < .05) cur = target;
+    if (!M.reduce) { par.x += (parT.x - par.x) * k * .5; par.y += (parT.y - par.y) * k * .5; }
+    render();
+    requestAnimationFrame(loop);
+  })(last);
+
+})();
+</script>
+</body>
+</html>

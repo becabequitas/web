@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contacto · BecaBequitas</title>
+<meta name="description" content="Cómo contactar con BecaBequitas, artista: email, Instagram, web y currículum.">
+<link rel="canonical" href="https://becabequitas.com/sala-4/contacto/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="Contacto · BecaBequitas">
+<meta property="og:description" content="Cómo contactar con BecaBequitas, artista: email, Instagram, web y currículum.">
+<meta property="og:url" content="https://becabequitas.com/sala-4/contacto/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css">
+<style>
+  .obra-carta{flex:1 1 520px;max-width:640px}
+  .obra-cv{flex:0 1 300px}
+  .frame.panel{height:auto;width:100%}
+  .frame.panel .mat{padding:clamp(26px,4vw,44px)}
+  .frame.panel .art{display:block;background:none;box-shadow:none;overflow:visible}
+  .carta h2{font-family:var(--f-display);font-weight:400;font-style:italic;font-size:clamp(44px,5vw,72px);line-height:1;margin:0 0 14px}
+  .carta .disp{margin:0 0 28px;font-size:12px;line-height:1.7;color:var(--ink-2)}
+  .carta ul{margin:0;padding:0;list-style:none}
+  .carta li{border-top:1px solid var(--ink)}
+  .carta li:last-child{border-bottom:1px solid var(--ink)}
+  .carta li > a,.carta li > div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 2px;text-decoration:none}
+  .carta li b{font-weight:500;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+  .carta li span{font-family:var(--f-display);font-size:clamp(18px,1.8vw,24px);text-align:right;overflow-wrap:anywhere}
+  .carta li span .tbd{font-size:10px}
+  .carta li > a:hover span{color:var(--ice-ink)}
+  .carta li > a span::after{content:" ↗";font-family:var(--f-mono);font-size:.7em}
+  .cv-sheet{position:absolute;inset:0;background:var(--white);padding:12% 11%;display:flex;flex-direction:column;gap:12px}
+  .cv-sheet b{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(30px,3vw,44px);line-height:1;margin-bottom:10px}
+  .cv-sheet i{display:block;height:9px;background:repeating-linear-gradient(180deg,var(--line-2) 0 1px,transparent 1px 4px)}
+  .cv-sheet i:nth-child(3n){width:68%}
+</style>
+</head>
+<body class="wallpage">
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Recorrido">
+    <a data-route="sala" href="../../sala/">Sala I</a>
+    <a data-route="sala4" data-hash="desde-contacto" href="../../sala-4/#desde-contacto">← Sala IV</a>
+    <a data-route="contacto" aria-current="page" href="../../sala-4/contacto/">Contacto</a>
+  </nav>
+</header>
+
+<main class="wall-surface">
+  <div class="ceiling-band" aria-hidden="true"></div>
+  <div class="wall-head">
+    <h1>Contacto</h1>
+    <p>Sala IV · Pared central</p>
+  </div>
+  <div class="hang" id="hang"></div>
+  <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
+</main>
+<div id="veil"></div>
+
+<script src="../../assets/contenido.js"></script>
+<script src="../../assets/museo.js"></script>
+<script src="../../assets/guia.js"></script>
+<script>
+  const M = Museo, c = (window.CONTENIDO || {}).contacto || {};
+  const email = M.has(c.email) ? c.email.trim().replace(/^mailto:/i, '') : '';
+  const ig = M.has(c.instagram) ? c.instagram.trim() : '';
+  const igUrl = ig ? (ig.startsWith('@') ? 'https://www.instagram.com/' + ig.slice(1) : M.url(ig)) : '';
+  const pretty = u => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  const row = (k, href, label) => href
+    ? `<li><a href="${M.esc(href)}"${href.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}><b>${k}</b><span>${M.esc(label)}</span></a></li>`
+    : `<li><div><b>${k}</b><span><span class="tbd">Por rellenar</span></span></div></li>`;
+  const rows = [
+    row('Email', email && M.url('mailto:' + email), email),
+    row('Instagram', igUrl, ig.startsWith('@') ? ig : pretty(ig)),
+    row('Web', M.url(c.web), pretty(c.web || '')),
+  ].join('');
+  const cvHref = M.has(c.cv) ? M.asset(c.cv.trim()) : '';
+  const sheet = '<div class="cv-sheet"><b>CV</b>' + '<i></i>'.repeat(9) + '</div>';
+  document.getElementById('hang').innerHTML = `
+    <div class="obra obra-carta">
+      ${M.frame({ cls: 'panel', inner: `<div class="carta"><h2>Hablemos</h2><p class="disp">${M.tbd(c.disponibilidad, 'Disponibilidad por rellenar')}</p><ul>${rows}</ul></div>` })}
+      ${M.cartela({ k: 'Contacto', t: 'Escríbeme' })}
+    </div>
+    <div class="obra obra-cv">
+      ${M.frame({ cls: 'fluid', style: '--ar:210 / 297;--mat:10%', inner: cvHref ? `<a href="${M.esc(cvHref)}" target="_blank" rel="noopener" aria-label="Abrir currículum (PDF)">${sheet}</a>` : sheet })}
+      <div class="cartela"><b>Documento</b><span class="t">Currículum</span>${cvHref ? `<a class="link-arrow" href="${M.esc(cvHref)}" target="_blank" rel="noopener">Descargar PDF ↓</a>` : '<span><span class="tbd">PDF por subir</span></span>'}</div>
+    </div>`;
+  Guia.wall('contacto');
+</script>
+</body>
+</html>

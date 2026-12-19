@@ -1,0 +1,192 @@
+/* ==========================================================
+   Sala I · escena 3D compartida por la portada y /sala/
+   Pared izquierda: vídeo + reseñas · Pared central: 5 favoritos
+   Pared derecha: entrada al pasillo (sin puerta)
+   ========================================================== */
+(function () {
+  const M = window.Museo, C = window.CONTENIDO || {};
+  const P = M.plane;
+
+  // Medidas de la sala en px de mundo: ancho 2000 · alto 1000 · fondo 2000
+  const POSES = {
+    entrada:   { x: 0,    y: -30, z: 1600, yaw: 0,   pitch: 2 },
+    overview:  { x: 0,    y: -10, z: 900,  yaw: 0,   pitch: 0 },
+    izquierda: { x: -440, y: -40, z: -420, yaw: -90, pitch: 0 },
+    centro:    { x: 0,    y: -40, z: -220, yaw: 0,   pitch: 0 },
+    pasillo:   { x: 1130, y: 40,  z: -300, yaw: 90,  pitch: 0 },
+  };
+  const TARGETS = [
+    { id: 'izquierda', name: 'Pared izquierda', sub: 'Vídeo y reseñas' },
+    { id: 'centro',    name: 'Pared central',   sub: '5 favoritos' },
+    { id: 'pasillo',   name: 'Pasillo',         sub: 'Fotografías →' },
+  ];
+  const ring = '<div class="target-ring"></div>';
+  const skirt = '<div class="skirt"></div>';
+
+  function build() {
+    let h = '';
+    // caja
+    h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
+    // los raíles de luz se dibujan dentro del techo (un plano fino aparte rompe el orden de profundidad)
+    h += P('m-ceil', { w: 2000, h: 2000, y: -500, rx: 90 });
+    h += P('m-wall', { w: 2000, h: 1000, z: -1000 }, skirt + ring, 'data-target="centro"');
+    h += P('m-wall side', { w: 2000, h: 1000, x: -1000, ry: 90 }, skirt + ring, 'data-target="izquierda"');
+    // pared derecha con hueco (z de -560 a -40, alto 720)
+    h += P('m-wall side', { w: 440, h: 1000, x: 1000, z: -780, ry: -90 }, skirt);
+    h += P('m-wall side', { w: 1040, h: 1000, x: 1000, z: 480, ry: -90 }, skirt);
+    h += P('m-wall side', { w: 520, h: 280, x: 1000, y: -360, z: -300, ry: -90 });
+    h += P('door', { w: 520, h: 720, x: 999, y: 140, z: -300, ry: -90 }, ring + '<span class="door-label">Pasillo →</span>', 'data-target="pasillo"');
+    // tramo de pasillo que se ve por el hueco
+    h += P('m-floor', { w: 1600, h: 520, x: 1800, y: 500, z: -300, rx: 90 });
+    h += P('m-ceil', { w: 1600, h: 520, x: 1800, y: -220, z: -300, rx: 90 });
+    h += P('m-wall side', { w: 1600, h: 720, x: 1800, y: 140, z: -560 }, skirt);
+    h += P('m-wall', { w: 1600, h: 720, x: 1800, y: 140, z: -40, ry: 180 }, skirt);
+    h += P('m-wall', { w: 520, h: 720, x: 2600, y: 140, z: -300, ry: -90 }, skirt);
+    [1450, 2050].forEach((x, i) => {
+      h += P('', { w: 300, h: 220, x, y: 70, z: -48, ry: 180 }, M.frame({ style: '--fw:300px;--fh:220px;--bw:7px;--mat:22px', label: 'Foto ' + M.ROMAN[i] }));
+    });
+
+    // luz de los focos
+    [-800, -400, 0, 400, 800].forEach(x => { h += P('m-pool m-glow', { w: 460, h: 620, x, y: -170, z: -998 }); });
+    [-690, -160].forEach(z => { h += P('m-pool m-glow', { w: 700, h: 680, x: -998, y: -160, z, ry: 90 }); });
+    h += P('m-pool', { w: 1300, h: 1300, y: 499, z: -300, rx: 90 });
+
+    // banqueta con alfombra, lámpara, plantas y flores
+    h += M.rug({ x: 0, z: -330, sala: 1 });
+    h += M.bench({ x: 0, z: -330 });
+    h += M.lamp({ x: 0, z: 0 });
+    h += M.plant('strelitzia', { x: -745, z: 620, w: 470, h: 720 });
+    h += M.plant('monstera', { x: 785, z: 330, w: 400, h: 560 });
+    h += M.flowers('lirios', { x: 850, z: 720 });
+
+    // pared izquierda · vídeo
+    const vid = C.video || {};
+    const videoInner = M.has(vid.youtubeId)
+      ? `<img src="https://i.ytimg.com/vi/${M.esc(vid.youtubeId)}/hqdefault.jpg" alt="">`
+      : '<div class="video-ph"><span class="play"></span></div>';
+    h += P('', { w: 560, h: 330, x: -993, y: -70, z: -690, ry: 90 }, M.frame({ cls: 'screen', style: '--fw:560px;--fh:330px;--bw:12px', inner: videoInner }), 'data-target="izquierda"');
+    h += P('', { w: 240, h: 90, x: -993, y: 185, z: -530, ry: 90 }, M.cartela({ k: 'Vídeo', t: vid.titulo }), 'data-target="izquierda"');
+    // pared izquierda · reseñas
+    const n = (C.resenas || []).length || 3;
+    h += P('', { w: 340, h: 440, x: -993, y: -60, z: -160, ry: 90 },
+      M.frame({ style: '--fw:340px;--fh:440px;--mat:26px', inner: `<div class="mini-quotes">${'<i></i>'.repeat(n)}</div>` }), 'data-target="izquierda"');
+    h += P('', { w: 220, h: 90, x: -993, y: 230, z: -100, ry: 90 }, M.cartela({ k: 'Reseñas', t: 'Sobre mí', tFallback: 'Sobre mí' }), 'data-target="izquierda"');
+
+    // pared central · 5 favoritos repartidos uniformemente
+    const favs = C.favoritos || [];
+    [-800, -400, 0, 400, 800].forEach((x, i) => {
+      const f = favs[i] || {};
+      h += P('', { w: 250, h: 330, x, y: -70, z: -993 }, M.frame({ style: '--fw:250px;--fh:330px;--mat:24px', img: f.img, label: 'Favorito ' + M.ROMAN[i] }), 'data-target="centro"');
+      h += P('', { w: 220, h: 90, x: x - 15, y: 170, z: -993 }, M.cartela({ k: 'Favorito ' + M.ROMAN[i], t: f.titulo }), 'data-target="centro"');
+    });
+    return h;
+  }
+
+  // Motor genérico de sala: def = { build, poses, targets } (poses debe incluir entrada y overview)
+  const makeRoom = def => function init({ stage, chips, hint, interactive = true, onReady, onHot, touch = 'none' }) {
+    const POSES = def.poses, TARGETS = def.targets;
+    const viewport = stage.querySelector('.viewport'), world = stage.querySelector('.world');
+    world.innerHTML = def.build();
+    viewport.style.touchAction = touch;   // 'none' en las salas; 'pan-y' en la portada, que se recorre con scroll
+    if (hint && matchMedia('(pointer: coarse)').matches) hint.textContent = 'Desliza para mirar · toca una pared';
+    const cam = M.camera(viewport, world);
+    const layout = () => cam.layout(0.62);
+    layout(); addEventListener('resize', layout);
+
+    let base = { ...POSES.overview }, enabled = false, flying = false, hot = null;
+    const off = { yaw: 0, pitch: 0 }, offT = { yaw: 0, pitch: 0 }, par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
+
+    // chips
+    chips.innerHTML = TARGETS.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
+    const chipEls = [...chips.children];
+    chipEls.forEach(c => {
+      c.addEventListener('click', () => pick(c.dataset.pick));
+      c.addEventListener('pointerenter', () => setHot(c.dataset.pick));
+      c.addEventListener('pointerleave', () => setHot(null));
+      c.addEventListener('focus', () => setHot(c.dataset.pick));
+      c.addEventListener('blur', () => setHot(null));
+    });
+
+    function setHot(id) {
+      if (hot === id) return; hot = id;
+      if (onHot) onHot(id);
+      world.querySelectorAll('.target-ring').forEach(r => r.parentElement.classList.toggle('hot', r.parentElement.dataset.target === id));
+      chipEls.forEach(c => c.classList.toggle('hot', c.dataset.pick === id));
+    }
+
+    // arrastrar para mirar · clic para ir
+    let drag = null;
+    viewport.addEventListener('pointerdown', e => {
+      if (!enabled) return;
+      drag = { x: e.clientX, y: e.clientY, yaw: offT.yaw, pitch: offT.pitch, moved: 0 };
+      viewport.setPointerCapture(e.pointerId);
+    });
+    viewport.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse') { parT.x = e.clientX / cam.vw - 0.5; parT.y = e.clientY / cam.vh - 0.5; }
+      if (!enabled) return;
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+        offT.yaw = M.clamp(drag.yaw - dx * 0.11, -40, 40);
+        offT.pitch = M.clamp(drag.pitch + dy * 0.05, -8, 8);
+      } else {
+        const t = e.target.closest && e.target.closest('[data-target]');
+        setHot(t ? t.dataset.target : null);
+      }
+    });
+    viewport.addEventListener('pointerup', e => {
+      if (!drag) return;
+      const moved = drag.moved; drag = null;
+      if (moved < 6) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const t = el && el.closest('[data-target]');
+        if (t) pick(t.dataset.target);
+      }
+    });
+    viewport.addEventListener('pointerleave', () => { if (!drag) setHot(null); });
+
+    // en pantallas verticales la cámara mira un poco hacia abajo: menos techo, más sala
+    const tilt = () => (cam.vh > cam.vw * 1.2 ? -7 : 0);
+    function current() { return { ...base, yaw: base.yaw + off.yaw + par.x * 5, pitch: base.pitch + off.pitch - par.y * 3 + tilt() }; }
+
+    async function pick(id) {
+      if (!enabled || flying || !POSES[id]) return;
+      flying = true; setHot(id);
+      chips.hidden = true; if (hint) hint.style.opacity = 0;
+      const from = current(); off.yaw = offT.yaw = 0; off.pitch = offT.pitch = 0; par.x = par.y = parT.x = parT.y = 0;
+      base = from;
+      // al pasar a otra sala, la siguiente arranca desde la puerta por la que se entra
+      const toRoom = /^sala\d$/.test(id) && def.room;
+      setTimeout(() => M.go(M.route(id, toRoom ? 'desde-' + def.room : undefined)), M.reduce ? 0 : 820);
+      await M.tween(1150, t => { base = M.mixPose(from, POSES[id], t); });
+    }
+
+    function enable(on) {
+      if (enabled === on) return;
+      enabled = on; chips.hidden = !on;
+      if (hint) hint.style.opacity = on ? 1 : 0;
+      viewport.style.cursor = on ? 'grab' : '';
+      if (on && onReady) onReady();
+    }
+
+    async function flyFrom(id) {
+      base = { ...(POSES[id] || POSES.entrada) };
+      await M.tween(id === 'entrada' ? 1600 : 1300, t => { base = M.mixPose(POSES[id] || POSES.entrada, POSES.overview, t); });
+      if (interactive) enable(true);
+    }
+
+    let last = performance.now();
+    (function loop(now) {
+      const dt = Math.min(64, now - last); last = now;
+      const k = M.reduce ? 1 : 1 - Math.pow(1 - 0.1, dt / 16.7);
+      off.yaw += (offT.yaw - off.yaw) * k; off.pitch += (offT.pitch - off.pitch) * k;
+      if (!M.reduce && !flying) { par.x += (parT.x - par.x) * k * 0.6; par.y += (parT.y - par.y) * k * 0.6; }
+      cam.apply(current());
+      requestAnimationFrame(loop);
+    })(last);
+
+    return { cam, POSES, setBase(p) { base = { ...p }; }, enable, flyFrom, pick, get enabled() { return enabled; } };
+  };
+
+  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS }), POSES, makeRoom };
+})();

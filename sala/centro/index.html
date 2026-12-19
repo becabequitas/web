@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pared central · BecaBequitas</title>
+<meta name="description" content="Cinco cosas favoritas de BecaBequitas, contadas en el museo de la artista.">
+<link rel="canonical" href="https://becabequitas.com/sala/centro/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="Pared central · BecaBequitas">
+<meta property="og:description" content="Cinco cosas favoritas de BecaBequitas, contadas en el museo de la artista.">
+<meta property="og:url" content="https://becabequitas.com/sala/centro/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css">
+<style>
+  /* 5 cuadros repartidos uniformemente a lo largo de la pared */
+  .hang.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3.4vw,64px);align-items:end}
+  .hang.five .frame{--mat:16%}
+  .cartela .x{display:block;margin-top:4px}
+  @media (max-width:1000px){
+    /* en pantallas estrechas la pared se recorre en horizontal */
+    .hang.five{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:28px;padding:50px max(20px,env(safe-area-inset-left,0px)) 10px;
+      margin-left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));width:auto;max-width:none;scrollbar-width:thin}
+    .hang.five .obra::before{top:-50px;height:calc(100% + 70px)}
+    .hang.five .obra{flex:0 0 min(66vw,300px);scroll-snap-align:center}
+  }
+</style>
+</head>
+<body class="wallpage">
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Sala I">
+    <a data-route="sala" data-hash="desde-centro" href="../../sala/#desde-centro">← Sala I</a>
+    <a data-route="izquierda" href="../../sala/izquierda/">Pared izquierda</a>
+    <a data-route="centro" aria-current="page" href="../../sala/centro/">Pared central</a>
+    <a data-route="pasillo" href="../../pasillo/">Pasillo</a>
+  </nav>
+</header>
+
+<main class="wall-surface">
+  <div class="ceiling-band" aria-hidden="true"></div>
+  <div class="wall-head">
+    <h1>Cinco <em>favoritos</em></h1>
+    <p>Sala I · Pared central</p>
+  </div>
+  <div class="hang five" id="hang"></div>
+  <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
+</main>
+<div id="veil"></div>
+
+<script src="../../assets/contenido.js"></script>
+<script src="../../assets/museo.js"></script>
+<script src="../../assets/guia.js"></script>
+<script>
+  const M = Museo, F = (window.CONTENIDO || {}).favoritos || [];
+  document.getElementById('hang').innerHTML = F.slice(0, 5).map((f, i) => `
+    <div class="obra">
+      ${M.frame({ cls: 'fluid', style: '--ar:3 / 4', img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
+      <div class="cartela">
+        <b>Favorito ${M.ROMAN[i]}</b>
+        <span class="t">${M.tbd(f.titulo, 'Sin título')}</span>
+        <span>${M.tbd(f.categoria, 'Categoría')}</span>
+        <span class="x">${M.tbd(f.texto)}</span>
+      </div>
+    </div>`).join('');
+  Guia.wall('centro');
+  // amplía un favorito → la guía cuenta su historia
+  Guia.bindZoom(document.getElementById('hang'), i => ({ ar: '3 / 4', story: (F[i] || {}).historia }));
+</script>
+</body>
+</html>

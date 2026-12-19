@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BecaBequitas · Museo</title>
+<meta name="description" content="Museo virtual de BecaBequitas, artista. Entra por el ojo y recorre sus salas en 3D: sus cuadros, sus piezas de cerámica y cómo contactar con ella.">
+<link rel="canonical" href="https://becabequitas.com/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="BecaBequitas · Museo">
+<meta property="og:description" content="Museo virtual de BecaBequitas, artista. Entra por el ojo y recorre sus salas en 3D: sus cuadros, sus piezas de cerámica y cómo contactar con ella.">
+<meta property="og:url" content="https://becabequitas.com/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+  {"@type":"WebSite","name":"Museo de BecaBequitas","url":"https://becabequitas.com/","inLanguage":"es"},
+  {"@type":"Person","name":"BecaBequitas","jobTitle":"Artista","url":"https://becabequitas.com/"}
+]}
+</script>
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/museo.css">
+<style>
+  #track{width:1px;pointer-events:none}
+  #room{opacity:0;visibility:hidden}
+  #eye-layer{position:absolute;inset:0;z-index:2;background:var(--paper);overflow:hidden}
+  #eye-wrap{position:absolute;transform-origin:48.6% 49.9%;will-change:transform}
+  #eye{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(1.012) contrast(1.02)}
+  /* la pupila no se amplía con el vídeo: su tamaño se calcula aparte y nunca pasa del de la pantalla
+     (escalar un degradado 60 veces dejaba a Safari en iPhone sin memoria) */
+  .disc{position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  #disc-k{opacity:0;background:radial-gradient(circle,#050607 58%,rgba(5,6,7,.85) 70%,rgba(5,6,7,0) 100%)}
+  #disc-w{background:radial-gradient(circle,#fff 55%,rgba(255,255,255,.9) 68%,rgba(255,255,255,0) 100%)}
+  #hero{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:0 max(20px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+  .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .hero-name{font-family:var(--f-display);font-weight:400;font-size:clamp(46px,7.4vw,112px);line-height:.9;margin:0;letter-spacing:-.01em}
+  .hero-name em{font-style:italic}
+  .hero-role{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
+  .cue{font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+  .cue i{display:block;width:1px;height:46px;background:currentColor;animation:drip 2.4s cubic-bezier(.6,0,.3,1) infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.01%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  #crumb{opacity:0;transition:opacity .5s}
+  body.inside #crumb{opacity:1}
+  @media (prefers-reduced-motion:reduce){.cue i{animation:none}}
+</style>
+</head>
+<body>
+<div id="track" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+  <!-- Sala I (aparece al atravesar la pupila) -->
+  <section class="room" id="room" aria-label="Sala I">
+    <div class="viewport"><div class="world"></div></div>
+  </section>
+
+  <!-- Portada: el ojo -->
+  <section id="eye-layer" aria-label="Portada">
+    <div id="eye-wrap">
+      <video id="eye" autoplay muted loop playsinline preload="auto" poster="assets/video/eye-poster.jpg" aria-hidden="true">
+        <source src="assets/video/eye.webm" type="video/webm">
+        <source src="assets/video/eye.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="disc" id="disc-k"></div>
+    <div class="disc" id="disc-w"></div>
+    <div id="hero">
+      <div class="hero-foot">
+        <div>
+          <h1 class="hero-name">Beca<em>Bequitas</em></h1>
+          <div class="hero-role"><span>Artista</span></div>
+        </div>
+        <div class="cue"><i></i>Baja para entrar</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" id="crumb" aria-label="Ubicación"><a data-route="sala" href="./sala/">Sala I</a></nav>
+</header>
+<div class="hint" id="hint" style="opacity:0">Arrastra para mirar · pincha una pared</div>
+<div class="chips" id="chips" hidden></div>
+<!-- Menú de bienvenida: papel vegetal flotante -->
+<div class="vellum-wrap" id="bienvenida">
+  <section class="vellum" role="dialog" aria-labelledby="bienvenida-t">
+    <div class="k">Museo · Bienvenida</div>
+    <h2 id="bienvenida-t">Bienvenido al museo de <em>BecaBequitas</em>, ¿qué quieres hacer?</h2>
+    <ol>
+      <li><a data-route="sala" href="./sala/"><b>1</b><span>Ver museo entero</span><small>Sala I · visión general</small></a></li>
+      <li><a data-route="sala2" href="./sala-2/"><b>2</b><span>Ver sus cuadros</span><small>Sala II</small></a></li>
+      <li><a data-route="sala3" href="./sala-3/"><b>3</b><span>Ver sus piezas de cerámica</span><small>Sala III</small></a></li>
+      <li><a data-route="sala4" href="./sala-4/"><b>4</b><span>Bichear su contacto</span><small>Sala IV</small></a></li>
+    </ol>
+    <button type="button" class="vellum-skip" id="bienvenida-x">O baja y entra por el ojo ↓</button>
+  </section>
+</div>
+<div id="veil"></div>
+
+<script src="assets/contenido.js"></script>
+<script src="assets/museo.js"></script>
+<script src="assets/sala.js"></script>
+<script src="assets/guia.js"></script>
+<script>
+(() => {
+  const M = Museo, $ = s => document.querySelector(s);
+  const video = $('#eye'), wrap = $('#eye-wrap'), discK = $('#disc-k'), discW = $('#disc-w'), hero = $('#hero');
+  const eyeLayer = $('#eye-layer'), room = $('#room'), track = $('#track');
+  const PUPIL = { x: .486, y: .499, d: .075 };   // pupila dentro del vídeo (fracciones)
+  const BLINK = [1.33, 1.95];                     // segundos con el ojo cerrado
+
+  Guia.mount({ hidden: true });
+  const hooks = Guia.roomHooks('sala1');
+  let greeted = false;
+  const sala = Sala.init({ stage: room, chips: $('#chips'), hint: $('#hint'), interactive: true,
+    onReady() { if (!greeted) { greeted = true; hooks.onReady(); } }, onHot: hooks.onHot, touch: 'pan-y' });
+
+  const beats = [{ t: 'hero', w: .35 }, { t: 'zoom', w: 2.8 }, { t: 'enter', w: 1.6 }];
+  let acc = 0; beats.forEach(b => { b.start = acc; acc += b.w; }); const TOTAL = acc;
+
+  let vw, vh, unitPx, smax, pupil0, lastW = 0, lastH = 0;
+  function layout(force) {
+    const w = innerWidth, h = innerHeight;
+    if (!force && w === lastW && Math.abs(h - lastH) < 140) return;   // ignora la barra del navegador en móvil
+    lastW = vw = w; lastH = vh = h;
+    const Wv = Math.min(vw * 1.1, vh * 1.05), Hv = Wv * 16 / 9;
+    Object.assign(wrap.style, { width: Wv + 'px', height: Hv + 'px', left: (vw / 2 - PUPIL.x * Wv) + 'px', top: (vh / 2 - PUPIL.y * Hv) + 'px' });
+    smax = 1.25 * Math.hypot(vw, vh) / 2 / (PUPIL.d * Wv * .5 * .6);
+    pupil0 = PUPIL.d * Wv;   // diámetro de la pupila sin zoom (queda centrada en la pantalla)
+    unitPx = vh * .8;
+    track.style.height = Math.round(TOTAL * unitPx + vh) + 'px';
+    target = scrollY;
+  }
+
+  const sample = u => {
+    for (let k = 0; k < beats.length; k++) {
+      const b = beats[k];
+      if (u < b.start + b.w || k === beats.length - 1) return { b, t: M.clamp((u - b.start) / b.w) };
+    }
+  };
+
+  let target = 0, cur = 0, inside = null, last = performance.now(), first = true;
+  addEventListener('scroll', () => { target = scrollY; }, { passive: true });
+  addEventListener('resize', () => layout(false));
+
+  function render() {
+    const { b, t } = sample(cur / unitPx);
+    const zoomT = b.t === 'hero' ? 0 : b.t === 'zoom' ? t : 1;
+    const inRoom = b.t === 'enter';
+
+    if (!inRoom) {
+      const s = Math.exp(Math.log(smax) * Math.pow(zoomT, 1.35));
+      wrap.style.transform = `scale(${s})`;
+      const cap = Math.hypot(vw, vh) * 1.6, dk = Math.min(pupil0 * s, cap), dw = Math.min(pupil0 * s * M.smooth(.5, .97, zoomT), cap);
+      discK.style.opacity = M.smooth(.22, .5, zoomT);
+      discK.style.width = discK.style.height = dk + 'px';
+      discW.style.width = discW.style.height = dw + 'px';
+      // cuando el blanco ya tapa toda la pantalla, el vídeo gigante no se dibuja
+      wrap.style.visibility = dw >= Math.hypot(vw, vh) * 1.05 ? 'hidden' : 'visible';
+      hero.style.opacity = 1 - M.smooth(0, .1, zoomT);
+    }
+    if (inside !== inRoom) {
+      inside = inRoom;
+      document.body.classList.toggle('inside', inRoom);
+      eyeLayer.style.visibility = inRoom ? 'hidden' : 'visible';
+      room.style.visibility = inRoom ? 'visible' : 'hidden';
+      inRoom ? Guia.show() : Guia.hide();
+    }
+    // pausa el vídeo con el ojo abierto en cuanto empieza el zoom
+    if (zoomT > .002) { if (!video.paused && (video.currentTime < BLINK[0] || video.currentTime > BLINK[1])) video.pause(); }
+    else if (video.paused) video.play().catch(() => {});
+
+    if (inRoom) {
+      room.style.opacity = M.smooth(0, .45, t);
+      sala.setBase(M.mixPose(Sala.POSES.entrada, Sala.POSES.overview, M.ease(t)));
+      sala.enable(t > .985);
+    } else sala.enable(false);
+  }
+
+  layout(true); cur = target = scrollY;
+
+  (function loop(now) {
+    const dt = Math.min(64, now - last); last = now;
+    const k = M.reduce ? 1 : 1 - Math.pow(1 - .11, dt / 16.7);
+    const before = cur;
+    cur += (target - cur) * k; if (Math.abs(target - cur) < .05) cur = target;
+    if (first || Math.abs(cur - before) > 1e-3) { render(); first = false; }
+    requestAnimationFrame(loop);
+  })(last);
+
+  video.play().catch(() => {});
+
+  // menú de bienvenida: se va al pulsar «entrar por el ojo» o al empezar a bajar, y vuelve arriba del todo
+  const menu = $('#bienvenida');
+  const showMenu = on => menu.classList.toggle('gone', !on);
+  $('#bienvenida-x').addEventListener('click', () => { showMenu(false); scrollTo({ top: innerHeight * .5, behavior: M.reduce ? 'auto' : 'smooth' }); });
+  addEventListener('scroll', () => { if (scrollY > 30) showMenu(false); else if (scrollY < 2) showMenu(true); }, { passive: true });
+  if (scrollY > 30) showMenu(false);
+})();
+</script>
+</body>
+</html>
