@@ -30,6 +30,9 @@
     return blanks + notes + '<figure class="postit postit-new" style="--rot:1.5deg">Deja tu nota ✎</figure>';
   }
 
+  // mesita de las pegatinas, a la derecha del banco
+  const MESITA = { x: 600, z: -330 };
+
   function build() {
     let h = '';
     // caja
@@ -61,6 +64,7 @@
     // banqueta con alfombra, lámpara, plantas y flores
     h += M.rug({ x: 0, z: -330, sala: 1 });
     h += M.bench({ x: 0, z: -330 });
+    h += M.mesita({ x: MESITA.x, z: MESITA.z, ry: -12 });
     h += M.lamp({ x: 0, z: 0 });
     h += M.plant('strelitzia', { x: -745, z: 620, w: 470, h: 720 });
     h += M.plant('monstera', { x: 785, z: 330, w: 400, h: 560 });
@@ -109,7 +113,8 @@
     const off = { yaw: 0, pitch: 0 }, offT = { yaw: 0, pitch: 0 }, par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
 
     // chips
-    const chipList = SEAT ? [...TARGETS, { id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : TARGETS;
+    const MESA = def.mesita;  // { x, z } de la mesita de las pegatinas
+    const chipList = [...TARGETS, ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : [])];
     chips.innerHTML = chipList.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
     const chipEls = [...chips.children];
     if (hint) hint.textContent = hints.normal;
@@ -126,6 +131,7 @@
       if (onHot) onHot(id);
       world.querySelectorAll('.target-ring').forEach(r => r.parentElement.classList.toggle('hot', r.parentElement.dataset.target === id));
       world.querySelectorAll('.bench').forEach(b => b.classList.toggle('hot', id === 'banco' && !seated));
+      world.querySelectorAll('.mesita').forEach(b => b.classList.toggle('hot', id === 'mesita'));
       chipEls.forEach(c => c.classList.toggle('hot', c.dataset.pick === id));
     }
 
@@ -195,8 +201,26 @@
       if (e.key === 'Escape' && seated && !document.querySelector('.zoom.on, .tv-wrap.on')) goSeat(false);
     });
 
+    // acercarse a la mesita y abrir la pegatina; al cerrarla, la cámara vuelve
+    async function goMesita() {
+      if (!MESA || !enabled || flying) return;
+      flying = true; setHot(null);
+      const from = current(); off.yaw = offT.yaw = 0; off.pitch = offT.pitch = 0; par.x = par.y = 0; base = from;
+      const wasSeated = seated; seated = false; setSeatUI();
+      const dx = MESA.x - 0, dz = MESA.z - 200, d = Math.hypot(dx, dz) || 1;
+      const close = { x: MESA.x - dx / d * 330, y: 90, z: MESA.z - dz / d * 330, yaw: Math.atan2(dx, -dz) * 180 / Math.PI, pitch: -38 };
+      await M.tween(1100, t => { base = M.mixPose(from, close, t); });
+      const back = async () => {
+        const f2 = { ...base };
+        await M.tween(900, t => { base = M.mixPose(f2, wasSeated && SEAT ? SEAT : POSES.overview, t); });
+        seated = wasSeated && !!SEAT; setSeatUI(); flying = false;
+      };
+      if (window.Guia && Guia.sticker) Guia.sticker(back); else back();
+    }
+
     async function pick(id) {
       if (id === 'banco') return goSeat(!seated);
+      if (id === 'mesita') return goMesita();
       if (!enabled || flying || !POSES[id]) return;
       flying = true; setHot(id); seated = false;
       chips.hidden = true; if (hint) hint.style.opacity = 0;
@@ -237,5 +261,5 @@
 
   // sentada en el banco, mirando a la pared de los favoritos
   const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
-  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS, seat: SEAT }), POSES, makeRoom };
+  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS, seat: SEAT, mesita: MESITA }), POSES, makeRoom };
 })();

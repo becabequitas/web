@@ -149,7 +149,33 @@
   M.SHELF_COLS = [[.026, .328], [.353, .650], [.676, .974]];
   M.SHELF_ROWS = [[.078, .287], [.300, .497], [.510, .705], [.720, .912]];
 
-    // Alfombra (foto apaisada en assets/img/alfombra-sala-N.jpg)
+    // Mesita de madera (como la foto MESITA DE MADERA) con pegatinas encima. ry: giro de la mesa
+  M.MESITA_H = 125;
+  M.mesita = ({ x = 0, z = 0, ry = 0, len = 330, dep = 170 } = {}) => {
+    const P = M.plane, H = M.MESITA_H, t = 10, src = (window.CONTENIDO || {}).pegatina;
+    let h = '';
+    h += P('m-shade', { w: len + 120, h: dep + 120, y: SHADE - FLOOR, rx: 90 });
+    // patas abiertas hacia fuera, de dos en dos en cada extremo, con su travesaño
+    [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
+      const lx = sx * (len / 2 - 58), lz = sz * (dep / 2 - 26);
+      [0, 180].forEach(r => { h += P('mt-wood', { w: 16, h: H - t + 4, x: lx, y: -(H - t) / 2, z: lz + (r ? -6 : 6), rz: sx * -9 * (r ? -1 : 1), ry: r }); });
+    }));
+    [-1, 1].forEach(sz => { h += P('mt-wood-d', { w: len - 70, h: 12, y: -42, z: sz * (dep / 2 - 26) + sz * 7, ry: sz > 0 ? 0 : 180 }); });
+    [-1, 1].forEach(sx => { h += P('mt-wood-d', { w: dep - 40, h: 12, x: sx * (len / 2 - 70), y: -(H - 22), ry: 90 }); });
+    // tablero
+    h += P('mt-top', { w: len, h: dep, y: -H, rx: 90 });
+    h += P('mt-wood', { w: len, h: t, y: -H + t / 2, z: dep / 2 });
+    h += P('mt-wood', { w: len, h: t, y: -H + t / 2, z: -dep / 2, ry: 180 });
+    h += P('mt-wood-d', { w: dep, h: t, x: len / 2, y: -H + t / 2, ry: 90 });
+    h += P('mt-wood-d', { w: dep, h: t, x: -len / 2, y: -H + t / 2, ry: -90 });
+    // pegatinas sueltas encima
+    if (M.has(src)) [[-70, -12, -14], [28, 26, 9], [92, -30, 24]].forEach(([px, pz, rot]) => {
+      h += P('mt-sticker', { w: 92, h: 55, x: px, y: -H - 2, z: pz, rx: 90, rz: rot, img: img(src) });
+    });
+    return P('mesita', { x, y: FLOOR, z, ry }, h, 'data-target="mesita"');
+  };
+
+  // Alfombra (foto apaisada en assets/img/alfombra-sala-N.jpg)
   M.rug = ({ x = 0, z = 0, w = 920, h = 600, sala = 1, ry = 0 } = {}) =>
     M.plane('rug', { w, h, x, y: 498.6, z, rx: 90, rz: ry, img: img(`assets/img/alfombra-sala-${sala}.jpg`) });
 
@@ -272,6 +298,32 @@
       <blockquote>${M.esc(t)}</blockquote>
       <figcaption>— ${M.esc(r.nombre || 'Anónimo')}${r.pendiente ? '<span class="postit-flag">pendiente de revisión</span>' : ''}</figcaption>
     </figure>`;
+  };
+
+  // ================= GUARDAR IMÁGENES =================
+  // En iPhone/iPad, el menú de compartir ofrece «Guardar imagen» (va a Fotos). En Android y ordenador, se descargan.
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const filesCache = new Map();
+  // prepara los archivos antes del toque: Safari exige compartir en el mismo instante del toque
+  M.prepareImages = items => Promise.all(items.map(async it => {
+    if (filesCache.has(it.url)) return filesCache.get(it.url);
+    const b = await (await fetch(it.url)).blob();
+    const f = new File([b], it.name, { type: b.type || 'image/jpeg' });
+    filesCache.set(it.url, f); return f;
+  })).catch(() => null);
+  M.saveImages = async (items, title = '') => {
+    if (isIOS && navigator.canShare) {
+      const files = items.map(it => filesCache.get(it.url)).filter(Boolean);
+      if (files.length === items.length && navigator.canShare({ files })) {
+        try { await navigator.share({ files, title }); return 'share'; }
+        catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+      }
+    }
+    items.forEach((it, i) => setTimeout(() => {
+      const a = document.createElement('a'); a.href = it.url; a.download = it.name;
+      document.body.append(a); a.click(); a.remove();
+    }, i * 500));
+    return 'download';
   };
 
   M.tween = (ms, step) => new Promise(res => {

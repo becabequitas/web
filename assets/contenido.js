@@ -81,7 +81,10 @@ window.CONTENIDO = {
 
   // ---------------- TARJETA DE VISITA ----------------
   // La reparte Beks. Imágenes del anverso y el reverso, p. ej. 'assets/img/tarjeta-anverso.jpg'
-  tarjeta: { anverso: '', reverso: '' },
+  tarjeta: { anverso: 'assets/img/tarjeta-anverso.jpg', reverso: 'assets/img/tarjeta-reverso.jpg' },
+
+  // Pegatina: está en la mesita de madera de cada sala; se puede ver de cerca y guardar
+  pegatina: 'assets/img/pegatina.jpg',
 
   // ---------------- GUÍA DEL MUSEO ----------------
   // Cada diálogo es una lista de frases: cada frase es un bocadillo.
@@ -120,6 +123,7 @@ window.CONTENIDO = {
       sala3: 'Por esa abertura se llega a la Sala III, la de la cerámica.',
       sala4: 'Por esa abertura se llega a la Sala IV: contacto.',
       ceramica: 'Encima del mueble, sus dos piezas de cerámica. Acércate y gíralas con el dedo o el ratón.',
+      mesita: '¡Mira la mesita! Hay pegatinas de Beca. Pincha para verlas de cerca y llevarte una.',
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
@@ -128,6 +132,7 @@ window.CONTENIDO = {
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',
     sentada: 'Ponte cómoda… mueve el ratón para mirar a tu aire. Cuando quieras, te levantas.',
     resenaGracias: '¡Qué bonito! Gracias por dejarle una nota a Beca.',
+    pegatina: 'Una pegatina para ti. Guárdatela, que la vas a querer pegar en todas partes.',
     tarjeta: '¡Toma! Una tarjeta de visita de Beca. Dale la vuelta, que tiene dos caras.',
     // si se pide más de una
     tarjetaOtra: 'Jiji, es muy fácil perderlas, toma otra para que no te olvides de Beca.',

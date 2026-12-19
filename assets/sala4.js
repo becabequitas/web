@@ -18,6 +18,8 @@
   ];
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
 
+  const MESITA = { x: 0, z: -280 };   // mesita de las pegatinas
+
   function build() {
     let h = '';
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
@@ -42,11 +44,12 @@
     h += P('', { w: 200, h: 90, x: 160 + 100, y: 210, z: -993 }, M.cartela({ k: 'Documento', t: 'Currículum' }), 'data-target="contacto"');
 
     h += M.lamp({ x: 0, z: 0 });
+    h += M.mesita({ x: MESITA.x, z: MESITA.z });
     h += M.plant('strelitzia', { x: -745, z: -745, w: 470, h: 720 });
     h += M.plant('monstera', { x: 785, z: 600, w: 400, h: 560 });
     h += M.flowers('tulipanes', { x: 860, z: 300 });
     return h;
   }
 
-  window.Sala4 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala4' }), POSES };
+  window.Sala4 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala4', mesita: MESITA }), POSES };
 })();

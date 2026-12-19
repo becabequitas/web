@@ -34,6 +34,8 @@
     document.head.append(s);
   };
 
+  const MESITA = { x: -580, z: 60 };   // mesita de las pegatinas
+
   function build() {
     let h = '';
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
@@ -66,6 +68,7 @@
     // alfombra, banqueta, lámpara, plantas
     h += M.rug({ x: 0, z: 60, sala: 3 });
     h += M.bench({ x: 0, z: 60 });
+    h += M.mesita({ x: MESITA.x, z: MESITA.z, ry: 12 });
     h += M.lamp({ x: 0, z: 0 });
     // estantería con 12 huecos (3 por balda) para piezas 3D
     const E = C.estanteria || [], fx = -1000 + SH.d, sTop = M.FLOOR - SH.h, tgt = 'data-target="estanteria"';
@@ -92,5 +95,5 @@
 
   // sentada en el banco, mirando al mueble de la cerámica
   const SEAT = { x: 0, y: 120, z: 80, yaw: 0, pitch: 3 };
-  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3', seat: SEAT }), POSES };
+  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3', seat: SEAT, mesita: MESITA }), POSES };
 })();

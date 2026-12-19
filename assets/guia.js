@@ -244,14 +244,19 @@
       cardEl.className = 'tv-wrap';
       cardEl.setAttribute('role', 'dialog'); cardEl.setAttribute('aria-modal', 'true'); cardEl.setAttribute('aria-label', 'Tarjeta de visita');
       cardEl.innerHTML = `<div class="tv-stage"><div class="tv"><div class="tv-face tv-front"></div><div class="tv-face tv-back"></div></div></div>
-        <div class="tv-actions"><button type="button" class="tv-flip">Darle la vuelta ↻</button><button type="button" class="tv-close">Guardármela ×</button></div>`;
+        <div class="tv-actions"><button type="button" class="tv-flip">Darle la vuelta ↻</button><button type="button" class="tv-save">Guardar en mi galería ↓</button><button type="button" class="tv-close">Cerrar ×</button></div>
+        <p class="tv-status" role="status" aria-live="polite"></p>`;
       document.body.append(cardEl);
       cardEl.querySelector('.tv-flip').addEventListener('click', () => cardEl.querySelector('.tv').classList.toggle('flipped'));
       cardEl.querySelector('.tv').addEventListener('click', () => cardEl.querySelector('.tv').classList.toggle('flipped'));
       cardEl.querySelector('.tv-close').addEventListener('click', closeCard);
+      cardEl.querySelector('.tv-save').addEventListener('click', () => saveFrom(cardEl, cardItems(), 'Tarjeta de visita de BecaBequitas'));
       cardEl.addEventListener('click', e => { if (e.target === cardEl) closeCard(); });
       addEventListener('keydown', e => { if (e.key === 'Escape' && cardEl.classList.contains('on')) closeCard(); });
     }
+    cardEl.querySelector('.tv-status').textContent = '';
+    cardEl.querySelector('.tv-save').hidden = !cardItems().length;
+    M.prepareImages(cardItems());
     cardEl.querySelector('.tv-front').innerHTML = face(T.anverso, 'Anverso');
     cardEl.querySelector('.tv-back').innerHTML = face(T.reverso, 'Reverso');
     const tv = cardEl.querySelector('.tv'), stage = cardEl.querySelector('.tv-stage');
@@ -275,6 +280,53 @@
       ? (G.tarjetaOtra || 'Jiji, es muy fácil perderlas, toma otra para que no te olvides de Beca.')
       : (G.tarjeta || '¡Toma! Una tarjeta de visita de Beca. Dale la vuelta, que tiene dos caras.')], { autoHide: true });
   }
+  const cardItems = () => {
+    const T = (window.CONTENIDO || {}).tarjeta || {};
+    return [['anverso', T.anverso], ['reverso', T.reverso]].filter(([, s]) => M.has(s))
+      .map(([k, s]) => ({ url: M.asset(s), name: `tarjeta-becabequitas-${k}.${s.split('.').pop()}` }));
+  };
+  // guardar en la galería (iPhone: menú compartir → «Guardar imagen»; resto: descarga)
+  async function saveFrom(wrap, items, title) {
+    const st = wrap.querySelector('.tv-status');
+    const r = await M.saveImages(items, title);
+    st.textContent = r === 'share' ? '¡Guardada! ✓' : r === 'cancel' ? '' :
+      (/Android/i.test(navigator.userAgent) ? 'Descargada ✓ La encontrarás en tu galería, en «Descargas».' : 'Descargada ✓ Está en tu carpeta de Descargas.');
+  }
+
+  // ---------- pegatina: verla de cerca y guardarla ----------
+  let stickerEl, stickerDone = null;
+  function sticker(onClose) {
+    const src = (window.CONTENIDO || {}).pegatina;
+    if (!M.has(src)) return onClose && onClose();
+    const items = [{ url: M.asset(src), name: 'pegatina-becabequitas.' + src.split('.').pop() }];
+    if (!stickerEl) {
+      stickerEl = document.createElement('div');
+      stickerEl.className = 'tv-wrap st-wrap';
+      stickerEl.setAttribute('role', 'dialog'); stickerEl.setAttribute('aria-modal', 'true'); stickerEl.setAttribute('aria-label', 'Pegatina');
+      stickerEl.innerHTML = `<div class="st-stage"><img class="st-img" alt="Pegatina de BecaBequitas"></div>
+        <div class="tv-actions"><button type="button" class="tv-save">Guardar en mi galería ↓</button><button type="button" class="tv-close">Cerrar ×</button></div>
+        <p class="tv-status" role="status" aria-live="polite"></p>`;
+      document.body.append(stickerEl);
+      stickerEl.querySelector('.tv-close').addEventListener('click', closeSticker);
+      stickerEl.addEventListener('click', e => { if (e.target === stickerEl) closeSticker(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && stickerEl.classList.contains('on')) closeSticker(); });
+    }
+    const save = stickerEl.querySelector('.tv-save');
+    save.onclick = () => saveFrom(stickerEl, items, 'Pegatina de BecaBequitas');
+    stickerEl.querySelector('.tv-status').textContent = '';
+    stickerEl.querySelector('.st-img').src = items[0].url;
+    M.prepareImages(items);
+    stickerDone = onClose || null;
+    stickerEl.classList.add('on');
+    save.focus({ preventScroll: true });
+    say([G.pegatina || 'Una pegatina para ti. Guárdatela.'], { autoHide: true });
+  }
+  function closeSticker() {
+    if (!stickerEl || !stickerEl.classList.contains('on')) return;
+    stickerEl.classList.remove('on');
+    const cb = stickerDone; stickerDone = null; if (cb) cb();
+  }
+
   function closeCard() {
     if (!cardEl) return;
     cardEl.classList.remove('on');
@@ -308,7 +360,7 @@
   }
 
   const Guia = window.Guia = {
-    mount, say, close, bindZoom, roomHooks, card, text: G,
+    mount, say, close, bindZoom, roomHooks, card, sticker, text: G,
     show() { if (!mounted) mount(); root.hidden = false; },
     hide() { if (mounted) { close(); root.hidden = true; } },
     // presentación de la pared al entrar en su página

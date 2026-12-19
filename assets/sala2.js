@@ -26,6 +26,8 @@
     ? `<div class="wall-text">${t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>`
     : `<div class="wall-text pending"><span class="big">${big}</span><span class="tbd">Por rellenar</span></div>`;
 
+  const MESITA = { x: 600, z: -330 };   // mesita de las pegatinas
+
   function build() {
     let h = '';
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
@@ -42,6 +44,7 @@
     // mobiliario y plantas
     h += M.rug({ x: 0, z: -330, sala: 2 });
     h += M.bench({ x: 0, z: -330 });
+    h += M.mesita({ x: MESITA.x, z: MESITA.z, ry: -12 });
     h += M.lamp({ x: 0, z: 0 });
     h += M.plant('monstera', { x: -785, z: 520, w: 400, h: 560 });
     h += M.plant('strelitzia', { x: 745, z: 560, w: 470, h: 720 });
@@ -67,5 +70,5 @@
 
   // sentada en el banco, mirando a los cuadros
   const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
-  window.Sala2 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala2', seat: SEAT }), POSES };
+  window.Sala2 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala2', seat: SEAT, mesita: MESITA }), POSES };
 })();
