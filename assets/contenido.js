@@ -111,7 +111,7 @@ window.CONTENIDO = {
     ],
     sala4Vuelta: '¿Necesitas algo más?',
     paredes: {
-      izquierda: 'Pared izquierda: un vídeo para conocer a Beca y un tablón de post-its con lo que le dice la gente. ¡Déjale tú también una nota!',
+      izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',

@@ -21,7 +21,10 @@
     <g class="g-leg g-leg-l"><path d="M42 148 L37 183" class="g-ink-line"/><path d="M26 189 Q27 180 37 181 Q45 182 45 189 Z" class="g-shoe"/></g>
     <g class="g-leg g-leg-r"><path d="M113 148 L118 183" class="g-ink-line"/><path d="M110 189 Q110 182 118 181 Q128 180 129 189 Z" class="g-shoe"/></g>
     <g class="g-head">
-      <g class="g-arm g-arm-l"><path d="M25 78 Q10 82 7 98" class="g-ink-line"/><circle cx="7" cy="100" r="4.2" class="g-hand"/></g>
+      <g class="g-arm g-arm-l"><path d="M25 78 Q10 82 7 98" class="g-ink-line"/>
+        <g class="g-postit"><rect x="-4" y="92" width="22" height="22" rx="1" transform="rotate(-10 7 103)" class="g-postit-p"/>
+          <path d="M0 100 L13 98 M1 105 L14 103 M2 110 L11 108.5" transform="rotate(-10 7 103)" class="g-postit-l"/></g>
+        <circle cx="7" cy="100" r="4.2" class="g-hand"/></g>
       <g class="g-arm g-arm-r">
         <path d="M135 76 Q150 72 152 56" class="g-ink-line"/>
         <g class="g-cards">
@@ -113,7 +116,7 @@
   function open() { clearTimeout(hideT); bubble.hidden = false; root.classList.add('open'); }
   function close() {
     clearTimeout(hideT); stopTyping(); bubble.hidden = true;
-    root.classList.remove('open', 'talking'); opts = {};
+    root.classList.remove('open', 'talking', 'with-postit'); opts = {};
   }
 
   function stopTyping() { if (typing) { clearInterval(typing); typing = null; } }
@@ -142,6 +145,9 @@
   }
 
   // soft: comentario de paso (al pasar por una pared); no interrumpe una presentación en curso
+  // paredes en las que Beks saca algo mientras habla
+  const PROPS = { izquierda: 'postit' };
+
   function say(list, o = {}) {
     if (!mounted) mount();
     list = [].concat(list).filter(M.has);
@@ -149,6 +155,7 @@
     const busy = !bubble.hidden && !opts.soft && lines.length > 1 && (idx < lines.length - 1 || typing);
     if (o.soft && busy) return;
     lines = list; idx = 0; opts = o;
+    root.classList.toggle('with-postit', o.prop === 'postit');
     open(); type(lines[0]);
   }
 
@@ -294,7 +301,7 @@
       onHot(id) {
         clearTimeout(hotT);
         if (!id || id === said) return;
-        hotT = setTimeout(() => { said = id; say([(G.paredes || {})[id]], { soft: true }); }, 260);
+        hotT = setTimeout(() => { said = id; say([(G.paredes || {})[id]], { soft: true, prop: PROPS[id] }); }, 260);
       },
     };
   }
@@ -304,6 +311,6 @@
     show() { if (!mounted) mount(); root.hidden = false; },
     hide() { if (mounted) { close(); root.hidden = true; } },
     // presentación de la pared al entrar en su página
-    wall(id) { mount(); setTimeout(() => say([(G.paredes || {})[id]], { autoHide: true }), M.reduce ? 0 : 900); },
+    wall(id) { mount(); setTimeout(() => say([(G.paredes || {})[id]], { autoHide: true, prop: PROPS[id] }), M.reduce ? 0 : 900); },
   };
 })();
