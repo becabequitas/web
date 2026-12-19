@@ -120,11 +120,13 @@ window.CONTENIDO = {
       sala3: 'Por esa abertura se llega a la Sala III, la de la cerámica.',
       sala4: 'Por esa abertura se llega a la Sala IV: contacto.',
       ceramica: 'Encima del mueble, sus dos piezas de cerámica. Acércate y gíralas con el dedo o el ratón.',
+      banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
     },
     // al empezar la visita (en la sala por la que se entre)
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',
+    sentada: 'Ponte cómoda… mueve el ratón para mirar a tu aire. Cuando quieras, te levantas.',
     resenaGracias: '¡Qué bonito! Gracias por dejarle una nota a Beca.',
     tarjeta: '¡Toma! Una tarjeta de visita de Beca. Dale la vuelta, que tiene dos caras.',
     // si se pide más de una

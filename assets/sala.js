@@ -90,22 +90,29 @@
   }
 
   // Motor genérico de sala: def = { build, poses, targets } (poses debe incluir entrada y overview)
-  const makeRoom = def => function init({ stage, chips, hint, interactive = true, onReady, onHot, touch = 'none' }) {
+  const makeRoom = def => function init({ stage, chips, hint, interactive = true, onReady, onHot, onSeat, touch = 'none' }) {
     const POSES = def.poses, TARGETS = def.targets;
     const viewport = stage.querySelector('.viewport'), world = stage.querySelector('.world');
     world.innerHTML = def.build();
     viewport.style.touchAction = touch;   // 'none' en las salas; 'pan-y' en la portada, que se recorre con scroll
-    if (hint && matchMedia('(pointer: coarse)').matches) hint.textContent = 'Desliza para mirar · toca una pared';
     const cam = M.camera(viewport, world);
     const layout = () => cam.layout(0.62);
     layout(); addEventListener('resize', layout);
 
-    let base = { ...POSES.overview }, enabled = false, flying = false, hot = null;
+    let base = { ...POSES.overview }, enabled = false, flying = false, hot = null, seated = false;
+    const SEAT = def.seat;   // pose sentada en el banco (si la sala tiene banco)
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const hints = {
+      normal: coarse ? 'Desliza para mirar · toca una pared' : 'Arrastra para mirar · pincha una pared',
+      seated: coarse ? 'Desliza para mirar · toca «Levantarse»' : 'Mueve el ratón para mirar · Esc para levantarte',
+    };
     const off = { yaw: 0, pitch: 0 }, offT = { yaw: 0, pitch: 0 }, par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
 
     // chips
-    chips.innerHTML = TARGETS.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
+    const chipList = SEAT ? [...TARGETS, { id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : TARGETS;
+    chips.innerHTML = chipList.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
     const chipEls = [...chips.children];
+    if (hint) hint.textContent = hints.normal;
     chipEls.forEach(c => {
       c.addEventListener('click', () => pick(c.dataset.pick));
       c.addEventListener('pointerenter', () => setHot(c.dataset.pick));
@@ -118,6 +125,7 @@
       if (hot === id) return; hot = id;
       if (onHot) onHot(id);
       world.querySelectorAll('.target-ring').forEach(r => r.parentElement.classList.toggle('hot', r.parentElement.dataset.target === id));
+      world.querySelectorAll('.bench').forEach(b => b.classList.toggle('hot', id === 'banco' && !seated));
       chipEls.forEach(c => c.classList.toggle('hot', c.dataset.pick === id));
     }
 
@@ -134,8 +142,8 @@
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-        offT.yaw = M.clamp(drag.yaw - dx * 0.11, -40, 40);
-        offT.pitch = M.clamp(drag.pitch + dy * 0.05, -8, 8);
+        offT.yaw = M.clamp(drag.yaw - dx * 0.11, seated ? -80 : -40, seated ? 80 : 40);
+        offT.pitch = M.clamp(drag.pitch + dy * 0.05, seated ? -25 : -8, seated ? 25 : 8);
       } else {
         const t = e.target.closest && e.target.closest('[data-target]');
         setHot(t ? t.dataset.target : null);
@@ -154,11 +162,43 @@
 
     // en pantallas verticales la cámara mira un poco hacia abajo: menos techo, más sala
     const tilt = () => (cam.vh > cam.vw * 1.2 ? -7 : 0);
-    function current() { return { ...base, yaw: base.yaw + off.yaw + par.x * 5, pitch: base.pitch + off.pitch - par.y * 3 + tilt() }; }
+    // sentada, la mirada sigue al ratón (hasta ±40° a los lados, algo menos arriba y abajo)
+    // (con una zona muerta en el centro para que la vista no tiemble, y mirando menos hacia abajo, donde están los botones)
+    const dead = v => (Math.abs(v) < 0.08 ? 0 : v - Math.sign(v) * 0.08) / 0.42;
+    function current() {
+      if (seated) {
+        const lx = dead(par.x) * 0.5, ly = dead(par.y) * 0.5;
+        return { ...base, yaw: base.yaw + off.yaw + lx * 80, pitch: base.pitch + off.pitch - ly * (ly > 0 ? 26 : 36) + tilt() };
+      }
+      return { ...base, yaw: base.yaw + off.yaw + par.x * 10, pitch: base.pitch + off.pitch - par.y * 6 + tilt() };
+    }
+
+    const seatChip = chipEls.find(c => c.dataset.pick === 'banco');
+    function setSeatUI() {
+      if (seatChip) seatChip.innerHTML = seated ? '<b>Levantarse</b><span>Volver a la sala</span>' : '<b>Sentarse</b><span>En el banco</span>';
+      if (hint) hint.textContent = seated ? hints.seated : hints.normal;
+      viewport.style.cursor = seated ? 'crosshair' : 'grab';
+    }
+    async function goSeat(sit) {
+      if (!SEAT || !enabled || flying || sit === seated) return;
+      flying = true; setHot(null);
+      const from = current(); off.yaw = offT.yaw = 0; off.pitch = offT.pitch = 0;
+      // al sentarse, la mirada parte del centro aunque el ratón esté a un lado
+      par.x = par.y = 0; base = from;
+      seated = sit; setSeatUI();
+      const target = sit ? SEAT : POSES.overview;
+      await M.tween(sit ? 1300 : 1000, t => { base = M.mixPose(from, target, t); });
+      flying = false;
+      if (sit && onSeat) onSeat();
+    }
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && seated && !document.querySelector('.zoom.on, .tv-wrap.on')) goSeat(false);
+    });
 
     async function pick(id) {
+      if (id === 'banco') return goSeat(!seated);
       if (!enabled || flying || !POSES[id]) return;
-      flying = true; setHot(id);
+      flying = true; setHot(id); seated = false;
       chips.hidden = true; if (hint) hint.style.opacity = 0;
       const from = current(); off.yaw = offT.yaw = 0; off.pitch = offT.pitch = 0; par.x = par.y = parT.x = parT.y = 0;
       base = from;
@@ -172,7 +212,7 @@
       if (enabled === on) return;
       enabled = on; chips.hidden = !on;
       if (hint) hint.style.opacity = on ? 1 : 0;
-      viewport.style.cursor = on ? 'grab' : '';
+      viewport.style.cursor = on ? (seated ? 'crosshair' : 'grab') : '';
       if (on && onReady) onReady();
     }
 
@@ -195,5 +235,7 @@
     return { cam, POSES, setBase(p) { base = { ...p }; }, enable, flyFrom, pick, get enabled() { return enabled; } };
   };
 
-  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS }), POSES, makeRoom };
+  // sentada en el banco, mirando a la pared de los favoritos
+  const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
+  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS, seat: SEAT }), POSES, makeRoom };
 })();

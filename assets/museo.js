@@ -142,7 +142,7 @@
     h += P('bq-cushion', { w: len - 16, h: cu, y: ct + cu / 2, z: -(dep - 6) / 2, ry: 180 });
     h += P('bq-cushion bq-end', { w: dep - 6, h: cu, x: (len - 16) / 2, y: ct + cu / 2, ry: 90 });
     h += P('bq-cushion bq-end', { w: dep - 6, h: cu, x: -(len - 16) / 2, y: ct + cu / 2, ry: -90 });
-    return P('bench', { x, y: FLOOR, z, ry }, h);
+    return P('bench', { x, y: FLOOR, z, ry }, h, 'data-target="banco"');
   };
 
   // Compartimentos de la estantería (fracciones de la foto, de izquierda a derecha y de arriba abajo)

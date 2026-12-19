@@ -124,7 +124,7 @@
   const hooks = Guia.roomHooks('sala1');
   let greeted = false;
   const sala = Sala.init({ stage: room, chips: $('#chips'), hint: $('#hint'), interactive: true,
-    onReady() { if (!greeted) { greeted = true; hooks.onReady(); } }, onHot: hooks.onHot, touch: 'pan-y' });
+    onReady() { if (!greeted) { greeted = true; hooks.onReady(); } }, onHot: hooks.onHot, onSeat: hooks.onSeat, touch: 'pan-y' });
 
   const beats = [{ t: 'hero', w: .35 }, { t: 'zoom', w: 2.8 }, { t: 'enter', w: 1.6 }];
   let acc = 0; beats.forEach(b => { b.start = acc; acc += b.w; }); const TOTAL = acc;

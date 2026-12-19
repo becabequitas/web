@@ -65,5 +65,7 @@
     return h;
   }
 
-  window.Sala2 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala2' }), POSES };
+  // sentada en el banco, mirando a los cuadros
+  const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
+  window.Sala2 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala2', seat: SEAT }), POSES };
 })();

@@ -90,5 +90,7 @@
     return h;
   }
 
-  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3' }), POSES };
+  // sentada en el banco, mirando al mueble de la cerámica
+  const SEAT = { x: 0, y: 120, z: 80, yaw: 0, pitch: 3 };
+  window.Sala3 = { init: window.Sala.makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala3', seat: SEAT }), POSES };
 })();

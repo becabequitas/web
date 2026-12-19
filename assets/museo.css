@@ -471,8 +471,8 @@ html.zooming body{overflow:hidden}
 .postit.pending{opacity:.8;outline:2px dashed rgba(0,0,0,.25);outline-offset:-6px}
 .postit-flag{display:block;margin-top:6px;font-family:var(--f-mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
 /* versión mini dentro de la sala 3D */
-.postit-board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:16px 14px;padding:8px}
-.postit-board .postit{padding:14px 10px 8px;gap:4px;aspect-ratio:auto}
+.postit-board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,112px);grid-auto-rows:112px;gap:18px 16px;justify-content:center;align-content:center}
+.postit-board .postit{padding:14px 10px 8px;gap:4px;aspect-ratio:1}
 .postit-board .postit::before{width:40px;height:13px;top:-6px}
 .postit-board .postit blockquote{font-size:15px;line-height:1.05}
 .postit-board .postit figcaption{font-size:13px}
@@ -485,3 +485,8 @@ html.zooming body{overflow:hidden}
 .guia.with-postit .g-postit{opacity:1;transform:none}
 .guia .g-postit-p{fill:#fff27a;stroke:#8a7a20;stroke-width:1}
 .guia .g-postit-l{fill:none;stroke:#8a7a20;stroke-width:.9;stroke-linecap:round;opacity:.7}
+
+/* el banco se puede pinchar para sentarse */
+.bench{cursor:pointer}
+.bench.hot .bq-cushion{filter:brightness(1.18) saturate(1.1)}
+.bench.hot .bq-wood,.bench.hot .bq-wood-d{filter:brightness(1.15)}

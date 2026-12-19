@@ -298,6 +298,7 @@
         else if (aviso.length) say(aviso);
         else say([G[salaKey + 'Vuelta']], { soft: true });
       },
+      onSeat() { say([G.sentada], { autoHide: true }); },
       onHot(id) {
         clearTimeout(hotT);
         if (!id || id === said) return;
