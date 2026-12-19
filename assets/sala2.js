@@ -1,5 +1,5 @@
 /* ==========================================================
-   Sala II · cuadros
+   Sala II · cuadros «qui sóc»
    Pared izquierda: texto escrito en la pared · Pared central: 8 cuadros
    Pared derecha: abertura hacia la Sala III
    ========================================================== */
@@ -16,8 +16,8 @@
   };
   const TARGETS = [
     { id: 'texto',   name: 'Texto',     sub: 'Pared izquierda' },
-    { id: 'cuadros', name: 'Cuadros',   sub: 'Pared central' },
-    { id: 'sala3',   name: 'Sala III',  sub: 'Cerámica →' },
+    { id: 'cuadros', name: 'qui sóc',   sub: 'Pared central' },
+    { id: 'sala3',   name: 'Sala III',  sub: 'nostalgia →' },
   ];
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
 
@@ -52,7 +52,7 @@
     h += M.flowers('orquidea', { x: 860, z: 780 });
 
     // rótulo
-    h += P('', { w: 900, h: 90, y: -400, z: -996 }, '<div class="vinyl">Cuadros</div>', 'data-target="cuadros"');
+    h += P('', { w: 900, h: 90, y: -400, z: -996 }, '<div class="vinyl">qui sóc</div>', 'data-target="cuadros"');
 
     // pared izquierda · texto escrito en la pared
     h += P('', { w: 1500, h: 620, x: -994, y: -40, z: -420, ry: 90 }, M.wallText((C.sala2 || {}).textoPared), 'data-target="texto"');

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estantería · BecaBequitas</title>
+<meta name="description" content="Estantería con doce piezas de cerámica de BecaBequitas, tres por balda.">
+<link rel="canonical" href="https://becabequitas.com/sala-4/estanteria/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="Estantería · BecaBequitas">
+<meta property="og:description" content="Estantería con doce piezas de cerámica de BecaBequitas, tres por balda.">
+<meta property="og:url" content="https://becabequitas.com/sala-4/estanteria/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612192300">
+<style>
+  .est{position:relative;z-index:1;width:100%;max-width:1100px;margin:0 auto;display:flex;gap:clamp(24px,5vw,72px);align-items:flex-end;justify-content:center;flex-wrap:wrap}
+  .shelf{position:relative;width:min(430px,88vw);aspect-ratio:580 / 1025;background:url(../../assets/img/estanteria.png) center/100% 100% no-repeat;filter:drop-shadow(0 28px 26px rgba(0,0,0,.45))}
+  .hueco{all:unset;box-sizing:border-box;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;padding-bottom:3px;border-radius:4px}
+  .hueco img{width:58%;max-height:78%;object-fit:contain;opacity:.95}
+  .hueco model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}
+  .hueco i{font-style:normal;position:absolute;top:4px;left:6px;font-size:9px;letter-spacing:.14em;color:rgba(255,240,215,.75)}
+  .hueco:hover,.hueco.on{background:rgba(255,230,170,.16);box-shadow:inset 0 0 0 2px rgba(255,212,0,.7)}
+  .hueco:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+  .est-ficha{flex:0 1 300px;align-self:center}
+  .est-ficha .cartela{max-width:300px}
+  .est-ficha .t{font-size:30px}
+  .est-ficha .x{display:block;margin-top:10px;font-size:11.5px;line-height:1.7}
+</style>
+</head>
+<body class="wallpage">
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Recorrido">
+    <a data-route="sala" href="../../sala/">Sala I</a>
+    <a data-route="sala4" data-hash="desde-estanteria" href="../../sala-4/#desde-estanteria">← Sala IV</a>
+    <a data-route="estanteria" aria-current="page" href="../../sala-4/estanteria/">Estantería</a>
+    <a data-route="ceramica" href="../../sala-4/ceramica/">Cerámica</a>
+  </nav>
+</header>
+
+<main class="wall-surface">
+  <div class="ceiling-band" aria-hidden="true"></div>
+  <div class="wall-head">
+    <h1>La <em>estantería</em></h1>
+    <p>Sala IV · Pared izquierda · 12 piezas, tres por balda</p>
+  </div>
+  <div class="est">
+    <div class="shelf" id="shelf"></div>
+    <aside class="est-ficha" id="ficha" aria-live="polite"></aside>
+  </div>
+  <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
+</main>
+<div id="veil"></div>
+
+<script src="../../assets/contenido.js?v=202612192300"></script>
+<script src="../../assets/museo.js?v=202612192300"></script>
+<script src="../../assets/guia.js?v=202612192300"></script>
+<script>
+  const M = Museo, E = (window.CONTENIDO || {}).estanteria || [];
+  const shelf = document.getElementById('shelf'), ficha = document.getElementById('ficha');
+  let html = '';
+  M.SHELF_ROWS.forEach(([v0, v1], r) => M.SHELF_COLS.forEach(([u0, u1], c) => {
+    const i = r * 3 + c, p = E[i] || {};
+    html += `<button type="button" class="hueco" data-i="${i}" style="left:${u0 * 100}%;top:${v0 * 100}%;width:${(u1 - u0) * 100}%;height:${(v1 - v0) * 100}%"
+      aria-label="Pieza ${i + 1}${M.has(p.titulo) ? ': ' + M.esc(p.titulo) : ''}"><i>${M.ROMAN[c]}·${r + 1}</i>${M.has(p.modelo)
+        ? `<model-viewer src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza ' + (i + 1))}" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none"></model-viewer>`
+        : `<img src="${M.asset('assets/img/ceramica-hueco.svg')}" alt="">`}</button>`;
+  }));
+  shelf.innerHTML = html;
+  if (E.some(p => M.has(p.modelo))) {
+    const s = document.createElement('script'); s.type = 'module';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js'; document.head.append(s);
+  }
+  function show(i, talk) {
+    const p = E[i] || {};
+    shelf.querySelectorAll('.hueco').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    ficha.innerHTML = `<div class="cartela"><b>Pieza ${i + 1} de 12${M.has(p.anio) ? ' · ' + M.esc(p.anio) : ''}</b>
+      <span class="t">${M.tbd(p.titulo, 'Sin título')}</span><span>${M.tbd(p.tecnica, 'Técnica')}</span>
+      <span class="x">${M.has(p.modelo) ? 'Gírala con el dedo o el ratón.' : '<span class="tbd">Modelo 3D por subir</span>'}</span></div>`;
+    if (talk) { const st = [].concat(p.historia || []).filter(M.has); Guia.say(st.length ? st : [Guia.text.sinHistoria]); }
+  }
+  shelf.addEventListener('click', e => { const b = e.target.closest('.hueco'); if (b) show(+b.dataset.i, true); });
+  show(0, false);
+  Guia.wall('estanteria');
+</script>
+</body>
+</html>

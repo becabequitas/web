@@ -19,10 +19,12 @@
     texto: 'sala-2/texto/',
     cuadros: 'sala-2/cuadros/',
     sala3: 'sala-3/',
-    ceramica: 'sala-3/ceramica/',
-    estanteria: 'sala-3/estanteria/',
+    nostalgia: 'sala-3/nostalgia/',
     sala4: 'sala-4/',
-    contacto: 'sala-4/contacto/',
+    ceramica: 'sala-4/ceramica/',
+    estanteria: 'sala-4/estanteria/',
+    sala5: 'sala-5/',
+    contacto: 'sala-5/contacto/',
   };
 
   const M = (window.Museo = {});

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nostalgia // no te sulfures · BecaBequitas</title>
+<meta name="description" content="nostalgia // no te sulfures: ocho cuadros de BecaBequitas, artista, con la historia de cada uno.">
+<link rel="canonical" href="https://becabequitas.com/sala-3/nostalgia/">
+<meta name="theme-color" content="#000080">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Museo de BecaBequitas">
+<meta property="og:title" content="nostalgia // no te sulfures · BecaBequitas">
+<meta property="og:description" content="nostalgia // no te sulfures: ocho cuadros de BecaBequitas, artista, con la historia de cada uno.">
+<meta property="og:url" content="https://becabequitas.com/sala-3/nostalgia/">
+<meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('entering')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612192300">
+<style>
+  .hang.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3.4vw,56px) clamp(24px,4vw,64px);align-items:start;max-width:1200px}
+  .hang.grid .frame{--mat:10%}
+  .hang.grid .cartela{max-width:none}
+  @media (max-width:900px){.hang.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body class="wallpage">
+<header class="hud-top">
+  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
+  <nav class="navlinks" aria-label="Recorrido">
+    <a data-route="sala" href="../../sala/">Sala I</a>
+    <a data-route="sala3" data-hash="desde-nostalgia" href="../../sala-3/#desde-nostalgia">← Sala III</a>
+    <a data-route="nostalgia" aria-current="page" href="../../sala-3/nostalgia/">nostalgia // no te sulfures</a>
+  </nav>
+</header>
+
+<main class="wall-surface">
+  <div class="ceiling-band" aria-hidden="true"></div>
+  <div class="wall-head">
+    <h1><em>nostalgia // no te sulfures</em></h1>
+    <p>Sala III · Pared central</p>
+  </div>
+  <div class="hang grid" id="hang"></div>
+  <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
+</main>
+<div id="veil"></div>
+
+<script src="../../assets/contenido.js?v=202612192300"></script>
+<script src="../../assets/museo.js?v=202612192300"></script>
+<script src="../../assets/guia.js?v=202612192300"></script>
+<script>
+  const M = Museo, Q = ((window.CONTENIDO || {}).nostalgia || []).slice(0, 8);
+  const hang = document.getElementById('hang');
+  hang.innerHTML = Q.map((q, i) => `
+    <article class="obra">
+      ${M.frame({ cls: 'fluid', style: '--ar:3 / 4', img: q.img, label: 'Cuadro ' + M.ROMAN[i] })}
+      <div class="cartela">
+        <b>Cuadro ${M.ROMAN[i]}${M.has(q.anio) ? ' · ' + M.esc(q.anio) : ''}</b>
+        <span class="t">${M.tbd(q.titulo, 'Sin título')}</span>
+        <span>${[q.tecnica, q.medidas].filter(M.has).map(M.esc).join(' · ') || '<span class="tbd">Técnica · medidas</span>'}</span>
+      </div>
+    </article>`).join('');
+  Guia.wall('nostalgia');
+  // amplía un cuadro → la guía cuenta su historia
+  Guia.bindZoom(hang, i => ({ ar: '3 / 4', story: (Q[i] || {}).historia }));
+</script>
+</body>
+</html>

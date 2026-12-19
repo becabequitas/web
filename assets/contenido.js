@@ -42,7 +42,7 @@ window.CONTENIDO = {
     { titulo: '', lugar: '', anio: '', img: '', orientacion: 'v' },
   ],
 
-  // ---------------- SALA II · cuadros ----------------
+  // ---------------- SALA II · cuadros «qui sóc» ----------------
   sala2: {
     // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos)
     textoPared: '',
@@ -60,7 +60,20 @@ window.CONTENIDO = {
     { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
   ],
 
-  // ---------------- SALA III · cerámica ----------------
+  // ---------------- SALA III · cuadros «nostalgia // no te sulfures» ----------------
+  // Pared central · 8 cuadros (mismos campos que los de la Sala II)
+  nostalgia: [
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+  ],
+
+  // ---------------- SALA IV · cerámica ----------------
   // modelo: archivo 3D .glb de la pieza, p. ej. 'assets/ceramica/pieza-1.glb'
   ceramica: [
     { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
@@ -70,7 +83,7 @@ window.CONTENIDO = {
   // Pared izquierda · estantería: 12 huecos (4 baldas × 3), de arriba abajo y de izquierda a derecha
   estanteria: Array.from({ length: 12 }, () => ({ titulo: '', anio: '', tecnica: '', modelo: '', historia: '' })),
 
-  // ---------------- SALA IV · contacto ----------------
+  // ---------------- SALA V · contacto ----------------
   contacto: {
     email: '',              // tu@correo.com
     instagram: '',          // @usuario o https://www.instagram.com/usuario
@@ -98,30 +111,37 @@ window.CONTENIDO = {
     ],
     sala1Vuelta: '¿Qué pared quieres ver ahora?',
     sala2: [
-      'Bienvenido a la Sala II, la de sus cuadros.',
+      'Bienvenido a la Sala II: «qui sóc».',
       'A la izquierda, unas palabras suyas escritas en la pared. Al fondo, ocho de sus cuadros. Y por la derecha se pasa a la Sala III.',
     ],
     sala2Vuelta: '¿Seguimos? Pincha otra pared.',
     sala3: [
-      'Esta es la Sala III, la de la cerámica.',
-      'Sobre ese mueble de madera antiguo descansan dos de sus piezas, y a la izquierda tienes la estantería con doce más.',
-      'Por la derecha se llega a la Sala IV.',
+      'Esta es la Sala III: «nostalgia // no te sulfures».',
+      'Al fondo cuelgan ocho de sus cuadros. Por la izquierda se vuelve a la Sala II y por la derecha se llega a la Sala IV, la de la cerámica.',
     ],
-    sala3Vuelta: '¿Volvemos a mirar la cerámica?',
+    sala3Vuelta: '¿Seguimos? Pincha otra pared.',
     sala4: [
-      'Última parada: la Sala IV.',
+      'Esta es la Sala IV, la de la cerámica.',
+      'Sobre ese mueble de madera antiguo descansan dos de sus piezas, y a la izquierda tienes la estantería con doce más.',
+      'Por la derecha se llega a la Sala V.',
+    ],
+    sala4Vuelta: '¿Volvemos a mirar la cerámica?',
+    sala5: [
+      'Última parada: la Sala V.',
       'Si quieres hablar con Beca, aquí tienes cómo encontrarla.',
     ],
-    sala4Vuelta: '¿Necesitas algo más?',
+    sala5Vuelta: '¿Necesitas algo más?',
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
-      cuadros: 'Aquí cuelgan ocho de sus cuadros. Amplía uno y te cuento su historia.',
-      sala2: 'Por ahí se vuelve a la Sala II, la de los cuadros.',
-      sala3: 'Por esa abertura se llega a la Sala III, la de la cerámica.',
-      sala4: 'Por esa abertura se llega a la Sala IV: contacto.',
+      cuadros: 'Esto es «qui sóc»: ocho de sus cuadros. Amplía uno y te cuento su historia.',
+      nostalgia: 'Esto es «nostalgia // no te sulfures». Amplía un cuadro y te cuento su historia.',
+      sala2: 'Por ahí se vuelve a la Sala II, «qui sóc».',
+      sala3: 'Por esa abertura se llega a la Sala III, «nostalgia // no te sulfures».',
+      sala4: 'Por esa abertura se llega a la Sala IV, la de la cerámica.',
+      sala5: 'Por esa abertura se llega a la Sala V: contacto.',
       ceramica: 'Encima del mueble, sus dos piezas de cerámica. Acércate y gíralas con el dedo o el ratón.',
       mesita: '¡Mira la mesita! Hay pegatinas de Beca. Pincha para verlas de cerca y llevarte una.',
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
