@@ -46,14 +46,12 @@ window.CONTENIDO = {
   sala2: {
     // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos)
     textoPared: '',
+    // Aparador de madera bajo el texto: hueco a la derecha para una pieza de cerámica en 3D (.glb)
+    aparador: { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
   },
 
-  // Pared central · 8 cuadros. historia: lo que cuenta la guía al ampliarlo
+  // Pared central · 4 cuadros (añade más líneas cuando tengas más). historia: lo que cuenta la guía al ampliarlo
   cuadros: [
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
     { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
     { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
     { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
@@ -61,6 +59,11 @@ window.CONTENIDO = {
   ],
 
   // ---------------- SALA III · cuadros «nostalgia // no te sulfures» ----------------
+  // enObras: true → la pared central sale con cintas de obra y el grafiti; false → se cuelgan los cuadros de abajo
+  sala3: {
+    enObras: true,
+    grafiti: ['Beca está trabajando en estas obras,', 'dale un respiro', 'y vuelve más tarde.'],
+  },
   // Pared central · 8 cuadros (mismos campos que los de la Sala II)
   nostalgia: [
     { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
@@ -112,12 +115,14 @@ window.CONTENIDO = {
     sala1Vuelta: '¿Qué pared quieres ver ahora?',
     sala2: [
       'Bienvenido a la Sala II: «qui sóc».',
-      'A la izquierda, unas palabras suyas escritas en la pared. Al fondo, ocho de sus cuadros. Y por la derecha se pasa a la Sala III.',
+      'A la izquierda, unas palabras suyas escritas en la pared, con un aparador de madera debajo. Al fondo, cuatro de sus cuadros. Y por la derecha se pasa a la Sala III.',
     ],
     sala2Vuelta: '¿Seguimos? Pincha otra pared.',
     sala3: [
       'Esta es la Sala III: «nostalgia // no te sulfures».',
-      'Al fondo cuelgan ocho de sus cuadros. Por la izquierda se vuelve a la Sala II y por la derecha se llega a la Sala IV, la de la cerámica.',
+      // (sala en obras: cuando cuelgues los cuadros, cambia esta frase y la de paredes.nostalgia)
+      'Uy… esta sala está en obras: Beca sigue trabajando en estos cuadros.',
+      'Por la izquierda se vuelve a la Sala II y por la derecha se llega a la Sala IV, la de la cerámica.',
     ],
     sala3Vuelta: '¿Seguimos? Pincha otra pared.',
     sala4: [
@@ -135,9 +140,9 @@ window.CONTENIDO = {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
-      texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
-      cuadros: 'Esto es «qui sóc»: ocho de sus cuadros. Amplía uno y te cuento su historia.',
-      nostalgia: 'Esto es «nostalgia // no te sulfures». Amplía un cuadro y te cuento su historia.',
+      texto: 'En esta pared, unas palabras de Beca. Y debajo, un aparador con una cala blanca y un hueco para una pieza suya.',
+      cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y te cuento su historia.',
+      nostalgia: 'Shhh… Beca está trabajando en estas obras. Dale un respiro y vuelve más tarde.',
       sala2: 'Por ahí se vuelve a la Sala II, «qui sóc».',
       sala3: 'Por esa abertura se llega a la Sala III, «nostalgia // no te sulfures».',
       sala4: 'Por esa abertura se llega a la Sala IV, la de la cerámica.',

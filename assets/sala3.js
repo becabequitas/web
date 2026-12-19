@@ -1,6 +1,6 @@
 /* ==========================================================
    Sala III · cuadros «nostalgia // no te sulfures»
-   Pared central: 8 cuadros
+   Pared central: en obras (cintas amarillas y grafiti) o 8 cuadros cuando abra
    Pared izquierda: vuelta a la Sala II · Pared derecha: paso a la Sala IV
    ========================================================== */
 (function () {
@@ -16,7 +16,7 @@
   };
   const TARGETS = [
     { id: 'sala2',     name: '← Sala II', sub: 'qui sóc' },
-    { id: 'nostalgia', name: 'nostalgia // no te sulfures', sub: 'Pared central' },
+    { id: 'nostalgia', name: 'nostalgia // no te sulfures', sub: (C.sala3 || {}).enObras ? 'En obras' : 'Pared central' },
     { id: 'sala4',     name: 'Sala IV →', sub: 'Cerámica' },
   ];
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
@@ -49,6 +49,14 @@
     // rótulo
     h += P('', { w: 1500, h: 90, y: -400, z: -996 }, '<div class="vinyl">nostalgia // no te sulfures</div>', 'data-target="nostalgia"');
 
+    // pared central · en obras: cintas amarillas y grafiti
+    const S3 = C.sala3 || {};
+    if (S3.enObras) {
+      const g = S3.grafiti || [];
+      h += P('', { w: 1500, h: 460, y: -40, z: -995 }, `<div class="grafiti">${g.map((l, i) => `<span class="l${i + 1}">${M.esc(l)}</span>`).join('')}</div>`, 'data-target="nostalgia"');
+      h += M.cintas(-993);
+      return h;
+    }
     // pared central · 8 cuadros en fila
     const Q = (C.nostalgia || []).slice(0, 8);
     const n = Q.length || 8, fw = 180, fh = 240, gap = 230;

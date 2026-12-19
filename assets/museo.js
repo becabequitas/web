@@ -67,7 +67,7 @@
   const small = Math.min(screen.width, screen.height);
   const coarse = matchMedia('(pointer: coarse)').matches;
   M.Q = coarse && small <= 600 ? 0.4 : coarse && small <= 1100 ? 0.6 : 1;
-  const LOWRES = /(^|\s)(m-floor|m-ceil|m-wall|m-pool|m-glow|m-shade|rug|plant|lamp-halo|lamp-glow|shelf-side|chest-side|ceramic-slot)(\s|$)/;
+  const LOWRES = /(^|\s)(m-floor|m-ceil|m-wall|m-pool|m-glow|m-shade|rug|plant|lamp-halo|lamp-glow|shelf-side|chest-side|apa-side|ceramic-slot)(\s|$)/;
 
   // Plano 3D como HTML: números → px, claves que empiezan por r → deg
   M.plane = (cls, v = {}, inner = '', attrs = '') => {
@@ -236,16 +236,54 @@
   };
 
   // Mueble de madera (frente = foto MUEBLE DE MADERA recortada)
-  M.chest = ({ x = 0, z = 0, w = 560, h = 280, d = 200, attrs = '' } = {}) => {
+  // ry: giro del mueble · front/top: fotos del frente y de la tapa · inner: lo que va encima (coordenadas del mueble)
+  M.chest = ({ x = 0, z = 0, ry = 0, w = 560, h = 280, d = 200, attrs = '', inner = '', side = 'chest-side', inset = 16, back = true,
+    front = 'assets/img/mueble-frente.png', top = 'assets/img/mueble-tapa.jpg' } = {}) => {
     const P = M.plane;
     let s = '';
     s += P('m-shade', { w: w + 120, h: d + 120, y: SHADE - FLOOR, rx: 90 });
-    s += P('chest-front', { w, h, y: -h / 2, z: d / 2, img: img('assets/img/mueble-frente.png') });
-    s += P('chest-side', { w, h: h - 20, y: -h / 2 + 10, z: -d / 2, ry: 180 });
-    s += P('chest-side', { w: d, h: h - 30, x: w / 2 - 16, y: -h / 2 + 15, ry: 90 });
-    s += P('chest-side', { w: d, h: h - 30, x: -w / 2 + 16, y: -h / 2 + 15, ry: -90 });
-    s += P('chest-top', { w: w - 4, h: d + 8, y: -h, rx: 90, img: img('assets/img/mueble-tapa.jpg') });
-    return P('chest', { x, y: FLOOR, z }, s, attrs);
+    s += P('chest-front', { w, h, y: -h / 2, z: d / 2, img: img(front) });
+    if (back) s += P(side, { w: w - 2 * inset, h: h - 20, y: -h / 2 + 10, z: -d / 2, ry: 180 });
+    s += P(side, { w: d, h: h - 30, x: w / 2 - inset, y: -h / 2 + 15, ry: 90 });
+    s += P(side, { w: d, h: h - 30, x: -w / 2 + inset, y: -h / 2 + 15, ry: -90 });
+    s += P('chest-top', { w: w - 4, h: d + 8, y: -h, rx: 90, img: img(top) });
+    return P('chest', { x, y: FLOOR, z, ry }, s + inner, attrs);
+  };
+
+  // Aparador de madera (foto APARADOR MADERA) con la cala blanca a la izquierda y un hueco a la derecha para una pieza 3D
+  M.APARADOR = { w: 540, h: 238, d: 150 };
+  M.aparador = ({ x = 0, z = 0, ry = 0, pieza = {}, attrs = '' } = {}) => {
+    const P = M.plane, { w, h, d } = M.APARADOR, top = -h;
+    // (un solo plano, paralelo al frente: los planos cruzados confunden a Chrome al ordenar el frente)
+    let s = P('plant', { w: 120, h: 216, x: -w / 2 + 95, y: top - 108, z: 20, img: img('assets/img/plantas/cala.svg') });
+    if (M.has(pieza.modelo)) {
+      s += P('', { w: 190, h: 230, x: w / 2 - 110, y: top - 115, z: 10 },
+        `<model-viewer class="ceramic-model" src="${M.esc(M.asset(pieza.modelo))}" alt="${M.esc(pieza.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`, attrs);
+      M.loadModelViewer();
+    } else {
+      s += P('ceramic-slot', { w: 130, h: 175, x: w / 2 - 110, y: top - 88, z: 20, img: img('assets/img/ceramica-hueco.svg') });
+    }
+    return M.chest({ x, z, ry, w, h, d, attrs, inner: s, side: 'apa-side', inset: 0, back: false,
+      front: 'assets/img/aparador-frente.png', top: 'assets/img/aparador-tapa.jpg' });
+  };
+
+  // Cintas amarillas de obra cruzando una pared (z: la pared)
+  M.CINTA_TXT = 'Precaución · Obras · No pasar';
+  M.cintaHTML = (rayas) => `<div class="cinta${rayas ? ' rayas' : ''}">${rayas ? '' : Array(9).fill(`<span>${M.CINTA_TXT}</span>`).join('')}</div>`;
+  M.cintas = (z) => {
+    const P = M.plane;
+    return P('', { w: 2300, h: 52, y: -275, z, rz: -6 }, M.cintaHTML(), 'data-target="nostalgia"')
+      + P('', { w: 2300, h: 52, y: 235, z: z + 1, rz: 4 }, M.cintaHTML(), 'data-target="nostalgia"')
+      + P('', { w: 760, h: 40, x: 860, y: -60, z: z + 2, rz: 64 }, M.cintaHTML(true), 'data-target="nostalgia"');
+  };
+
+  // <model-viewer> de Google, solo cuando hay algún modelo 3D que enseñar
+  M.loadModelViewer = () => {
+    if (document.querySelector('script[data-mv]')) return;
+    const s = document.createElement('script');
+    s.type = 'module'; s.dataset.mv = '1';
+    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+    document.head.append(s);
   };
 
   // ================= RESEÑAS (post-its) =================

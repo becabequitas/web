@@ -6,7 +6,7 @@
 <title>Texto · BecaBequitas</title>
 <meta name="description" content="Unas palabras de BecaBequitas, artista, escritas en la pared de la Sala II.">
 <link rel="canonical" href="https://becabequitas.com/sala-2/texto/">
-<meta name="theme-color" content="#000080">
+<meta name="theme-color" content="#9f9990">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -23,16 +23,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612192300">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612192333">
 <style>
   .pared-texto{position:relative;z-index:1;width:100%;max-width:980px;margin:0 auto;font-family:var(--f-display);color:var(--on-wall);
     font-size:clamp(24px,2.7vw,40px);line-height:1.35;display:flex;flex-direction:column;gap:.7em}
   .pared-texto p{margin:0}
   .pared-texto .pending{font-style:italic;opacity:.55;font-size:clamp(36px,5vw,64px)}
   .pared-texto .tbd{align-self:flex-start;background:none;color:var(--on-wall-2);padding:0}
+  .aparador2d{position:relative;z-index:1;width:min(720px,92%);margin:calc(min(720px,92vw) * .3) auto -6vh;aspect-ratio:1432 / 626}
+  .aparador2d .frente{position:absolute;inset:0;background:url(../../assets/img/aparador-frente.png) center/100% 100% no-repeat;filter:drop-shadow(0 18px 24px rgba(0,0,30,.45))}
+  .aparador2d .cala{position:absolute;left:7%;bottom:100%;width:17%;aspect-ratio:200 / 360;background:url(../../assets/img/plantas/cala.svg) center bottom/contain no-repeat}
+  .aparador2d .hueco{position:absolute;right:9%;bottom:100%;width:19%;aspect-ratio:3 / 4}
+  .aparador2d .hueco .vacio{width:100%;height:100%;background:url(../../assets/img/ceramica-hueco.svg) center bottom/contain no-repeat;opacity:.9}
+  .aparador2d .hueco model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+  .aparador2d .cartela{position:absolute;right:6%;top:calc(100% + 14px);max-width:220px}
 </style>
 </head>
-<body class="wallpage">
+<body class="wallpage sala-2">
 <header class="hud-top">
   <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
   <nav class="navlinks" aria-label="Recorrido">
@@ -50,19 +57,28 @@
     <p>Sala II · Pared izquierda</p>
   </div>
   <div class="pared-texto" id="texto"></div>
+  <div class="aparador2d" id="aparador" aria-label="Aparador de madera con una cala blanca y una pieza de cerámica">
+    <div class="cala"></div><div class="hueco" id="hueco"></div><div class="frente"></div>
+  </div>
   <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612192300"></script>
-<script src="../../assets/museo.js?v=202612192300"></script>
-<script src="../../assets/guia.js?v=202612192300"></script>
+<script src="../../assets/contenido.js?v=202612192333"></script>
+<script src="../../assets/museo.js?v=202612192333"></script>
+<script src="../../assets/guia.js?v=202612192333"></script>
 <script>
   const M = Museo, t = ((window.CONTENIDO || {}).sala2 || {}).textoPared;
   const box = document.getElementById('texto');
   box.innerHTML = M.has(t)
     ? t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\n/g, '<br>')}</p>`).join('')
     : '<p class="pending">Texto por llegar</p><span class="tbd">Por rellenar</span>';
+  // aparador: hueco a la derecha para una pieza de cerámica en 3D
+  const pz = ((window.CONTENIDO || {}).sala2 || {}).aparador || {};
+  document.getElementById('hueco').innerHTML = M.has(pz.modelo)
+    ? `<model-viewer src="${M.esc(M.asset(pz.modelo))}" alt="${M.esc(pz.titulo || 'Pieza de cerámica')}" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="auto" shadow-intensity="1"></model-viewer>`
+    : '<div class="vacio" title="Hueco para una pieza de cerámica en 3D"></div>';
+  if (M.has(pz.modelo)) M.loadModelViewer();
   Guia.wall('texto');
 </script>
 </body>

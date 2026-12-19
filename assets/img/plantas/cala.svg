@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 360">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf8ee"/>
+      <stop offset=".55" stop-color="#efe9d6"/>
+      <stop offset="1" stop-color="#d9cfa9"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2="1">
+      <stop offset="0" stop-color="#dfe9ee" stop-opacity=".55"/>
+      <stop offset=".18" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset=".35" stop-color="#e6eef2" stop-opacity=".25"/>
+      <stop offset=".8" stop-color="#cbd9e0" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f4f8fa" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#cfe0e6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#b9cfd6" stop-opacity=".5"/>
+    </linearGradient>
+  </defs>
+  <!-- tallos: largos, finos, se cruzan dentro del jarrón -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M118 352 C 116 300, 108 250, 92 200 C 78 156, 64 128, 52 104" stroke="#3f5a33" stroke-width="5"/>
+    <path d="M104 352 C 110 300, 112 250, 98 200 C 86 160, 70 132, 58 108" stroke="#4d6b3c" stroke-width="4.2"/>
+    <path d="M126 352 C 118 310, 100 268, 88 226" stroke="#58773f" stroke-width="3.2"/>
+    <path d="M92 352 C 104 320, 120 286, 112 250" stroke="#3f5a33" stroke-width="2.6" opacity=".8"/>
+  </g>
+  <!-- flor de cala, inclinada hacia la izquierda -->
+  <g transform="rotate(-32 54 104)">
+    <path d="M54 106 C 34 92, 22 66, 30 38 C 34 22, 46 10, 60 4 C 58 18, 66 30, 78 40 C 90 52, 84 80, 70 96 C 64 102, 58 106, 54 106 Z" fill="url(#petal)" stroke="#cfc39b" stroke-width="1"/>
+    <path d="M60 4 C 66 18, 80 26, 88 30 C 84 42, 80 50, 78 40 C 70 32, 62 22, 60 4 Z" fill="#f6f1e2" stroke="#d6cba6" stroke-width=".8"/>
+    <path d="M56 98 C 52 82, 52 62, 58 46" fill="none" stroke="#e6c64a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M44 92 C 38 76, 40 56, 50 40" fill="none" stroke="#e7e0c8" stroke-width="2"/>
+  </g>
+  <!-- jarrón de cristal transparente -->
+  <rect x="84" y="250" width="50" height="106" rx="4" fill="url(#water)" opacity=".5"/>
+  <path d="M82 232 L 82 352 Q 82 358 88 358 L 130 358 Q 136 358 136 352 L 136 232" fill="url(#glass)" stroke="#c7d5dc" stroke-width="1.5"/>
+  <ellipse cx="109" cy="232" rx="27" ry="4" fill="none" stroke="#e8f0f3" stroke-width="1.6"/>
+  <line x1="84" y1="252" x2="134" y2="252" stroke="#e2edf1" stroke-width="1.2" opacity=".9"/>
+  <path d="M89 240 L 89 350" stroke="#ffffff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+</svg>
