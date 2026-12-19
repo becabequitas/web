@@ -102,10 +102,18 @@ window.CONTENIDO = {
   // Pegatina: está en la mesita de madera de cada sala; se puede ver de cerca y guardar
   pegatina: 'assets/img/pegatina.jpg',
 
+  // ---------------- VOZ DE BEKS GRABADA POR BECA ----------------
+  // Cada frase de la guía tiene su archivo en assets/voz/ (p. ej. sala1-1.mp3, pared-mesita.mp3).
+  // grabadas: las que ya tienen archivo · soloGrabadas: true → las frases sin grabar no suenan
+  // (si es false, las que falten las lee la voz del aparato)
+  vozGrabada: { carpeta: 'assets/voz/', grabadas: [], soloGrabadas: false },
+
   // ---------------- GUÍA DEL MUSEO ----------------
   // Cada diálogo es una lista de frases: cada frase es un bocadillo.
   guia: {
     nombre: 'Beks',
+    // al pinchar a Beks cuando no está hablando
+    hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',
     sala1: [
       '¡Hola! Soy Beks, la guía de este museo. Bienvenido a la Sala I.',
       'Aquí Beca cuelga lo que no cabe en un currículum: quién es y qué le gusta.',

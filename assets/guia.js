@@ -59,6 +59,38 @@
   const Voz = (() => {
     const S = window.speechSynthesis;
     let on = true, voz = null, desbloqueada = false;
+    // ---- grabaciones de Beca: cada frase de la guía tiene su nombre de archivo (sala1-1, pared-mesita, tarjeta…)
+    const VG = (window.CONTENIDO || {}).vozGrabada || {}, grabadas = new Set(VG.grabadas || []);
+    const CLAVE = new Map();
+    for (const [k, v] of Object.entries(G)) {
+      if (k === 'nombre') continue;
+      if (Array.isArray(v)) v.forEach((t, i) => CLAVE.set(String(t), `${k}-${i + 1}`));
+      else if (v && typeof v === 'object') for (const [k2, t] of Object.entries(v)) CLAVE.set(String(t), 'pared-' + k2);
+      else if (!CLAVE.has(String(v))) CLAVE.set(String(v), k);
+    }
+    // se reproducen con Web Audio: una vez que la visitante toca algo, suenan todas (también en iPhone)
+    let ac = null, fuente = null;
+    const buffers = new Map();
+    const cargarAudio = clave => {
+      if (!buffers.has(clave)) buffers.set(clave, fetch(M.asset((VG.carpeta || 'assets/voz/') + clave + '.mp3'))
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(b => new Promise((ok, mal) => ac.decodeAudioData(b, ok, mal))));
+      return buffers.get(clave);
+    };
+    function grabada(texto) {
+      const clave = CLAVE.get(String(texto));
+      if (!clave || !grabadas.has(clave)) return null;
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      if (ac.state === 'suspended') ac.resume();
+      const yo = {};
+      fuente = yo;
+      cargarAudio(clave).then(buf => {
+        if (fuente !== yo || !on) return;
+        const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.start();
+        yo.nodo = s;
+      }).catch(() => {});
+      return true;
+    }
     try { on = localStorage.getItem('beks-voz') !== '0'; } catch (e) {}
     // de más natural a menos (las «Natural» de Edge y las mejoradas de Apple suenan casi humanas)
     const PREF = [/Elvira.*Natural/i, /Ximena.*Natural/i, /Dalia.*Natural/i, /Marisol/i, /M[oó]nica/i, /Paulina/i,
@@ -73,6 +105,7 @@
     if (S) { voz = elegir(); S.addEventListener && S.addEventListener('voiceschanged', () => { voz = elegir(); }); }
     // los navegadores solo dejan hablar después de que la visitante toque o pulse algo
     const unlock = () => {
+      if (grabadas.size) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
       if (desbloqueada || !S) return; desbloqueada = true;
       try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; S.speak(u); } catch (e) {}
     };
@@ -80,9 +113,11 @@
     // limpia lo que no se lee bien (flechas, emojis, «//»)
     const limpio = t => String(t).replace(/[\u2190-\u21ff\u2700-\u27bf\u{1F300}-\u{1FAFF}✓×↓↻]/gu, '').replace(/\s*\/\/\s*/g, ', ').replace(/…/g, '...').trim();
     function decir(texto) {
-      if (!on || !S || !texto) return false;
+      if (!on || !texto) return false;
+      callar();
+      if (grabada(texto)) return true;
+      if (VG.soloGrabadas || !S) return false;
       try {
-        S.cancel();
         const u = new SpeechSynthesisUtterance(limpio(texto));
         if (!voz) voz = elegir();
         if (voz) u.voice = voz;
@@ -92,9 +127,12 @@
         return true;
       } catch (e) { return false; }
     }
-    const callar = () => { try { S && S.cancel(); } catch (e) {} };
+    function callar() {
+      if (fuente) { try { fuente.nodo && fuente.nodo.stop(); } catch (e) {} fuente = null; }
+      try { S && S.cancel(); } catch (e) {}
+    }
     return {
-      decir, callar, get on() { return on && !!S; }, get disponible() { return !!S; },
+      decir, callar, get on() { return on && (!!S || grabadas.size > 0); }, get disponible() { return !!S || grabadas.size > 0; },
       set(v) { on = v; try { localStorage.setItem('beks-voz', v ? '1' : '0'); } catch (e) {} if (!v) callar(); },
     };
   })();
@@ -143,7 +181,7 @@
     body.addEventListener('click', () => {
       if (!bubble.hidden) next();
       else if (lines.length) { idx = 0; open(); type(lines[0]); }
-      else say([`Soy ${NAME}. Pincha una pared o un cuadro y te lo cuento.`], { autoHide: true });
+      else say([G.hola || `Soy ${NAME}. Pincha una pared o un cuadro y te lo cuento.`], { autoHide: true });
     });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !bubble.hidden && !document.querySelector('.zoom.on')) close(); });
 
