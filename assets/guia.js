@@ -53,54 +53,49 @@
   </g>
 </svg>`;
 
-  // ---- voz de Beks: balbuceo agudo al estilo de Animal Crossing, generado en el navegador ----
-  // (una sílaba corta por cada dos letras; la vocal de cada letra da el color del sonido)
+  // ---- voz de Beks: lee en voz alta lo que pone en el bocadillo, con una voz suave y amable ----
+  // Usa las voces del propio aparato (iPhone, Mac, Windows, Android…): se elige la voz femenina en español
+  // más natural que haya, algo más lenta y un pelín más aguda de lo normal.
   const Voz = (() => {
-    let ctx = null, master = null, onda = null, on = true;
+    const S = window.speechSynthesis;
+    let on = true, voz = null, desbloqueada = false;
     try { on = localStorage.getItem('beks-voz') !== '0'; } catch (e) {}
-    const FORM = { a: [850, 1250], e: [500, 2100], i: [330, 2600], o: [520, 880], u: [360, 760] };
-    // los navegadores solo dejan sonar audio después de que la visitante toque o pulse algo
+    // de más natural a menos (las «Natural» de Edge y las mejoradas de Apple suenan casi humanas)
+    const PREF = [/Elvira.*Natural/i, /Ximena.*Natural/i, /Dalia.*Natural/i, /Marisol/i, /M[oó]nica/i, /Paulina/i,
+      /Google espa[nñ]ol$/i, /Helena/i, /Laura/i, /Sabina/i, /Lucia|Luc[ií]a/i, /Elena/i];
+    const HOMBRE = /Jorge|Diego|Juan|Pablo|[AÁ]lvaro|Carlos|Ra[uú]l|Enrique|Andr[eé]s|Miguel|Male|Hombre/i;
+    function elegir() {
+      if (!S) return null;
+      const vs = S.getVoices().filter(v => /^es\b|^es-/i.test(v.lang) && !HOMBRE.test(v.name));
+      for (const re of PREF) { const v = vs.find(v => re.test(v.name) && /es-ES/i.test(v.lang)) || vs.find(v => re.test(v.name)); if (v) return v; }
+      return vs.find(v => /es-ES/i.test(v.lang)) || vs[0] || null;
+    }
+    if (S) { voz = elegir(); S.addEventListener && S.addEventListener('voiceschanged', () => { voz = elegir(); }); }
+    // los navegadores solo dejan hablar después de que la visitante toque o pulse algo
     const unlock = () => {
-      try {
-        if (!ctx) {
-          ctx = new (window.AudioContext || window.webkitAudioContext)();
-          // salida común: filtro suave y compresor, para que las sílabas no chasqueen al juntarse
-          master = ctx.createGain(); master.gain.value = .9;
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800; lp.Q.value = .4;
-          const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4;
-          master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
-          // onda redonda (pocos armónicos): suena a voz y no a metal
-          onda = ctx.createPeriodicWave(new Float32Array([0, 1, .42, .16, .05]), new Float32Array(5));
-        }
-        if (ctx.state === 'suspended') ctx.resume();
-      } catch (e) {}
+      if (desbloqueada || !S) return; desbloqueada = true;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; S.speak(u); } catch (e) {}
     };
     ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, unlock, { passive: true, capture: true }));
-    function blip(ch, sube) {
-      if (!on || !ctx || ctx.state !== 'running') return;
-      const c = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), code = c.charCodeAt(0);
-      const vocal = 'aeiou'.includes(c) ? c : 'aeiou'[(code * 7) % 5];
-      const t = ctx.currentTime + .01;
-      const f0 = 470 * (1 + ((code * 13) % 7 - 3) * .025) * (sube ? 1.15 : 1) * (.98 + Math.random() * .04);
-      // envolvente suave: entra en 15 ms y se apaga poco a poco (sin cortes bruscos)
-      const env = ctx.createGain();
-      env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(.22, t + .015);
-      env.gain.setTargetAtTime(0, t + .04, .02);
-      env.connect(master);
-      const o = ctx.createOscillator(); o.setPeriodicWave(onda);
-      o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (sube ? 1.18 : 1.03), t + .07);
-      const dry = ctx.createGain(); dry.gain.value = .35; o.connect(dry); dry.connect(env);
-      FORM[vocal].forEach((f, i) => {
-        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.25; bp.Q.value = i ? 1.6 : 1.2;
-        const g = ctx.createGain(); g.gain.value = i ? .35 : .9;
-        o.connect(bp); bp.connect(g); g.connect(env);
-      });
-      o.start(t); o.stop(t + .2);
+    // limpia lo que no se lee bien (flechas, emojis, «//»)
+    const limpio = t => String(t).replace(/[\u2190-\u21ff\u2700-\u27bf\u{1F300}-\u{1FAFF}✓×↓↻]/gu, '').replace(/\s*\/\/\s*/g, ', ').replace(/…/g, '...').trim();
+    function decir(texto) {
+      if (!on || !S || !texto) return false;
+      try {
+        S.cancel();
+        const u = new SpeechSynthesisUtterance(limpio(texto));
+        if (!voz) voz = elegir();
+        if (voz) u.voice = voz;
+        u.lang = voz ? voz.lang : 'es-ES';
+        u.rate = .94; u.pitch = 1.12; u.volume = 1;
+        S.speak(u);
+        return true;
+      } catch (e) { return false; }
     }
+    const callar = () => { try { S && S.cancel(); } catch (e) {} };
     return {
-      blip, get on() { return on; },
-      set(v) { on = v; try { localStorage.setItem('beks-voz', v ? '1' : '0'); } catch (e) {} if (v) unlock(); },
+      decir, callar, get on() { return on && !!S; }, get disponible() { return !!S; },
+      set(v) { on = v; try { localStorage.setItem('beks-voz', v ? '1' : '0'); } catch (e) {} if (!v) callar(); },
     };
   })();
 
@@ -140,7 +135,8 @@
     const vozBtn = root.querySelector('.guia-voz');
     const vozUI = () => { vozBtn.setAttribute('aria-pressed', String(Voz.on)); vozBtn.title = vozBtn.ariaLabel = Voz.on ? 'Quitar la voz de Beks' : 'Poner la voz de Beks'; };
     vozUI();
-    vozBtn.addEventListener('click', () => { Voz.set(!Voz.on); vozUI(); });
+    if (!Voz.disponible) vozBtn.hidden = true;
+    vozBtn.addEventListener('click', () => { Voz.set(!Voz.on); vozUI(); if (Voz.on && !bubble.hidden) Voz.decir(full); });
     nextBtn.addEventListener('click', next);
     root.querySelector('.guia-close').addEventListener('click', close);
     textEl.addEventListener('click', () => { if (typing) finish(); });
@@ -173,7 +169,7 @@
 
   function open() { clearTimeout(hideT); bubble.hidden = false; root.classList.add('open'); }
   function close() {
-    clearTimeout(hideT); stopTyping(); bubble.hidden = true;
+    clearTimeout(hideT); stopTyping(); Voz.callar(); bubble.hidden = true;
     root.classList.remove('open', 'talking', 'with-postit'); opts = {};
   }
 
@@ -190,15 +186,13 @@
     nextBtn.textContent = idx >= lines.length - 1 ? 'Vale' : 'Siguiente →';
     root.classList.add('talking'); look(2, -6);
     if (M.reduce) return finish();
-    let n = 0, letras = 0;
-    const pregunta = /\?\s*$/.test(full);
+    Voz.decir(full);
+    let n = 0;
     typing = setInterval(() => {
       n += 1 + (full[n] === ' ' ? 1 : 0);
       textEl.textContent = full.slice(0, n);
-      const ch = full[n - 1] || '';
-      if (/\p{L}/u.test(ch) && letras++ % 2 === 0) Voz.blip(ch, pregunta && n > full.length - 10);
       if (n >= full.length) finish();
-    }, 24);
+    }, Voz.on ? 38 : 24);   // con voz, el texto aparece algo más despacio, al ritmo de la lectura
   }
   function next() {
     if (typing) return finish();
