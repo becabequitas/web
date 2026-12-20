@@ -59,7 +59,7 @@
       // cada marco, a la medida de su cuadro (formato en contenido.js)
       const q = Q[i] || {}, x = (i - (n - 1) / 2) * gap, m = M.medida(q, n > 5 ? 220 : 340);
       h += P('', { w: m.w, h: m.h, x, y: -70, z: -993 }, M.frame({ cls: 'cuadro', style: m.style, img: q.img, label: 'Cuadro ' + M.ROMAN[i] }), 'data-target="cuadros"');
-      h += P('', { w: 170, h: 80, x: x - m.w / 2 + 85, y: -70 + m.h / 2 + 55, z: -993 }, M.cartela({ k: 'Cuadro ' + M.ROMAN[i], t: q.titulo }), 'data-target="cuadros"');
+      h += P('', { w: 170, h: 80, x: x - m.w / 2 + 85, y: -70 + m.h / 2 + 55, z: -993 }, M.cartela({ k: 'Cuadro ' + M.ROMAN[i] + (M.has(q.anio) ? ' · ' + q.anio : ''), t: q.titulo }), 'data-target="cuadros"');
     }
     return h;
   }
