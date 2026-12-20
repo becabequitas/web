@@ -124,8 +124,8 @@
     const SEAT = def.seat;   // pose sentada en el banco (si la sala tiene banco)
     const coarse = matchMedia('(pointer: coarse)').matches;
     const hints = {
-      normal: coarse ? 'Desliza para mirar · toca una pared' : 'Arrastra para mirar · pincha una pared',
-      seated: coarse ? 'Desliza para mirar · toca «Levantarse»' : 'Mueve el ratón para mirar · Esc para levantarte',
+      normal: coarse ? 'Desliza el dedo para mirar · toca una pared' : 'Mueve el ratón para mirar · pincha una pared',
+      seated: coarse ? 'Desliza el dedo para mirar · toca «Levantarse»' : 'Mueve el ratón para mirar · Esc para levantarte',
     };
     const off = { yaw: 0, pitch: 0 }, offT = { yaw: 0, pitch: 0 }, par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
 
@@ -171,8 +171,9 @@
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-        offT.yaw = M.clamp(drag.yaw - dx * 0.11, seated ? -80 : -40, seated ? 80 : 40);
-        offT.pitch = M.clamp(drag.pitch + dy * 0.05, seated ? -25 : -8, seated ? 25 : 8);
+        // la vista va hacia donde se mueve el dedo (o el ratón al arrastrar)
+        offT.yaw = M.clamp(drag.yaw + dx * 0.16, seated ? -80 : -55, seated ? 80 : 55);
+        offT.pitch = M.clamp(drag.pitch - dy * 0.07, seated ? -25 : -12, seated ? 25 : 12);
       } else {
         const t = e.target.closest && e.target.closest('[data-target]');
         setHot(t ? t.dataset.target : null);
@@ -202,14 +203,19 @@
         const lx = dead(par.x) * 0.5, ly = dead(par.y) * 0.5;
         return { ...base, yaw: base.yaw + off.yaw + lx * 80, pitch: base.pitch + off.pitch - ly * (ly > 0 ? 26 : 36) + tilt() };
       }
-      return { ...base, yaw: base.yaw + off.yaw + par.x * 10, pitch: base.pitch + off.pitch - par.y * 6 + tilt() };
+      if (!coarse) {
+        // en ordenador la vista sigue al ratón: más amplio en la sala, suave al mirar algo de cerca (para poder pinchar)
+        const lx = dead(par.x) * 0.5, ly = dead(par.y) * 0.5, cerca = !!vista;
+        return { ...base, yaw: base.yaw + off.yaw + lx * (cerca ? 24 : 50), pitch: base.pitch + off.pitch - ly * (cerca ? 8 : ly > 0 ? 14 : 22) + tilt() };
+      }
+      return { ...base, yaw: base.yaw + off.yaw, pitch: base.pitch + off.pitch + tilt() };
     }
 
     const seatChip = chipEls.find(c => c.dataset.pick === 'banco');
     function setSeatUI() {
       if (seatChip) seatChip.innerHTML = seated ? '<b>Levantarse</b><span>Volver a la sala</span>' : '<b>Sentarse</b><span>En el banco</span>';
       if (hint) hint.textContent = seated ? hints.seated : hints.normal;
-      viewport.style.cursor = seated ? 'crosshair' : 'grab';
+      viewport.style.cursor = seated ? 'crosshair' : coarse ? 'grab' : '';
     }
     async function goSeat(sit) {
       if (!SEAT || !enabled || flying || sit === seated) return;
@@ -283,7 +289,7 @@
       if (enabled === on) return;
       enabled = on; chips.hidden = !on;
       if (hint) hint.style.opacity = on ? 1 : 0;
-      viewport.style.cursor = on ? (seated ? 'crosshair' : 'grab') : '';
+      viewport.style.cursor = on ? (seated ? 'crosshair' : coarse ? 'grab' : '') : '';
       if (on && onReady) onReady();
     }
 

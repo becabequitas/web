@@ -159,7 +159,7 @@ window.CONTENIDO = {
       '¡Hola! Soy Beks, la guía de este museo. Bienvenido a la Sala I.',
       'Aquí Beca cuelga lo que no cabe en un currículum: quién es y qué le gusta.',
       'A la izquierda, un vídeo y lo que dicen de ella. Al fondo, cinco favoritos. A la derecha, el pasillo de fotografías.',
-      'Arrastra para mirar alrededor y pincha una pared para acercarte.',
+      'Mueve el ratón (o el dedo, en el móvil) para mirar alrededor, y pincha una pared para acercarte.',
     ],
     sala1Vuelta: '¿Qué pared quieres ver ahora?',
     sala2: [
