@@ -105,6 +105,11 @@ window.CONTENIDO = {
 
   // ---------------- SALA V · tienda del museo ----------------
   tienda: {
+    // Láminas: al pincharlas se elige el tamaño; cada tamaño con su precio (euros)
+    tamanosLaminas: [
+      { id: 'a5', nombre: 'A5', medidas: '14,8 × 21 cm', precio: 20 },
+      { id: 'a4', nombre: 'A4', medidas: '21 × 29,7 cm', precio: 25 },
+    ],
     // Cada producto: titulo, precio (en euros, número; vacío = «precio a consultar») e img (foto).
     // Si un producto no tiene foto, usa la del cuadro con el mismo número (Sala II para las láminas, Sala III para los prints).
     // Se añaden al carrito pinchándolos de cerca; los pedidos llegan a la hoja de las notas (pestaña «Pedidos»).
@@ -203,7 +208,7 @@ window.CONTENIDO = {
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
-      laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración. Pincha la que quieras y la meto en tu cesta.',
+      laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración, en A5 o A4. Pincha la que quieras, elige el tamaño y la meto en tu cesta.',
       piezas: 'Cinco piezas de cerámica de Beca. Pincha una para apartarla en tu cesta.',
       prints: 'Prints de «nostalgia // no te sulfures». Pincha uno y va directo a tu cesta.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',

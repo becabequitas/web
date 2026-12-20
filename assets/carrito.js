@@ -3,7 +3,7 @@
    Pinchando una lámina, un print o una pieza de cerámica de cerca, se añade aquí.
    Desde la cesta se envía el pedido: llega a la hoja de cálculo de Beca (pestaña «Pedidos»)
    y Beca escribe a la persona para el pago y el envío.
-   API: Carrito.mount() · Carrito.add(producto, desdeElemento) · Carrito.open() · Carrito.count()
+   API: Carrito.mount() · Carrito.add(producto, desdeElemento) · Carrito.elegir(producto, opciones, desdeElemento) · Carrito.open() · Carrito.count()
    ========================================================== */
 (function () {
   const M = window.Museo, C = window.CONTENIDO || {}, G = C.guia || {};
@@ -115,6 +115,39 @@
     if (window.Guia && M.has(G.cestaAnadido)) Guia.say([G.cestaAnadido], { soft: true, autoHide: true });
   }
 
+  // ---------- elegir opción (tamaño) antes de añadir a la cesta ----------
+  let elige;
+  function elegir(p, opciones, desde) {
+    if (!opciones || !opciones.length) return add(p, desde);
+    mount();
+    if (!elige) {
+      elige = document.createElement('div');
+      elige.className = 'elige'; elige.hidden = true;
+      elige.setAttribute('role', 'dialog'); elige.setAttribute('aria-modal', 'true'); elige.setAttribute('aria-label', 'Elige el tamaño');
+      document.body.append(elige);
+      elige.addEventListener('click', e => {
+        if (e.target === elige || e.target.closest('.elige-x')) return cerrarElige();
+        const b = e.target.closest('[data-op]'); if (!b) return;
+        const o = elige._ops[+b.dataset.op], q = elige._p;
+        cerrarElige();
+        add({ ...q, id: `${q.id}-${o.id}`, titulo: `${q.titulo} · ${o.nombre}`, precio: aNum(o.precio) }, elige._desde);
+      });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && !elige.hidden) cerrarElige(); });
+    }
+    elige._p = p; elige._ops = opciones; elige._desde = desde;
+    elige.innerHTML = `<div class="elige-caja">
+        <button type="button" class="elige-x" aria-label="Cerrar">×</button>
+        ${M.has(p.img) ? `<img src="${M.esc(M.asset(p.img))}" alt="">` : ''}
+        <h3>${M.esc(p.titulo)}</h3><p>Elige el tamaño</p>
+        <div class="elige-ops">${opciones.map((o, i) => `<button type="button" data-op="${i}"><b>${M.esc(o.nombre)}</b>${M.has(o.medidas) ? `<small>${M.esc(o.medidas)}</small>` : ''}<span>${aNum(o.precio) ? euros(aNum(o.precio)) : 'A consultar'}</span></button>`).join('')}</div>
+      </div>`;
+    elige.hidden = false;
+    requestAnimationFrame(() => elige.classList.add('on'));
+    elige.querySelector('[data-op]').focus();
+  }
+  function cerrarElige() { elige.classList.remove('on'); elige.hidden = true; }
+  const aNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return n > 0 ? n : null; };
+
   function open() { mount(); panel.hidden = false; estado.textContent = ''; requestAnimationFrame(() => panel.classList.add('on')); panel.querySelector('.cesta-x').focus(); }
   function close() { panel.classList.remove('on'); setTimeout(() => { panel.hidden = true; }, 250); btn.focus(); }
 
@@ -150,5 +183,5 @@
     } finally { boton.disabled = false; }
   }
 
-  window.Carrito = { mount, add, open, close, count };
+  window.Carrito = { mount, add, elegir, open, close, count };
 })();

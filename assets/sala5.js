@@ -44,6 +44,7 @@
     const titulo = M.has(base.titulo) ? base.titulo : M.has(obra.titulo) ? `${nombre} «${obra.titulo}»` : `${nombre} n.º ${i + 1}`;
     return (PRODUCTOS[id] = { id, titulo, coleccion, precio: aPrecio(base.precio), img: M.has(base.img) ? base.img : (obra.img || '') });
   }
+  const TAMANOS = T.tamanosLaminas || [];
   const LAMINAS = (T.laminas || []).map((b, i) => producto('lamina', i, b, (C.cuadros || [])[i], 'qui sóc', 'Lámina'));
   const PRINTS = (T.prints || []).map((b, i) => producto('print', i, b, (C.nostalgia || [])[i], 'nostalgia // no te sulfures', 'Print'));
   const PIEZAS = (T.ceramica || []).map((b, i) => producto('ceramica', i, b, {}, 'Cerámica', 'Pieza de cerámica'));
@@ -92,6 +93,13 @@
     : `<i class="${cls} vacia" data-producto="${it.id}" title="${M.esc(it.titulo)}"></i>`;
   const ciclo = (lista, n) => Array.from({ length: n }, (_, i) => lista.length ? lista[i % lista.length] : null);
 
+  // cartel de precios de las láminas, en la pared, junto al expositor giratorio
+  function cartelLaminas() {
+    if (!TAMANOS.length) return '';
+    const filas = TAMANOS.map(o => `<li><b>${M.esc(o.nombre)}</b><i></i><span>${aPrecio(o.precio) ? String(aPrecio(o.precio)).replace('.', ',') + ' €' : 'a consultar'}</span></li>`).join('');
+    return P('cartel-precios', { w: 190, h: 150, x: -180, y: -150, z: -993 }, `<h4>Láminas</h4><p>qui sóc</p><ul>${filas}</ul>`, 'data-target="laminas"');
+  }
+
   // EXPOSITOR 1 · giratorio de láminas de «qui sóc» (4 caras de 2 × 7)
   function expositorLaminas() {
     const hojas = ciclo(LAMINAS, 56);
@@ -104,7 +112,7 @@
       s += P('ex1-face lit', { w: S, h: alto, x, y: cy, z, ry }, html);
     });
     s += P('ex1-pole', { w: 30, h: 30, y: top - alto - 6, rx: 90 });
-    return P('cosa expo1', { x: -470, y: M.FLOOR, z: -760, ry: 28 }, s, 'data-target="laminas"');
+    return P('cosa expo1', { x: -470, y: M.FLOOR, z: -760, ry: 28 }, s, 'data-target="laminas"') + cartelLaminas();
   }
 
   // EXPOSITOR 2 · de pared, prints de «nostalgia // no te sulfures» (2 × 8 por expositor)
@@ -226,7 +234,11 @@
       cesta: () => window.Carrito && Carrito.open(),
     },
     // de cerca, pinchar una lámina, un print o una pieza la mete en la cesta
-    onProducto: (id, el) => { if (window.Carrito && PRODUCTOS[id]) Carrito.add(PRODUCTOS[id], el); },
+    onProducto: (id, el) => {
+      if (!window.Carrito || !PRODUCTOS[id]) return;
+      if (id.startsWith('lamina-') && TAMANOS.length) Carrito.elegir(PRODUCTOS[id], TAMANOS, el);
+      else Carrito.add(PRODUCTOS[id], el);
+    },
   });
   window.Sala5 = { init, POSES, alMostrador, PRODUCTOS };
 })();
