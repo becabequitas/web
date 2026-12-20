@@ -90,28 +90,35 @@ window.CONTENIDO = {
 
   // ---------------- SALA V · tienda del museo ----------------
   tienda: {
-    // EXPOSITOR 1 (giratorio, pared central a la izquierda): láminas de «qui sóc».
-    // Si lo dejas vacío, usa las fotos de los cuadros de la Sala II. { img: 'assets/img/…', titulo: '' }
-    laminas: [],
-    // EXPOSITOR 3 (escalones de bloques, pared central a la derecha): 5 piezas de cerámica.
+    // Cada producto: titulo, precio (en euros, número; vacío = «precio a consultar») e img (foto).
+    // Si un producto no tiene foto, usa la del cuadro con el mismo número (Sala II para las láminas, Sala III para los prints).
+    // Se añaden al carrito pinchándolos de cerca; los pedidos llegan a la hoja de las notas (pestaña «Pedidos»).
+
+    // EXPOSITOR 1 (giratorio, pared central a la izquierda): láminas de «qui sóc», una por cuadro
+    laminas: [
+      { titulo: '', precio: '', img: '' },
+      { titulo: '', precio: '', img: '' },
+      { titulo: '', precio: '', img: '' },
+      { titulo: '', precio: '', img: '' },
+    ],
+    // EXPOSITOR 3 (escalones de bloques, pared central a la derecha): 5 piezas de cerámica
     // modelo: archivo .glb en assets/ceramica/ (mientras esté vacío, se ve el hueco)
     ceramica: [
-      { titulo: '', modelo: '' },
-      { titulo: '', modelo: '' },
-      { titulo: '', modelo: '' },
-      { titulo: '', modelo: '' },
-      { titulo: '', modelo: '' },
+      { titulo: '', precio: '', modelo: '' },
+      { titulo: '', precio: '', modelo: '' },
+      { titulo: '', precio: '', modelo: '' },
+      { titulo: '', precio: '', modelo: '' },
+      { titulo: '', precio: '', modelo: '' },
     ],
-    // EXPOSITOR 2 × 3 (pared de detrás): prints de «nostalgia // no te sulfures».
-    // Si lo dejas vacío, usa las fotos de los cuadros de la Sala III. { img: 'assets/img/…', titulo: '' }
-    prints: [],
+    // EXPOSITOR 2 × 3 (pared de detrás): prints de «nostalgia // no te sulfures», uno por cuadro
+    prints: Array.from({ length: 8 }, () => ({ titulo: '', precio: '', img: '' })),
   },
 
   // ---------------- SALA V · contacto (en el mostrador de la tienda) ----------------
   contacto: {
-    email: '',              // tu@correo.com
-    instagram: '',          // @usuario o https://www.instagram.com/usuario
-    web: '',                // https://...
+    email: 'soybecabequitas@gmail.com',   // (de la tarjeta de visita)
+    instagram: '@becabequitas',            // @usuario o https://www.instagram.com/usuario
+    web: 'https://becabequitas.com',
     cv: '',                 // p. ej. 'assets/cv.pdf'
     disponibilidad: '',     // p. ej. 'Acepto encargos y colaboraciones'
   },
@@ -160,6 +167,9 @@ window.CONTENIDO = {
       '¿Quieres hablar con Beca? Pásate por el mostrador y te doy su contacto. Y si me pinchas, te llevas una tarjeta.',
     ],
     sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
+    mandil: '¡Un segundito, que me pongo el mandil!',
+    cestaAnadido: '¡Buena elección! Ya está en tu cesta.',
+    pedidoGracias: '¡Pedido enviado! Beca te escribirá muy pronto para el pago y el envío.',
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
@@ -177,10 +187,11 @@ window.CONTENIDO = {
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
-      laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración.',
-      piezas: 'Cinco piezas de cerámica de Beca. Pronto estarán aquí.',
-      prints: 'Prints de «nostalgia // no te sulfures». Llegarán cuando Beca termine la colección.',
+      laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración. Pincha la que quieras y la meto en tu cesta.',
+      piezas: 'Cinco piezas de cerámica de Beca. Pincha una para apartarla en tu cesta.',
+      prints: 'Prints de «nostalgia // no te sulfures». Pincha uno y va directo a tu cesta.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
+      cesta: 'Tu cesta. Desde aquí me mandas el pedido y Beca te escribe para el pago y el envío.',
     },
     // al empezar la visita (en la sala por la que se entre)
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',

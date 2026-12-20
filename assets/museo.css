@@ -588,3 +588,70 @@ html.zooming body{overflow:hidden}
 /* en la tienda, el bocadillo sale junto a Beks, detrás del mostrador */
 .guia.tienda .guia-bubble{left:clamp(150px,17vw,280px);bottom:clamp(250px,42vh,420px)}
 @media (max-width:700px){.guia.tienda .guia-bubble{left:4px;bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 96px)}}
+
+/* mandil vaquero de Beks (tienda) */
+:is(.guia,.beks3d) .g-mandil{opacity:0;transform:translateY(-34px) scale(.9);transform-box:view-box;transform-origin:80px 140px;transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.6,.5,1)}
+:is(.guia,.beks3d).con-mandil .g-mandil{opacity:1;transform:none}
+:is(.guia,.beks3d) .g-mandil-tela{fill:#7d9cc4;stroke:#3a2a10;stroke-width:1.3}
+:is(.guia,.beks3d) .g-mandil-bolsillo{fill:#7393bd;stroke:#3a2a10;stroke-width:1}
+:is(.guia,.beks3d) .g-mandil-punto{fill:none;stroke:#c0392b;stroke-width:.8;stroke-dasharray:2 1.6}
+:is(.guia,.beks3d) .g-mandil-tira{fill:none;stroke:#7d9cc4;stroke-width:3;stroke-linecap:round}
+:is(.guia,.beks3d) .g-mandil-boton{fill:#bfe0ea;stroke:#3a2a10;stroke-width:.8}
+
+/* ---------- la cesta (tienda) ---------- */
+.cesta-btn{all:unset;position:fixed;z-index:65;right:max(16px,env(safe-area-inset-right,0px));top:96px;display:flex;align-items:center;gap:8px;
+  background:var(--paper,#fffdf8);border:1px solid var(--ink);padding:6px 12px 6px 8px;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,40,.35);font:500 11px/1 "Spline Sans Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.cesta-btn img{width:46px;height:auto;display:block}
+.cesta-btn:focus-visible{outline:3px solid #ffd400;outline-offset:3px}
+.cesta-n{position:absolute;left:34px;top:2px;min-width:20px;height:20px;border-radius:10px;background:#d7192a;color:#fff;font-size:11px;letter-spacing:0;display:grid;place-items:center;padding:0 5px;transform:scale(0);transition:transform .2s}
+.cesta-btn.con-cosas .cesta-n{transform:none}
+.cesta-btn.salta{animation:cesta-salta .5s ease}
+@keyframes cesta-salta{30%{transform:translateY(-6px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
+.cesta-vuela{position:fixed;z-index:80;width:44px;height:32px;background:#fbf8f0 center/cover;box-shadow:0 3px 8px rgba(0,0,0,.4);pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
+.cesta-panel{position:fixed;z-index:90;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--paper,#fffdf8);color:var(--ink);border-left:1px solid var(--ink);
+  box-shadow:-10px 0 30px rgba(0,0,40,.35);display:flex;flex-direction:column;overflow:auto;transform:translateX(100%);transition:transform .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
+.cesta-panel.on{transform:none}
+.cesta-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid rgba(0,0,0,.15)}
+.cesta-head img{width:54px}
+.cesta-head h2{margin:0;flex:1;font:italic 400 30px/1 "IM Fell English",Georgia,serif}
+.cesta-x{all:unset;cursor:pointer;font-size:26px;width:44px;height:44px;display:grid;place-items:center}
+.cesta-x:focus-visible,.cesta-cant button:focus-visible,.cesta-enviar:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+.cesta-lista{list-style:none;margin:0;padding:6px 20px}
+.cesta-lista li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.1)}
+.cesta-foto{grid-row:span 2;width:64px;height:48px;background:#fbf8f0 center/cover;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.cesta-foto.vacia{background-image:linear-gradient(135deg,transparent 46%,rgba(0,0,128,.16) 47% 53%,transparent 54%),linear-gradient(45deg,transparent 46%,rgba(0,0,128,.16) 47% 53%,transparent 54%)}
+.cesta-info{display:flex;flex-direction:column;gap:2px}
+.cesta-info b{font:400 19px/1.2 "IM Fell English",Georgia,serif}
+.cesta-info small{font:500 10px/1.3 "Spline Sans Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#4a5a7a}
+.cesta-info span{font:500 13px/1.3 "Spline Sans Mono",monospace}
+.cesta-cant{display:flex;align-items:center;gap:6px}
+.cesta-cant button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--ink);font-size:18px}
+.cesta-cant output{min-width:22px;text-align:center;font:500 14px "Spline Sans Mono",monospace}
+.cesta-cant .cesta-quitar{width:auto;padding:0 10px;border:0;text-decoration:underline;font:500 11px "Spline Sans Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.cesta-vacia{padding:10px 20px;font:400 18px/1.4 "IM Fell English",Georgia,serif;color:#3a3a3a}
+.cesta-pie{padding:6px 20px 24px}
+.cesta-total{font:400 22px/1.3 "IM Fell English",Georgia,serif;margin:8px 0 12px}
+.cesta-total small{display:block;font:500 11px/1.4 "Spline Sans Mono",monospace;letter-spacing:.06em;color:#4a5a7a}
+.cesta-nota{font:400 13px/1.5 "Spline Sans Mono",monospace;color:#3a3a3a;margin:0 0 12px}
+.cesta-form label{display:block;margin-bottom:10px;font:500 11px/1.4 "Spline Sans Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.cesta-form label small{text-transform:none;letter-spacing:0;color:#666}
+.cesta-form input,.cesta-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid var(--ink);background:#fff;font:400 16px/1.3 system-ui,sans-serif;color:#111;border-radius:0}
+.cesta-form input:focus,.cesta-form textarea:focus{outline:3px solid #ffd400;outline-offset:0}
+.cesta-trampa{position:absolute!important;left:-9999px}
+.cesta-enviar{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;padding:14px;background:#000080;color:#fff;font:500 13px/1 "Spline Sans Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.cesta-enviar:disabled{opacity:.6;cursor:wait}
+.cesta-estado{min-height:1.4em;margin:10px 0 0;font:500 13px/1.45 "Spline Sans Mono",monospace}
+.cesta-estado.mal{color:#b0141f}.cesta-estado.bien{color:#1d6b38}
+/* lo que se puede comprar, de cerca */
+[data-producto]{cursor:pointer}
+.comprable{pointer-events:auto}
+.ex1-face [data-producto]:hover,.ex2 [data-producto]:hover{outline:3px solid #ffd400;outline-offset:1px}
+.cesta3d{background:var(--img) center/contain no-repeat;cursor:pointer}
+/* contacto escrito en la pared, detrás del mostrador (como la tarjeta de visita) */
+.pared-contacto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--on-wall)}
+.pared-contacto .lol{font:400 56px/1 "Homemade Apple","IM Fell English",cursive;margin:0}
+.pared-contacto .ahm{font:400 15px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 22px}
+.pared-contacto .ig{font:italic 400 58px/1 "IM Fell English",Georgia,serif;margin:0}
+.pared-contacto .em{font:italic 400 30px/1 "IM Fell English",Georgia,serif;margin:12px 0 22px}
+.pared-contacto .web{font:400 26px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0}
+@media (max-width:700px){.cesta-btn{top:auto;bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 96px);right:10px;padding:5px 8px}.cesta-btn .cesta-txt{display:none}.cesta-btn img{width:40px}}

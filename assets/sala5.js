@@ -13,7 +13,7 @@
   const POSES = {
     entrada:  { x: 0,     y: -30, z: 1600, yaw: 0,   pitch: 2 },
     // en diagonal desde el fondo a la derecha: se ven el mostrador, los expositores y la mesita
-    overview: { x: 380,   y: -30, z: 820,  yaw: -25, pitch: -2 },
+    overview: { x: 380,   y: -30, z: 820,  yaw: -31, pitch: -2 },
     contacto: { x: -380,  y: 0,   z: 380,  yaw: -90, pitch: -8 },
     sala4:    { x: -1130, y: 40,  z: -300, yaw: -90, pitch: 0 },
   };
@@ -36,6 +36,18 @@
   const DETRAS = { x: -905, z: 380 };                // donde se pone Beks para atender
   const BEKS = { w: 204, h: 240 };
 
+  // ---------- lo que se vende (se añade a la cesta pinchándolo de cerca) ----------
+  const PRODUCTOS = {};
+  const aPrecio = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return n > 0 ? n : null; };
+  function producto(tipo, i, base = {}, obra = {}, coleccion, nombre) {
+    const id = `${tipo}-${i + 1}`;
+    const titulo = M.has(base.titulo) ? base.titulo : M.has(obra.titulo) ? `${nombre} «${obra.titulo}»` : `${nombre} n.º ${i + 1}`;
+    return (PRODUCTOS[id] = { id, titulo, coleccion, precio: aPrecio(base.precio), img: M.has(base.img) ? base.img : (obra.img || '') });
+  }
+  const LAMINAS = (T.laminas || []).map((b, i) => producto('lamina', i, b, (C.cuadros || [])[i], 'qui sóc', 'Lámina'));
+  const PRINTS = (T.prints || []).map((b, i) => producto('print', i, b, (C.nostalgia || [])[i], 'nostalgia // no te sulfures', 'Print'));
+  const PIEZAS = (T.ceramica || []).map((b, i) => producto('ceramica', i, b, {}, 'Cerámica', 'Pieza de cerámica'));
+
   // ---------- muebles ----------
   // caja de bloques de hormigón (coordenadas del expositor; el suelo es y = 0)
   function caja({ x, z, w, h, d }) {
@@ -45,13 +57,14 @@
       + P('cj-s lit', { w: d, h, x: x + w / 2, y: -h / 2, z, ry: 90 });
   }
   // hueco o pieza en 3D de pie sobre (x, base, z)
-  function pieza(p, x, base, z) {
+  function pieza(p, prod, x, base, z) {
+    const attr = prod ? `data-producto="${prod.id}" title="${M.esc(prod.titulo)}"` : '';
     if (M.has(p.modelo)) {
       M.loadModelViewer();
-      return P('', { w: 170, h: 210, x, y: base - 105, z: z + 4 },
-        `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`);
+      return P('comprable', { w: 170, h: 210, x, y: base - 105, z: z + 4 },
+        `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`, attr);
     }
-    return P('ceramic-slot', { w: 110, h: 150, x, y: base - 75, z: z + 4, img: url('assets/img/ceramica-hueco.svg') });
+    return P('ceramic-slot comprable', { w: 110, h: 150, x, y: base - 75, z: z + 4, img: url('assets/img/ceramica-hueco.svg') }, '', attr);
   }
 
   // EXPOSITOR 3 · escalones de bloques con 5 piezas de cerámica
@@ -69,20 +82,19 @@
     // azulejos de colores sobre el bloque bajo, como en la foto
     ['#7b2b3a', '#2f4f3a', '#c98a3a'].forEach((c, i) => { s += P('cj-tile', { w: 38, h: 38, x: -330 + i * 44, y: -52, z: 75, rx: 90, rz: (i - 1) * 8 }, `<i style="position:absolute;inset:0;border-radius:2px;background:${c}"></i>`); });
     [[B.A.x, -B.A.h, B.A.z], [B.B.x, -B.B.h, B.B.z], [-100, -B.C.h, B.C.z], [70, -B.C.h, B.C.z], [B.D.x, -B.D.h, B.D.z]]
-      .forEach(([x, base, z], i) => { s += pieza(piezas[i], x, base, z); });
+      .forEach(([x, base, z], i) => { s += pieza(piezas[i], PIEZAS[i], x, base, z); });
     return P('cosa expo3', { x: 470, y: M.FLOOR, z: -800, ry: -6 }, s, 'data-target="piezas"');
   }
 
-  // láminas o prints: foto si la hay; si no, hueco
-  const hoja = (cls, it) => M.has((it || {}).img)
-    ? `<i class="${cls}" style="--im:${url(it.img)}" title="${M.esc(it.titulo || '')}"></i>`
-    : `<i class="${cls} vacia"></i>`;
+  // láminas o prints: foto si la hay; si no, hueco. Cada una es un producto de la cesta
+  const hoja = (cls, it) => !it ? `<i class="${cls} vacia"></i>` : M.has(it.img)
+    ? `<i class="${cls}" data-producto="${it.id}" style="--im:${url(it.img)}" title="${M.esc(it.titulo)}"></i>`
+    : `<i class="${cls} vacia" data-producto="${it.id}" title="${M.esc(it.titulo)}"></i>`;
   const ciclo = (lista, n) => Array.from({ length: n }, (_, i) => lista.length ? lista[i % lista.length] : null);
 
   // EXPOSITOR 1 · giratorio de láminas de «qui sóc» (4 caras de 2 × 7)
   function expositorLaminas() {
-    const fuente = (T.laminas && T.laminas.length ? T.laminas : (C.cuadros || [])).filter(q => M.has(q.img));
-    const hojas = ciclo(fuente, 56);
+    const hojas = ciclo(LAMINAS, 56);
     const S = 210, top = -330, alto = 560, cy = top - alto / 2;
     let s = P('m-shade', { w: 360, h: 360, y: 0.6, rx: 90 });
     [0, 90].forEach(r => { s += P('ex1-leg', { w: 330, h: 12, y: -22, ry: r }); s += P('ex1-pole', { w: 14, h: -top, y: top / 2, ry: r }); });
@@ -97,8 +109,7 @@
 
   // EXPOSITOR 2 · de pared, prints de «nostalgia // no te sulfures» (2 × 8 por expositor)
   function expositoresPrints() {
-    const fuente = (T.prints && T.prints.length ? T.prints : (C.nostalgia || [])).filter(q => M.has(q.img));
-    const hojas = ciclo(fuente, 48);
+    const hojas = ciclo(PRINTS, 48);
     let s = '';
     [-560, 0, 560].forEach((x, k) => {
       const html = hojas.slice(k * 16, k * 16 + 16).map(it => `<div class="bolsillo">${hoja('print', it)}</div>`).join('');
@@ -116,6 +127,8 @@
     s += P('mo-side lit', { w: D, h: H, x: -L / 2, y: -H / 2, ry: -90 });
     s += P('mo-top lit', { w: L + 8, h: D + 8, y: -H, rx: 90 });
     s += P('plant', { w: 120, h: 175, x: -L / 2 + 70, y: -H - 87, z: 20, img: url('assets/img/plantas/flores-amarillas.svg') });
+    // la cesta de la compra, encima del mostrador: pinchándola se abre
+    s += P('cesta3d', { w: 150, h: 112, x: L / 2 - 110, y: -H - 54, z: 10, img: url('assets/img/cesta.svg') }, '', 'data-target="cesta"');
     return P('cosa mostrador', { x: MOSTRADOR.x, y: M.FLOOR, z: MOSTRADOR.z, ry: 90 }, s, 'data-target="contacto"');
   }
 
@@ -139,6 +152,13 @@
     h += expositorCeramica();
     h += expositoresPrints();
     h += mostrador();
+    // detrás del mostrador, escrito en la pared: los datos de la tarjeta de visita
+    const c = C.contacto || {}, limpia = v => String(v || '').replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/\/$/, '');
+    h += P('', { w: 760, h: 330, x: -994, y: -190, z: MOSTRADOR.z, ry: 90 },
+      `<div class="pared-contacto"><p class="lol">Lots of love</p><p class="ahm">Arte hecho a mano</p>`
+      + `<p class="ig">${M.esc(M.has(c.instagram) ? (c.instagram.startsWith('@') ? c.instagram : '@' + limpia(c.instagram).split('/').pop()) : '@becabequitas')}</p>`
+      + `<p class="em">${M.esc(limpia(c.email) || 'soybecabequitas@gmail.com')}</p><p class="web">${M.esc(limpia(c.web) || 'becabequitas.com')}</p></div>`,
+      'data-target="contacto"');
 
     h += M.lamp({ x: 0, z: 0 });
     h += M.mesita({ x: MESITA.x, z: MESITA.z, ry: -10 });
@@ -148,7 +168,7 @@
 
     // Beks (aparece corriendo al entrar y se queda detrás del mostrador)
     const svg = window.Guia && Guia.svg ? Guia.svg() : '';
-    h += P('beks3d-p oculto', { w: BEKS.w, h: BEKS.h, x: DETRAS.x, y: 500, z: DETRAS.z }, `<div class="beks3d">${svg}</div>`, 'data-target="beks"');
+    h += P('beks3d-p oculto', { w: BEKS.w, h: BEKS.h, x: DETRAS.x, y: 500, z: DETRAS.z }, `<div class="beks3d con-mandil">${svg}</div>`, 'data-target="beks"');
     return h;
   }
 
@@ -172,32 +192,41 @@
     beksEl = document.querySelector('.beks3d-p');
     if (!beksEl) return listoCb && listoCb();
     const fin = { x: DETRAS.x, z: DETRAS.z, pie: 360 };
-    if (listo || M.reduce) { beksEl.classList.remove('oculto'); ponBeks(fin); if (window.Guia) Guia.tienda(true); listo = true; return listoCb && listoCb(); }
+    if (listo || M.reduce) { beksEl.classList.remove('oculto'); ponBeks(fin); if (window.Guia) { Guia.mandil(true); Guia.tienda(true); } listo = true; return listoCb && listoCb(); }
     listo = true;
-    if (window.Guia) Guia.tienda(true);
-    // recorrido: entra por abajo a la izquierda, rodea el mostrador por el lado de la puerta y se pone detrás
-    const ruta = [{ x: -230, z: 520 }, { x: -600, z: 40 }, { x: DETRAS.x, z: 30 }, { x: DETRAS.x, z: DETRAS.z }];
-    const largos = ruta.slice(1).map((p, i) => Math.hypot(p.x - ruta[i].x, p.z - ruta[i].z));
-    const total = largos.reduce((a, b) => a + b, 0);
-    const svg = beksEl.firstElementChild;
-    beksEl.classList.remove('oculto'); svg.classList.add('walking');
-    setTimeout(async () => {
-      await M.tween(2100, t => {
-        let d = t * total, i = 0;
-        while (i < largos.length - 1 && d > largos[i]) { d -= largos[i]; i++; }
-        const u = Math.min(1, d / largos[i]), a = ruta[i], b = ruta[i + 1];
-        const salto = Math.abs(Math.sin(t * Math.PI * 9)) * 16;
-        const pie = t < .85 ? 500 - salto : 500 - (500 - fin.pie) * ((t - .85) / .15);   // al final sube al escalón
-        ponBeks({ x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, pie });
-      });
-      ponBeks(fin); svg.classList.remove('walking');
-      listoCb && listoCb();
-    }, 450);
+    // primero se pone el mandil (en su esquina) y luego sale corriendo
+    if (window.Guia) { Guia.mandil(true); if (M.has((C.guia || {}).mandil)) Guia.say([C.guia.mandil], { soft: true }); }
+    setTimeout(() => { if (window.Guia) { Guia.close(); Guia.tienda(true); } correr(); }, 1500);
+    function correr() {
+      // recorrido: entra por abajo a la izquierda, rodea el mostrador por el lado de la puerta y se pone detrás
+      const ruta = [{ x: -420, z: 160 }, { x: -650, z: 30 }, { x: DETRAS.x, z: 20 }, { x: DETRAS.x, z: DETRAS.z }];
+      const largos = ruta.slice(1).map((p, i) => Math.hypot(p.x - ruta[i].x, p.z - ruta[i].z));
+      const total = largos.reduce((a, b) => a + b, 0);
+      const svg = beksEl.firstElementChild;
+      beksEl.classList.remove('oculto'); svg.classList.add('walking');
+      setTimeout(async () => {
+        await M.tween(2100, t => {
+          let d = t * total, i = 0;
+          while (i < largos.length - 1 && d > largos[i]) { d -= largos[i]; i++; }
+          const u = Math.min(1, d / largos[i]), a = ruta[i], b = ruta[i + 1];
+          const salto = Math.abs(Math.sin(t * Math.PI * 9)) * 16;
+          const pie = t < .85 ? 500 - salto : 500 - (500 - fin.pie) * ((t - .85) / .15);   // al final sube al escalón
+          ponBeks({ x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, pie });
+        });
+        ponBeks(fin); svg.classList.remove('walking');
+        listoCb && listoCb();
+      }, 450);
+    }
   }
 
   const init = window.Sala.makeRoom({
     build, poses: POSES, targets: TARGETS, room: 'sala5', mesita: MESITA, vistas: VISTAS, onFrame,
-    acciones: { beks: () => window.Guia && Guia.card(document.querySelector('.beks3d-p')) },
+    acciones: {
+      beks: () => window.Guia && Guia.card(document.querySelector('.beks3d-p')),
+      cesta: () => window.Carrito && Carrito.open(),
+    },
+    // de cerca, pinchar una lámina, un print o una pieza la mete en la cesta
+    onProducto: (id, el) => { if (window.Carrito && PRODUCTOS[id]) Carrito.add(PRODUCTOS[id], el); },
   });
-  window.Sala5 = { init, POSES, alMostrador };
+  window.Sala5 = { init, POSES, alMostrador, PRODUCTOS };
 })();

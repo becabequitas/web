@@ -35,6 +35,22 @@
         <circle cx="152" cy="54" r="4.2" class="g-hand"/>
       </g>
       <image href="${M.asset('assets/img/beks-estrella.png')}" x="20" y="30" width="120" height="122.7"/>
+      <g class="g-mandil">
+        <path d="M66 115 Q60 104 56 95 M94 115 Q100 104 104 95" class="g-mandil-tira"/>
+        <path d="M52 131 Q44 133 40 140 M108 131 Q116 133 120 140" class="g-mandil-tira"/>
+        <path d="M65 114 L95 114 L97 128 Q109 130 110 136 L113 168 Q80 175 47 168 L50 136 Q51 130 63 128 Z" class="g-mandil-tela"/>
+        <path d="M67 117 L93 117 L94.5 129.5 M66.5 129.5 L66 117 M53 138 L50.5 165 Q80 171 109.5 165 L107 138" class="g-mandil-punto"/>
+        <g class="g-mandil-utiles">
+          <rect x="83" y="124" width="4" height="15" fill="#f2c230" stroke="#3a2a10" stroke-width=".5"/>
+          <path d="M74 140 L72 124 M78 140 L79 122 M90 140 L93 125" stroke-width="2" stroke-linecap="round" fill="none" stroke="#3a2a10"/>
+          <path d="M72 124 L71.6 121 M79 122 L79.2 119 M93 125 L93.8 122" stroke-width="2.2" stroke-linecap="round" fill="none" stroke="#d7192a"/>
+          <path d="M76 140 L75 128" stroke-width="2.4" stroke-linecap="round" fill="none" stroke="#e86a2a"/>
+        </g>
+        <rect x="68" y="134" width="24" height="18" rx="1.5" class="g-mandil-bolsillo"/>
+        <rect x="70" y="136" width="20" height="14" rx="1" class="g-mandil-punto"/>
+        <circle cx="67" cy="117.5" r="2.4" class="g-mandil-boton"/><circle cx="93" cy="117.5" r="2.4" class="g-mandil-boton"/>
+        <g><circle cx="77.3" cy="146.9" r="1.4" fill="#f4f2ea"/><circle cx="77.3" cy="161.0" r="0.8" fill="#1d1d1f"/><circle cx="78.6" cy="149.5" r="0.8" fill="#f4f2ea"/><circle cx="69.0" cy="124.4" r="1.3" fill="#e86a2a"/><circle cx="87.5" cy="148.6" r="1.0" fill="#f4f2ea"/><circle cx="88.6" cy="149.5" r="0.7" fill="#e8b51c"/><circle cx="98.6" cy="123.0" r="0.6" fill="#d7192a"/><circle cx="85.6" cy="157.3" r="0.9" fill="#1d1d1f"/><circle cx="99.2" cy="144.9" r="1.2" fill="#f4f2ea"/><circle cx="52.3" cy="124.1" r="1.2" fill="#f4f2ea"/><circle cx="107.9" cy="167.8" r="1.4" fill="#e86a2a"/><circle cx="66.2" cy="156.4" r="1.1" fill="#e8b51c"/><circle cx="55.9" cy="156.8" r="1.0" fill="#2f8f4e"/><circle cx="73.6" cy="166.0" r="1.4" fill="#e8b51c"/><circle cx="64.0" cy="164.5" r="0.6" fill="#f4f2ea"/><circle cx="106.9" cy="139.1" r="0.7" fill="#e86a2a"/><circle cx="63.1" cy="152.4" r="0.9" fill="#2f8f4e"/><circle cx="70.6" cy="166.3" r="1.3" fill="#e8b51c"/><circle cx="59.5" cy="153.9" r="0.6" fill="#f4f2ea"/><circle cx="96.6" cy="128.5" r="1.1" fill="#f4f2ea"/><circle cx="80.5" cy="167.3" r="1.3" fill="#f4f2ea"/><circle cx="88.0" cy="125.6" r="1.0" fill="#d7192a"/><circle cx="52.0" cy="161.5" r="1.5" fill="#1d1d1f"/><circle cx="69.0" cy="162.5" r="0.8" fill="#f4f2ea"/><circle cx="107.8" cy="148.9" r="1.1" fill="#e8b51c"/><circle cx="107.4" cy="130.2" r="0.8" fill="#1d1d1f"/></g>
+      </g>
       <ellipse cx="61" cy="100" rx="6.5" ry="4" class="g-cheek"/><ellipse cx="97" cy="100" rx="6.5" ry="4" class="g-cheek"/>
       <g class="g-eyes">
         <ellipse cx="69" cy="87" rx="5.2" ry="7" class="g-eye"/><ellipse cx="89" cy="87" rx="5.2" ry="7" class="g-eye"/>
@@ -361,9 +377,11 @@
 
   // modo tienda (Sala V): Beks sale corriendo de su esquina para atender detrás del mostrador
   function tienda(on = true) { mount(); root.classList.toggle('tienda', on); }
+  // el mandil vaquero de la tienda
+  function mandil(on = true) { mount(); root.classList.toggle('con-mandil', on); }
 
   const Guia = window.Guia = {
-    mount, say, close, bindZoom, roomHooks, card, sticker, tienda, svg: SVG, text: G,
+    mount, say, close, bindZoom, roomHooks, card, sticker, tienda, mandil, svg: SVG, text: G,
     get talking() { return !!root && root.classList.contains('talking'); },
     show() { if (!mounted) mount(); root.hidden = false; },
     hide() { if (mounted) { close(); root.hidden = true; } },

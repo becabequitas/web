@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round">
+  <g stroke="#9aa0a6" stroke-width="2.2">
+    <path d="M70 74 L98 18 M130 74 L102 18"/>
+  </g>
+  <g stroke="#c4c8cc" stroke-width="1">
+    <path d="M70 74 L98 18 M130 74 L102 18"/>
+  </g>
+  <path d="M93 22 Q93 12 100 12 Q107 12 107 22 Q100 26 93 22 Z" fill="#d7192a" stroke="#8c0d18" stroke-width="1.2"/>
+  <g stroke="#a3a8ad" stroke-width="1.6"><line x1="18.0" y1="70" x2="30.0" y2="134"/><line x1="27.6" y1="70" x2="38.2" y2="134"/><line x1="37.3" y1="70" x2="46.5" y2="134"/><line x1="46.9" y1="70" x2="54.7" y2="134"/><line x1="56.6" y1="70" x2="62.9" y2="134"/><line x1="66.2" y1="70" x2="71.2" y2="134"/><line x1="75.9" y1="70" x2="79.4" y2="134"/><line x1="85.5" y1="70" x2="87.6" y2="134"/><line x1="95.2" y1="70" x2="95.9" y2="134"/><line x1="104.8" y1="70" x2="104.1" y2="134"/><line x1="114.5" y1="70" x2="112.4" y2="134"/><line x1="124.1" y1="70" x2="120.6" y2="134"/><line x1="133.8" y1="70" x2="128.8" y2="134"/><line x1="143.4" y1="70" x2="137.1" y2="134"/><line x1="153.1" y1="70" x2="145.3" y2="134"/><line x1="162.7" y1="70" x2="153.5" y2="134"/><line x1="172.4" y1="70" x2="161.8" y2="134"/><line x1="182.0" y1="70" x2="170.0" y2="134"/></g>
+  <g stroke="#8e9398" stroke-width="3">
+    <path d="M18 70 L182 70"/>
+    <line x1="22.6" y1="96" x2="177.4" y2="96"/><line x1="26.1" y1="116" x2="173.9" y2="116"/>
+    <path d="M18 70 L30 132 Q34 138 42 138 L158 138 Q166 138 170 132 L182 70"/>
+  </g>
+  <g stroke="#e6e8ea" stroke-width="1">
+    <path d="M18 69 L182 69"/>
+  </g>
+  <circle cx="70" cy="74" r="3" fill="#b9bdc1" stroke="#7d8288" stroke-width="1"/><circle cx="130" cy="74" r="3" fill="#b9bdc1" stroke="#7d8288" stroke-width="1"/>
+</svg>

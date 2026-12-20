@@ -166,6 +166,9 @@
       const moved = drag.moved; drag = null;
       if (moved < 6) {
         const el = document.elementFromPoint(e.clientX, e.clientY);
+        // de cerca (en una vista), pinchar algo que se vende lo añade a la cesta
+        const pr = el && el.closest('[data-producto]');
+        if (pr && vista && def.onProducto) return def.onProducto(pr.dataset.producto, pr);
         const t = el && el.closest('[data-target]');
         if (t) pick(t.dataset.target);
       }
