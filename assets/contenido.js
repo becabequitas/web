@@ -26,10 +26,13 @@ window.CONTENIDO = {
   // Pared central · 5 cosas favoritas
   // historia: lo que cuenta la guía al ampliar el cuadro (un texto, o una lista de frases para varios bocadillos)
   favoritos: [
-    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
-    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
-    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
-    { titulo: '', categoria: '', texto: '', img: '', historia: '' },
+    // formato: proporción de la foto (ancho / alto), para que el marco dorado se ajuste sin recortarla
+    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-1.jpg', formato: '960 / 1200', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-2.jpg', formato: '1400 / 1084', historia: '' },
+    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-3.jpg', formato: '736 / 1308', historia: '' },
+    // playlist: en vez de cuadro, un tocadiscos sobre una mesa; al pincharlo se abre en Spotify
+    { titulo: 'Lo que suena mientras pinto', categoria: 'Playlist', texto: 'La música que escucho para pintar',
+      playlist: 'https://open.spotify.com/playlist/0w56nI58lFHZuXQdgrYxi5', historia: '' },
     { titulo: '', categoria: '', texto: '', img: '', historia: '' },
   ],
 
@@ -172,6 +175,7 @@ window.CONTENIDO = {
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
+      playlist: '¡La música con la que pinta Beca! Pincha el tocadiscos y te la pongo en Spotify.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y te cuento su historia.',
