@@ -659,21 +659,19 @@ html.zooming body{overflow:hidden}
 .frame.oro .mat{background:#f4efe2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 2px 2px 6px rgba(0,0,0,.18)}
 .frame.oro .art{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 
-/* ---------- tocadiscos sobre una mesa (playlist) ---------- */
-.tt-madera{background:linear-gradient(90deg,#4e2d17,#6b3e20 30%,#5a3319 55%,#71432a 80%,#4a2a15);background-size:auto}
-.tt-madera-top{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 13px),linear-gradient(180deg,#7a4a2a,#5e3820)}
-.tt-pata{background:linear-gradient(90deg,#3e2312,#5c3519);clip-path:polygon(0 0,100% 0,78% 100%,22% 100%)}
-.tt-plinto{background:linear-gradient(180deg,#8a5a34,#6b4226)}
-.tt-plinto-top{background:#1f1d1c;box-shadow:inset 0 0 0 4px #8a5a34}
-.tt-disco{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#151515 0 2px,#2a2a2a 2px 3px);box-shadow:0 0 0 3px #9da2a6;animation:tt-gira 1.8s linear infinite}
-.tt-disco::before{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#111 0 9%,#ffd400 10% 100%)}
-.tt-disco::after{content:"";position:absolute;left:50%;top:36%;width:6%;height:10%;background:#000080;border-radius:2px;transform:translateX(-50%)}
-.tt-disco-brillo{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,0) 0 10%,rgba(255,255,255,.18) 14%,rgba(255,255,255,0) 20% 60%,rgba(255,255,255,.14) 64%,rgba(255,255,255,0) 70%);pointer-events:none}
+/* ---------- disco de vinilo colgado en la pared (playlist) ---------- */
+.vinilo{cursor:pointer}
+.vinilo .disco{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#141414 0 2px,#272727 2px 3px);
+  box-shadow:0 12px 20px rgba(0,0,30,.55),inset 0 0 0 3px #1d1d1d,inset 0 0 0 4px #3a3a3a}
+.vinilo .etiqueta{position:absolute;inset:32%;border-radius:50%;background:#ffd400;color:#000080;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9%;box-shadow:0 0 0 2px #111}
+.vinilo .etiqueta b{font:italic 400 13px/1.05 "IM Fell English",Georgia,serif}
+.vinilo .etiqueta span{margin-top:4px;font:500 7px/1 "Spline Sans Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.vinilo .etiqueta::after{content:"";position:absolute;left:50%;top:50%;width:7%;height:7%;margin:-3.5% 0 0 -3.5%;border-radius:50%;background:#111}
+.vinilo .brillo{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 30deg,rgba(255,255,255,0) 0 8%,rgba(255,255,255,.16) 12%,rgba(255,255,255,0) 18% 58%,rgba(255,255,255,.12) 62%,rgba(255,255,255,0) 68%)}
+/* al pasar por encima, el disco gira */
+.vinilo.hot .disco,.vinilo:hover .disco,a:focus-visible .vinilo .disco{animation:tt-gira 1.8s linear infinite}
 @keyframes tt-gira{to{transform:rotate(360deg)}}
-.tt-brazo{background:linear-gradient(180deg,#f3f4f5,#9aa0a6);border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.4)}
-.tt-pomo{background:radial-gradient(circle,#e8e9ea,#8a8f94);border-radius:50%}
-.tt-funda{display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background:#ffd400;color:#000080;box-shadow:4px 6px 10px rgba(0,0,0,.4);overflow:hidden}
-.tt-funda::before{content:"";position:absolute;right:-24%;top:-32%;width:68%;height:68%;border-radius:50%;background:radial-gradient(circle,#000080 0 18%,#151515 19% 100%);opacity:.95}
-.tt-funda b{position:relative;font:italic 400 21px/1.05 "IM Fell English",Georgia,serif}
-.tt-funda span{position:relative;margin-top:6px;font:500 9px/1.2 "Spline Sans Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#000080}
-@media (prefers-reduced-motion:reduce){.tt-disco{animation:none}}
+@media (prefers-reduced-motion:reduce){.vinilo .disco{animation:none!important}}
+/* cuadros: un poco menos de brillo (las fotos salían algo lavadas) */
+.frame.cuadro .art img{filter:brightness(.9) contrast(1.06) saturate(1.04)}

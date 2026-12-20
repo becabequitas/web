@@ -83,11 +83,11 @@
     setTimeout(() => M.resenas.load().then(list => { const el = document.getElementById('postits-3d'); if (el) el.innerHTML = postitBoard(list); }), 0);
     h += P('', { w: 220, h: 90, x: -993, y: 215, z: -60, ry: 90 }, M.cartela({ k: 'Reseñas', t: 'Déjame una nota', tFallback: 'Déjame una nota' }), 'data-target="izquierda"');
 
-    // pared central · 5 favoritos repartidos uniformemente (fotos con marco dorado; la playlist, en un tocadiscos)
+    // pared central · 5 favoritos repartidos uniformemente (fotos con marco dorado; la playlist, en un disco de vinilo)
     const favs = C.favoritos || [];
     [-800, -400, 0, 400, 800].forEach((x, i) => {
       const f = favs[i] || {};
-      if (M.has(f.playlist)) { h += tocadiscos(x, f, i); return; }
+      if (M.has(f.playlist)) { h += vinilo(x, f, i); return; }
       const m = marco(f);
       h += P('', { w: m.w, h: m.h, x, y: -70, z: -993 }, M.frame({ cls: M.has(f.img) ? 'oro' : '', style: m.style, img: f.img, label: 'Favorito ' + M.ROMAN[i] }), 'data-target="centro"');
       h += P('', { w: 220, h: 90, x: x - 15, y: 170, z: -993 }, M.cartela({ k: 'Favorito ' + M.ROMAN[i], t: f.titulo }), 'data-target="centro"');
@@ -104,30 +104,10 @@
     return { w, h: hh, style: `--fw:${w}px;--fh:${hh}px;--mat:16px;--bw:20px` };
   }
 
-  // tocadiscos sobre una mesa, delante de la pared central; al pincharlo se abre la playlist
-  function tocadiscos(x, f, i) {
-    const T = 260, W = 300, D = 150;          // mesa: alto, ancho, fondo
-    let s = P('m-shade', { w: W + 80, h: D + 80, y: 0.6, rx: 90 });
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { s += P('tt-pata lit', { w: 16, h: T - 14, x: sx * (W / 2 - 22), y: -(T - 14) / 2, z: sz * (D / 2 - 18) }); });
-    s += P('tt-madera lit', { w: W, h: 14, y: -T + 7, z: D / 2 });
-    s += P('tt-madera lit', { w: D, h: 14, x: W / 2, y: -T + 7, ry: 90 });
-    s += P('tt-madera lit', { w: D, h: 14, x: -W / 2, y: -T + 7, ry: -90 });
-    s += P('tt-madera-top lit', { w: W, h: D, y: -T, rx: 90 });
-    // el tocadiscos
-    const pt = -T - 1, ph = 34, pw = 180, pd = 130;
-    s += P('tt-plinto lit', { w: pw, h: ph, y: pt - ph / 2, z: pd / 2 });
-    s += P('tt-plinto lit', { w: pd, h: ph, x: pw / 2, y: pt - ph / 2, ry: 90 });
-    s += P('tt-plinto lit', { w: pd, h: ph, x: -pw / 2, y: pt - ph / 2, ry: -90 });
-    s += P('tt-plinto-top lit', { w: pw, h: pd, y: pt - ph, rx: 90 });
-    s += P('', { w: 108, h: 108, x: -24, y: pt - ph - 2, rx: 90 }, '<div class="tt-disco"></div><div class="tt-disco-brillo"></div>');
-    s += P('tt-pomo', { w: 14, h: 14, x: 62, y: pt - ph - 3, z: -40, rx: 90 });
-    s += P('tt-brazo', { w: 84, h: 6, x: 44, y: pt - ph - 4, z: -6, rx: 90, rz: 62 });
-    // la funda del disco, apoyada en la pared
-    s += P('tt-funda lit', { w: 150, h: 150, x: 70, y: -T - 75, z: -D / 2 - 2, rx: 6 },
-      `<b>${M.esc(f.titulo || 'Playlist')}</b><span>Escúchala en Spotify ↗</span>`);
-    let h = P('cosa tocadiscos', { x, y: M.FLOOR, z: -1000 + D / 2 + 10 }, s, 'data-target="playlist"');
-    h += P('', { w: 220, h: 90, x: x - 15, y: -60, z: -993 }, M.cartela({ k: 'Favorito ' + M.ROMAN[i] + ' · ' + (f.categoria || 'Playlist'), t: f.titulo }), 'data-target="playlist"');
-    return h;
+  // la playlist: un disco de vinilo colgado en la pared; al pincharlo se abre en Spotify
+  function vinilo(x, f, i) {
+    return P('cosa vinilo', { w: 270, h: 270, x, y: -70, z: -993 }, M.vinilo(f), 'data-target="playlist"')
+      + P('', { w: 220, h: 90, x: x - 15, y: 170, z: -993 }, M.cartela({ k: 'Favorito ' + M.ROMAN[i] + ' · ' + (f.categoria || 'Playlist'), t: f.titulo }), 'data-target="playlist"');
   }
 
   // Motor genérico de sala: def = { build, poses, targets } (poses debe incluir entrada y overview)

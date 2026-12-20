@@ -53,7 +53,7 @@
   M.has = v => typeof v === 'string' && v.trim() !== '';
   M.tbd = (v, fb = 'Por rellenar') => (M.has(v) ? M.esc(v) : `<span class="tbd">${fb}</span>`);
   M.art = (img, label) => (M.has(img)
-    ? `<img src="${M.esc(M.asset(img))}" alt="${M.esc(label || '')}" loading="lazy">`
+    ? `<img src="${M.esc(M.asset(img))}" alt="${M.esc(label || '')}" decoding="async">`
     : `<span class="tbd">${M.esc(label || 'Por rellenar')}</span>`);
   M.frame = ({ img = '', label = '', cls = '', style = '', inner = null }) =>
     `<figure class="frame ${cls}" style="${style}"><div class="mat"><div class="art">${inner != null ? inner : M.art(img, label)}</div></div></figure>`;
@@ -67,6 +67,8 @@
     const w = iw + 2 * borde, h = ih + 2 * borde;
     return { w, h, ar: String((o && o.formato) || '3 / 4'), style: `--fw:${w}px;--fh:${h}px;--mat:0px` };
   };
+  // disco de vinilo con la etiqueta amarilla (la playlist de los favoritos)
+  M.vinilo = f => `<div class="disco"><div class="etiqueta"><b>${M.esc(f.titulo || 'Playlist')}</b><span>Spotify ↗</span></div></div><div class="brillo"></div>`;
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
   // Calidad de las superficies grandes (suelo, techo, paredes, luces, plantas…).

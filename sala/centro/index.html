@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612201439">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612201444">
 <style>
   /* 5 cuadros repartidos uniformemente a lo largo de la pared */
   .hang.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3.4vw,64px);align-items:end}
@@ -36,15 +36,12 @@
     .hang.five .obra::before{top:-50px;height:calc(100% + 70px)}
     .hang.five .obra{flex:0 0 min(66vw,300px);scroll-snap-align:center}
   }
-  .obra-playlist{flex:0 1 300px;display:flex;flex-direction:column;gap:18px}
-  .obra-playlist .tt2d{flex-direction:column-reverse}
-  /* de pie en el suelo: las patas de la mesa llegan a la franja del suelo */
-  @media (min-width:900px){.obra-playlist{align-self:flex-end;margin-bottom:calc(-15vh - 70px + 15vh * .42)}}
-  .tt2d{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--on-wall)}
-  .tt2d svg{width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,30,.35))}
-  .tt2d span{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px}
-  .tt2d:hover span,.tt2d:focus-visible span{color:#ffd400}
-  .tt2d:focus-visible{outline:2px solid #ffd400;outline-offset:6px}
+  .obra-playlist{flex:0 1 280px}
+  .vinilo2d{display:block;text-decoration:none}
+  .vinilo2d .vinilo{position:relative;width:100%;aspect-ratio:1}
+  .vinilo2d .vinilo .etiqueta b{font-size:clamp(9px,.95vw,13px)}
+  .vinilo2d .vinilo .etiqueta span{font-size:clamp(6px,.55vw,8px)}
+  .vinilo2d:focus-visible{outline:2px solid #ffd400;outline-offset:6px;border-radius:50%}
 </style>
 </head>
 <body class="wallpage">
@@ -69,36 +66,24 @@
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612201439"></script>
-<script src="../../assets/museo.js?v=202612201439"></script>
-<script src="../../assets/guia.js?v=202612201439"></script>
+<script src="../../assets/contenido.js?v=202612201444"></script>
+<script src="../../assets/museo.js?v=202612201444"></script>
+<script src="../../assets/guia.js?v=202612201444"></script>
 <script>
   const M = Museo, F = (window.CONTENIDO || {}).favoritos || [];
   const ar = f => (M.has(f.img) && M.has(f.formato) ? f.formato : '3 / 4');
-  // la playlist: un tocadiscos sobre una mesa que abre Spotify
-  const tocadiscos = f => `<a class="tt2d" href="${M.esc(f.playlist)}" target="_blank" rel="noopener" aria-label="Escuchar «${M.esc(f.titulo || 'la playlist')}» en Spotify">
-      <svg viewBox="0 0 300 260" aria-hidden="true">
-        <rect x="0" y="236" width="300" height="10" rx="2" fill="rgba(0,0,30,.35)"/>
-        <path d="M34 150 L46 238 L56 238 L50 150 Z M266 150 L254 238 L244 238 L250 150 Z" fill="#4a2a15"/>
-        <rect x="10" y="134" width="280" height="18" rx="2" fill="#6b3e20"/><rect x="10" y="134" width="280" height="4" fill="#8a5a34"/>
-        <rect x="186" y="18" width="96" height="96" fill="#000080" transform="rotate(4 234 66)"/>
-        <circle cx="262" cy="34" r="30" fill="#151515" transform="rotate(4 234 66)"/><circle cx="262" cy="34" r="7" fill="#ffd400" transform="rotate(4 234 66)"/>
-        <rect x="40" y="96" width="170" height="38" rx="3" fill="#7a4a2a"/><rect x="40" y="92" width="170" height="10" rx="3" fill="#1f1d1c"/>
-        <g class="tt2d-disco"><ellipse cx="110" cy="95" rx="58" ry="12" fill="#1b1b1b" stroke="#9da2a6" stroke-width="2"/><ellipse cx="110" cy="95" rx="40" ry="8" fill="none" stroke="#333"/><ellipse cx="110" cy="95" rx="16" ry="4" fill="#ffd400"/></g>
-        <path d="M196 88 L176 94 L150 92" stroke="#c9ccd0" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="196" cy="88" r="5" fill="#9aa0a6"/>
-      </svg>
-      <span>Escúchala en Spotify ↗</span>
-    </a>`;
-  const cartelaPlaylist = (f, i) => `<div class="cartela"><b>Favorito ${M.ROMAN[i]}</b><span class="t">${M.tbd(f.titulo, 'Sin título')}</span><span>${M.tbd(f.categoria, 'Categoría')}</span><span class="x">${M.tbd(f.texto)}</span></div>`;
+  // la playlist: un disco de vinilo colgado en la pared que abre Spotify
+  const disco = f => `<a class="vinilo2d" href="${M.esc(f.playlist)}" target="_blank" rel="noopener" aria-label="Escuchar «${M.esc(f.titulo || 'la playlist')}» en Spotify">
+      <div class="vinilo">${M.vinilo(f)}</div></a>`;
   document.getElementById('hang').innerHTML = F.slice(0, 5).map((f, i) => `
     <div class="obra${M.has(f.playlist) ? ' obra-playlist' : ''}">
-      ${M.has(f.playlist) ? cartelaPlaylist(f, i) + tocadiscos(f) : M.frame({ cls: 'fluid' + (M.has(f.img) ? ' oro' : ''), style: '--ar:' + ar(f), img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
-      ${M.has(f.playlist) ? '' : `<div class="cartela">
+      ${M.has(f.playlist) ? disco(f) : M.frame({ cls: 'fluid' + (M.has(f.img) ? ' oro' : ''), style: '--ar:' + ar(f), img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
+      <div class="cartela">
         <b>Favorito ${M.ROMAN[i]}</b>
         <span class="t">${M.tbd(f.titulo, 'Sin título')}</span>
         <span>${M.tbd(f.categoria, 'Categoría')}</span>
-        <span class="x">${M.tbd(f.texto)}</span>
-      </div>`}
+        <span class="x">${M.tbd(f.texto)}</span>${M.has(f.playlist) ? `<a class="link-arrow" href="${M.esc(f.playlist)}" target="_blank" rel="noopener">Escúchala en Spotify ↗</a>` : ''}
+      </div>
     </div>`).join('');
   Guia.wall('centro');
   // amplía un favorito → la guía cuenta su historia
