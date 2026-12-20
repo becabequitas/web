@@ -55,12 +55,13 @@ window.CONTENIDO = {
   cuadros: [
     // formato: proporción del lienzo (ancho / alto), para que el marco se ajuste sin recortarlo
     // medidas: ancho × alto en cm (cuando estén, se ajusta el formato a ellas)
-    // descripcion: el texto de Beca, en la cartela · disponible: true = el original se vende, false = no
-    { titulo: '¿Quién soy?', anio: '2024', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-1.jpg', formato: '50 / 70', disponible: true,
+    // descripcion: el texto de Beca, en la cartela · disponible: true = el original se vende (al pincharlo va a la cesta), false = no
+    // precio: del original, en euros (vacío = «precio a consultar»)
+    { titulo: '¿Quién soy?', anio: '2024', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-1.jpg', formato: '50 / 70', disponible: true, precio: '',
       descripcion: 'La primera obra de mi autodescubrimiento: la autopercepción.' },
-    { titulo: 'La ducha', anio: '2025', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-2.jpg', formato: '74 / 100', disponible: true,
+    { titulo: 'La ducha', anio: '2025', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-2.jpg', formato: '74 / 100', disponible: true, precio: '',
       descripcion: 'La segunda obra de esta serie es mi sitio de reflexión y de calma. Cuando tengo un mal momento, recurro a una ducha larga con la canción «Sofia», de Clairo.' },
-    { titulo: 'Efervescencia', anio: '2026', tecnica: 'Acrílico, óleo y pastel al óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-3.jpg', formato: '38 / 46', disponible: true,
+    { titulo: 'Efervescencia', anio: '2026', tecnica: 'Acrílico, óleo y pastel al óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-3.jpg', formato: '38 / 46', disponible: true, precio: '',
       descripcion: 'Una noche pensé en una idea para una obra y, en ese momento, sentí por mi cuerpo como si un río me inundase por dentro y, a la vez, como si fuera una aspirina en un vaso de agua. Supe que necesitaba plasmarlo, reflejar lo que estaba sintiendo.' },
     { titulo: 'Unión social', anio: '2026', tecnica: 'Acrílico y posca sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-4.jpg', formato: '81 / 65', disponible: false,
       descripcion: 'El título de esta obra surgió de una de mis pasiones y de una necesidad de la sociedad. Me encanta hablar, y la sociedad ahora lo necesita más que nunca. Estamos en una época en la que cada vez hay más distancia entre nosotros, y cada vez es más importante que hablemos.' },

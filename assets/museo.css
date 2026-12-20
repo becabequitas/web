@@ -622,6 +622,7 @@ html.zooming body{overflow:hidden}
 .cesta-info span{font:500 13px/1.3 "Spline Sans Mono",monospace}
 .cesta-cant{display:flex;align-items:center;gap:6px}
 .cesta-cant button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--ink);font-size:18px}
+.cesta-cant button:disabled{opacity:.3;cursor:default}
 .cesta-cant output{min-width:22px;text-align:center;font:500 14px "Spline Sans Mono",monospace}
 .cesta-cant .cesta-quitar{width:auto;padding:0 10px;border:0;text-decoration:underline;font:500 11px "Spline Sans Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .cesta-vacia{padding:10px 20px;font:400 18px/1.4 "IM Fell English",Georgia,serif;color:#3a3a3a}

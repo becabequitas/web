@@ -15,6 +15,8 @@
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} pintar(); }
   const euros = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
   const precio = it => (typeof it.precio === 'number' && it.precio > 0 ? it.precio : null);
+  // un original es pieza única: como mucho 1
+  const tope = it => (String(it.id).startsWith('original-') ? 1 : 20);
   const count = () => items.reduce((a, it) => a + it.cantidad, 0);
   const url = () => ((C.resenas && !Array.isArray(C.resenas)) ? C.resenas.url : '') || '';
 
@@ -56,7 +58,7 @@
     lista.addEventListener('click', e => {
       const b = e.target.closest('button[data-acc]'); if (!b) return;
       const it = items.find(x => x.id === b.dataset.id); if (!it) return;
-      if (b.dataset.acc === 'mas') it.cantidad = Math.min(20, it.cantidad + 1);
+      if (b.dataset.acc === 'mas') it.cantidad = Math.min(tope(it), it.cantidad + 1);
       if (b.dataset.acc === 'menos') it.cantidad -= 1;
       if (b.dataset.acc === 'quitar' || it.cantidad < 1) items = items.filter(x => x !== it);
       guardar();
@@ -81,7 +83,7 @@
         <div class="cesta-cant">
           <button type="button" data-acc="menos" data-id="${M.esc(it.id)}" aria-label="Una menos">−</button>
           <output>${it.cantidad}</output>
-          <button type="button" data-acc="mas" data-id="${M.esc(it.id)}" aria-label="Una más">+</button>
+          <button type="button" data-acc="mas" data-id="${M.esc(it.id)}" aria-label="Una más"${it.cantidad >= tope(it) ? ' disabled title="Pieza única"' : ''}>+</button>
           <button type="button" class="cesta-quitar" data-acc="quitar" data-id="${M.esc(it.id)}" aria-label="Quitar de la cesta">Quitar</button>
         </div>
       </li>`).join('');
@@ -96,7 +98,7 @@
   function add(p, desde) {
     mount();
     const it = items.find(x => x.id === p.id);
-    if (it) it.cantidad = Math.min(20, it.cantidad + 1);
+    if (it) it.cantidad = Math.min(tope(it), it.cantidad + 1);
     else items.push({ id: p.id, titulo: p.titulo, coleccion: p.coleccion, precio: p.precio, img: p.img || '', cantidad: 1 });
     guardar();
     // la cosa «vuela» a la cesta
