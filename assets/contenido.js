@@ -16,7 +16,7 @@ window.CONTENIDO = {
   resenas: {
     // Dirección de tu «aplicación web» de Google Apps Script (los pasos están en Notion → «pendiente web»).
     // Mientras esté vacía, la pared muestra el formulario pero no envía nada.
-    url: '',
+    url: 'https://script.google.com/macros/s/AKfycbzAC5f6GtK4v1iymbPzuRQyRtFG7Duc4cCLXNDpRH7mzXStWAwCE5Ng8TuE-qZJ_atr/exec',
     // Notas fijas opcionales (por ejemplo, de gente con la que has trabajado). color: amarillo, rosa, verde, azul o naranja
     fijas: [
       // { texto: 'Trabajar con Beca es…', nombre: 'Lucía', color: 'rosa' },
