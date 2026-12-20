@@ -53,10 +53,11 @@ window.CONTENIDO = {
 
   // Pared central · 4 cuadros (añade más líneas cuando tengas más). historia: lo que cuenta la guía al ampliarlo
   cuadros: [
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', medidas: '', img: '', historia: '' },
+    // formato: proporción del lienzo (ancho / alto), para que el marco se ajuste sin recortarlo
+    { titulo: '¿Quién soy?', anio: '', tecnica: '', medidas: '', img: 'assets/img/cuadros/qui-soc-1.jpg', formato: '50 / 70', historia: '' },
+    { titulo: 'Piernas', anio: '', tecnica: '', medidas: '', img: 'assets/img/cuadros/qui-soc-2.jpg', formato: '74 / 100', historia: '' },
+    { titulo: 'Naranja', anio: '', tecnica: '', medidas: '', img: 'assets/img/cuadros/qui-soc-3.jpg', formato: '38 / 46', historia: '' },
+    { titulo: 'Unión social', anio: '', tecnica: '', medidas: '', img: 'assets/img/cuadros/qui-soc-4.jpg', formato: '81 / 65', historia: '' },
   ],
 
   // ---------------- SALA III · cuadros «nostalgia // no te sulfures» ----------------

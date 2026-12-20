@@ -54,11 +54,12 @@
 
     // pared central · cuadros en fila (ahora 4)
     const Q = (C.cuadros || []).slice(0, 8);
-    const n = Q.length || 4, fw = n > 5 ? 180 : 230, fh = fw * 4 / 3, gap = n > 5 ? 230 : 380;
+    const n = Q.length || 4, gap = n > 5 ? 230 : 400;
     for (let i = 0; i < n; i++) {
-      const q = Q[i] || {}, x = (i - (n - 1) / 2) * gap;
-      h += P('', { w: fw, h: fh, x, y: -70, z: -993 }, M.frame({ style: `--fw:${fw}px;--fh:${fh}px;--mat:16px`, img: q.img, label: 'Cuadro ' + M.ROMAN[i] }), 'data-target="cuadros"');
-      h += P('', { w: 170, h: 80, x: x - fw / 2 + 85, y: -70 + fh / 2 + 55, z: -993 }, M.cartela({ k: 'Cuadro ' + M.ROMAN[i], t: q.titulo }), 'data-target="cuadros"');
+      // cada marco, a la medida de su cuadro (formato en contenido.js)
+      const q = Q[i] || {}, x = (i - (n - 1) / 2) * gap, m = M.medida(q, n > 5 ? 220 : 340);
+      h += P('', { w: m.w, h: m.h, x, y: -70, z: -993 }, M.frame({ style: m.style, img: q.img, label: 'Cuadro ' + M.ROMAN[i] }), 'data-target="cuadros"');
+      h += P('', { w: 170, h: 80, x: x - m.w / 2 + 85, y: -70 + m.h / 2 + 55, z: -993 }, M.cartela({ k: 'Cuadro ' + M.ROMAN[i], t: q.titulo }), 'data-target="cuadros"');
     }
     return h;
   }

@@ -59,6 +59,14 @@
     `<figure class="frame ${cls}" style="${style}"><div class="mat"><div class="art">${inner != null ? inner : M.art(img, label)}</div></div></figure>`;
   M.cartela = ({ k, t, s, tFallback = 'Sin título' }) =>
     `<div class="cartela"><b>${k}</b><span class="t">${M.tbd(t, tFallback)}</span>${s !== undefined ? `<span>${M.tbd(s)}</span>` : ''}</div>`;
+  // proporción de una obra (formato: 'ancho / alto'); sin foto o sin formato, 3 / 4
+  M.prop = o => { const [a, b] = String((o && M.has(o.img) && o.formato) || '3 / 4').split('/').map(Number); return a > 0 && b > 0 ? a / b : 3 / 4; };
+  // marco a la medida de la obra (máx. lado mayor `max`), sin recortarla: borde = marco + paspartú por lado
+  M.medida = (o, max = 330, borde = 25) => {
+    const ar = M.prop(o), iw = ar >= 1 ? max - 2 * borde : Math.round((max - 2 * borde) * ar), ih = Math.round(iw / ar);
+    const w = iw + 2 * borde, h = ih + 2 * borde;
+    return { w, h, ar: String((o && o.formato) || '3 / 4'), style: `--fw:${w}px;--fh:${h}px;--mat:16px` };
+  };
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
   // Calidad de las superficies grandes (suelo, techo, paredes, luces, plantas…).
