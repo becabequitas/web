@@ -2,7 +2,7 @@
    Sala III · cuadros «nostalgia // no te sulfures»
    Pared central: en obras (cintas amarillas y grafiti) o 8 cuadros cuando abra
    Pared izquierda: vuelta a la Sala II · Pared derecha: paso a la Sala IV
-   Pared de detrás: aparador de madera con una cala blanca y un hueco para una pieza de cerámica en 3D
+   Pared de detrás: texto escrito en la pared y aparador de madera con una cala blanca y un hueco para una pieza de cerámica en 3D
    ========================================================== */
 (function () {
   const M = window.Museo, C = window.CONTENIDO || {};
@@ -16,7 +16,7 @@
     sala4:     { x: 1130,  y: 40,  z: -300, yaw: 90,  pitch: 0 },
   };
   // darse la vuelta para ver el aparador de la pared de detrás
-  const VISTAS = { aparador: { name: 'Aparador', sub: 'Pared de detrás', pose: { x: 0, y: 30, z: 390, yaw: 180, pitch: -8 } } };
+  const VISTAS = { aparador: { name: 'Aparador', sub: 'Pared de detrás', pose: { x: 0, y: -40, z: 260, yaw: 180, pitch: -3 } } };
   const TARGETS = [
     { id: 'sala2',     name: '← Sala II', sub: 'qui sóc' },
     { id: 'nostalgia', name: 'nostalgia // no te sulfures', sub: (C.sala3 || {}).enObras ? 'En obras' : 'Pared central' },
@@ -38,6 +38,7 @@
     // pared de detrás (solo se ve desde dentro: la cámara entra a la sala por aquí) con el aparador
     h += P('m-wall solo-dentro', { w: 2000, h: 1000, z: 1000, ry: 180 }, skirt);
     [-300, 300].forEach(x => { h += P('m-pool m-glow solo-dentro', { w: 560, h: 640, x, y: -170, z: 998, ry: 180 }); });
+    h += P('solo-dentro', { w: 1400, h: 400, y: -250, z: 996, ry: 180 }, M.wallText((C.sala3 || {}).textoPared), 'data-target="aparador"');
     h += M.aparador({ x: 0, z: 1000 - M.APARADOR.d / 2 - 14, ry: 180, pieza: (C.sala3 || {}).aparador, attrs: 'data-target="aparador"', cls: 'solo-dentro' });
 
     // luces

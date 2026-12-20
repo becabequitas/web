@@ -21,11 +21,6 @@
   ];
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
 
-  // texto de la pared: párrafos separados por una línea en blanco
-  M.wallText = (t, big = 'Texto por llegar') => M.has(t)
-    ? `<div class="wall-text">${t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>`
-    : `<div class="wall-text pending"><span class="big">${big}</span><span class="tbd">Por rellenar</span></div>`;
-
   const MESITA = { x: 600, z: -330 };   // mesita de las pegatinas
 
   function build() {

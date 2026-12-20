@@ -359,8 +359,12 @@
     };
   }
 
+  // modo tienda (Sala V): Beks sale corriendo de su esquina para atender detrás del mostrador
+  function tienda(on = true) { mount(); root.classList.toggle('tienda', on); }
+
   const Guia = window.Guia = {
-    mount, say, close, bindZoom, roomHooks, card, sticker, text: G,
+    mount, say, close, bindZoom, roomHooks, card, sticker, tienda, svg: SVG, text: G,
+    get talking() { return !!root && root.classList.contains('talking'); },
     show() { if (!mounted) mount(); root.hidden = false; },
     hide() { if (mounted) { close(); root.hidden = true; } },
     // presentación de la pared al entrar en su página

@@ -59,6 +59,8 @@ window.CONTENIDO = {
   // ---------------- SALA III · cuadros «nostalgia // no te sulfures» ----------------
   // enObras: true → la pared central sale con cintas de obra y el grafiti; false → se cuelgan los cuadros de abajo
   sala3: {
+    // texto escrito en la pared de detrás, encima del aparador (como el de la Sala II). Párrafos: línea en blanco
+    textoPared: '',
     enObras: true,
     grafiti: ['Beca está trabajando en estas obras,', 'dale un respiro', 'y vuelve más tarde.'],
     // Aparador de madera en la pared de detrás: hueco a la derecha para una pieza de cerámica en 3D (.glb)
@@ -86,7 +88,26 @@ window.CONTENIDO = {
   // Pared izquierda · estantería: 12 huecos (4 baldas × 3), de arriba abajo y de izquierda a derecha
   estanteria: Array.from({ length: 12 }, () => ({ titulo: '', anio: '', tecnica: '', modelo: '', historia: '' })),
 
-  // ---------------- SALA V · contacto ----------------
+  // ---------------- SALA V · tienda del museo ----------------
+  tienda: {
+    // EXPOSITOR 1 (giratorio, pared central a la izquierda): láminas de «qui sóc».
+    // Si lo dejas vacío, usa las fotos de los cuadros de la Sala II. { img: 'assets/img/…', titulo: '' }
+    laminas: [],
+    // EXPOSITOR 3 (escalones de bloques, pared central a la derecha): 5 piezas de cerámica.
+    // modelo: archivo .glb en assets/ceramica/ (mientras esté vacío, se ve el hueco)
+    ceramica: [
+      { titulo: '', modelo: '' },
+      { titulo: '', modelo: '' },
+      { titulo: '', modelo: '' },
+      { titulo: '', modelo: '' },
+      { titulo: '', modelo: '' },
+    ],
+    // EXPOSITOR 2 × 3 (pared de detrás): prints de «nostalgia // no te sulfures».
+    // Si lo dejas vacío, usa las fotos de los cuadros de la Sala III. { img: 'assets/img/…', titulo: '' }
+    prints: [],
+  },
+
+  // ---------------- SALA V · contacto (en el mostrador de la tienda) ----------------
   contacto: {
     email: '',              // tu@correo.com
     instagram: '',          // @usuario o https://www.instagram.com/usuario
@@ -134,10 +155,11 @@ window.CONTENIDO = {
     ],
     sala4Vuelta: '¿Volvemos a mirar la cerámica?',
     sala5: [
-      'Última parada: la Sala V.',
-      'Si quieres hablar con Beca, aquí tienes cómo encontrarla.',
+      '¡Bienvenido a la tienda del museo! Ya estoy en mi puesto.',
+      'Al fondo tienes las láminas de «qui sóc» y su cerámica, y detrás de ti, los prints de «nostalgia // no te sulfures».',
+      '¿Quieres hablar con Beca? Pásate por el mostrador y te doy su contacto. Y si me pinchas, te llevas una tarjeta.',
     ],
-    sala5Vuelta: '¿Necesitas algo más?',
+    sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
@@ -148,13 +170,17 @@ window.CONTENIDO = {
       sala2: 'Por ahí se vuelve a la Sala II, «qui sóc».',
       sala3: 'Por esa abertura se llega a la Sala III, «nostalgia // no te sulfures».',
       sala4: 'Por esa abertura se llega a la Sala IV, la de la cerámica.',
-      sala5: 'Por esa abertura se llega a la Sala V: contacto.',
+      sala5: 'Por esa abertura se llega a la Sala V: la tienda del museo.',
       ceramica: 'Encima del mueble, sus dos piezas de cerámica. Acércate y gíralas con el dedo o el ratón.',
-      aparador: 'Un aparador de madera con una cala blanca. El hueco de la derecha espera una pieza de cerámica de Beca.',
+      aparador: 'Unas palabras de Beca en la pared y, debajo, un aparador con una cala blanca. El hueco de la derecha espera una pieza suya.',
       mesita: '¡Mira la mesita! Hay pegatinas de Beca. Pincha para verlas de cerca y llevarte una.',
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
+      laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración.',
+      piezas: 'Cinco piezas de cerámica de Beca. Pronto estarán aquí.',
+      prints: 'Prints de «nostalgia // no te sulfures». Llegarán cuando Beca termine la colección.',
+      beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
     },
     // al empezar la visita (en la sala por la que se entre)
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',

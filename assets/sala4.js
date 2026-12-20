@@ -19,7 +19,7 @@
     { id: 'sala3',    name: '← Sala III',  sub: 'nostalgia' },
     { id: 'estanteria', name: 'Estantería', sub: 'Pared izquierda' },
     { id: 'ceramica', name: 'Cerámica',   sub: 'Pared central' },
-    { id: 'sala5',    name: 'Sala V →',  sub: 'Contacto' },
+    { id: 'sala5',    name: 'Sala V →',  sub: 'Tienda' },
   ];
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
   const CH = { z: -890, w: 560, h: 280, d: 200 };   // mueble

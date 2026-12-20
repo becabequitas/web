@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sala V · BecaBequitas</title>
-<meta name="description" content="Sala V del museo de BecaBequitas: contacto y currículum.">
+<meta name="description" content="Sala V del museo de BecaBequitas: la tienda, con láminas, cerámica y prints, y su contacto en el mostrador.">
 <link rel="canonical" href="https://becabequitas.com/sala-5/">
 <meta name="theme-color" content="#000080">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Museo de BecaBequitas">
 <meta property="og:title" content="Sala V · BecaBequitas">
-<meta property="og:description" content="Sala V del museo de BecaBequitas: contacto y currículum.">
+<meta property="og:description" content="Sala V del museo de BecaBequitas: la tienda, con láminas, cerámica y prints, y su contacto en el mostrador.">
 <meta property="og:url" content="https://becabequitas.com/sala-5/">
 <meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/museo.css?v=202612201135">
+<link rel="stylesheet" href="../assets/museo.css?v=202612201248">
 </head>
 <body>
 <main class="stage">
@@ -37,24 +37,26 @@
   <nav class="navlinks" aria-label="Recorrido">
     <a data-route="sala" href="../sala/">Sala I</a>
     <a data-route="sala4" data-hash="desde-sala5" href="../sala-4/#desde-sala5">← Sala IV</a>
-    <a data-route="sala5" aria-current="page" href="../sala-5/">Sala V</a>
+    <a data-route="sala5" aria-current="page" href="../sala-5/">Sala V · Tienda</a>
   </nav>
 </header>
-<div class="hint" id="hint" style="opacity:0">Arrastra para mirar · pincha una pared</div>
+<div class="hint" id="hint" style="opacity:0">Arrastra para mirar · pincha un expositor</div>
 <div class="chips" id="chips" hidden></div>
 <div id="veil"></div>
 
-<script src="../assets/contenido.js?v=202612201135"></script>
-<script src="../assets/museo.js?v=202612201135"></script>
-<script src="../assets/sala.js?v=202612201135"></script>
-<script src="../assets/sala5.js?v=202612201135"></script>
-<script src="../assets/guia.js?v=202612201135"></script>
+<script src="../assets/contenido.js?v=202612201248"></script>
+<script src="../assets/museo.js?v=202612201248"></script>
+<script src="../assets/sala.js?v=202612201248"></script>
+<script src="../assets/sala5.js?v=202612201248"></script>
+<script src="../assets/guia.js?v=202612201248"></script>
 <script>
   // Al volver de una pared o de otra sala, la cámara arranca desde allí (#desde-…)
   const desde = (location.hash.match(/^#desde-(\w+)$/) || [])[1];
   const hooks = Guia.roomHooks('sala5');
   Guia.mount();
-  const sala = Sala5.init({ stage: document.getElementById('room'), chips: document.getElementById('chips'), hint: document.getElementById('hint'), ...hooks });
+  const sala = Sala5.init({ stage: document.getElementById('room'), chips: document.getElementById('chips'), hint: document.getElementById('hint'), ...hooks,
+    // en cuanto se entra, Beks corre a ponerse detrás del mostrador y desde allí atiende
+    onReady: () => Sala5.alMostrador(hooks.onReady) });
   sala.flyFrom(desde && Sala5.POSES[desde] ? desde : 'entrada');
 </script>
 </body>

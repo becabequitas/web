@@ -116,6 +116,8 @@
     const MESA = def.mesita;  // { x, z } de la mesita de las pegatinas
     // vistas: girarse a mirar algo de la sala sin salir de ella, p. ej. { aparador: { pose, name, sub } }
     const VISTAS = def.vistas || {};
+    // acciones: objetos que hacen algo al pincharlos, sin mover la cámara (p. ej. { beks: () => … })
+    const ACC = def.acciones || {};
     const chipList = [...TARGETS, ...Object.entries(VISTAS).map(([id, v]) => ({ id, name: v.name, sub: v.sub })),
       ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : [])];
     chips.innerHTML = chipList.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
@@ -135,6 +137,7 @@
       world.querySelectorAll('.target-ring').forEach(r => r.parentElement.classList.toggle('hot', r.parentElement.dataset.target === id));
       world.querySelectorAll('.bench').forEach(b => b.classList.toggle('hot', id === 'banco' && !seated));
       world.querySelectorAll('.mesita').forEach(b => b.classList.toggle('hot', id === 'mesita'));
+      world.querySelectorAll('.cosa').forEach(b => b.classList.toggle('hot', b.dataset.target === id));
       chipEls.forEach(c => c.classList.toggle('hot', c.dataset.pick === id));
     }
 
@@ -240,6 +243,7 @@
     }
 
     async function pick(id, fromChip) {
+      if (ACC[id]) return ACC[id]();
       if (VISTAS[id]) return (fromChip || vista !== id) ? goVista(id) : undefined;
       if (vista && id !== 'banco' && id !== 'mesita') { vista = null; setVistaUI(); }
       if (id === 'banco') { if (vista) { vista = null; setVistaUI(); } return goSeat(!seated); }
@@ -278,6 +282,7 @@
       const pose = current();
       const fuera = pose.z > 985;
       if (fuera !== wasOut) { wasOut = fuera; world.classList.toggle('fuera', fuera); }
+      if (def.onFrame) def.onFrame(pose);
       cam.apply(pose);
       requestAnimationFrame(loop);
     })(last);
