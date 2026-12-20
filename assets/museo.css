@@ -192,11 +192,6 @@ body.wallpage{background:var(--wall)}
 .mini-carta li b{font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:var(--ink)}
 .mini-carta .tbd{padding:0;background:none;font-size:10px}
 
-/* hoja de CV en miniatura */
-.mini-cv{position:absolute;inset:0;background:var(--white);padding:26px 22px;display:flex;flex-direction:column;gap:14px}
-.mini-cv b{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:40px;line-height:1;margin-bottom:8px}
-.mini-cv i{display:block;height:10px;background:repeating-linear-gradient(180deg,var(--line-2) 0 1px,transparent 1px 5px)}
-.mini-cv i:nth-child(3n){width:70%}
 
 /* ---------- páginas de pared de la Sala II ---------- */
 .link-arrow{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-wall);text-decoration:none;border-bottom:1px solid var(--on-wall);padding-bottom:2px;width:max-content}

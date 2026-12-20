@@ -119,7 +119,6 @@ window.CONTENIDO = {
     email: 'soybecabequitas@gmail.com',   // (de la tarjeta de visita)
     instagram: '@becabequitas',            // @usuario o https://www.instagram.com/usuario
     web: 'https://becabequitas.com',
-    cv: '',                 // p. ej. 'assets/cv.pdf'
     disponibilidad: '',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
@@ -186,7 +185,7 @@ window.CONTENIDO = {
       mesita: '¡Mira la mesita! Hay pegatinas de Beca. Pincha para verlas de cerca y llevarte una.',
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       estanteria: 'En esta estantería caben doce piezas, tres por balda. Pincha y te las enseño de cerca.',
-      contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca y su currículum.',
+      contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
       laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración. Pincha la que quieras y la meto en tu cesta.',
       piezas: 'Cinco piezas de cerámica de Beca. Pincha una para apartarla en tu cesta.',
       prints: 'Prints de «nostalgia // no te sulfures». Pincha uno y va directo a tu cesta.',

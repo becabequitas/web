@@ -2,7 +2,7 @@
    Sala V · la tienda del museo
    Pared central: EXPOSITOR 1 (giratorio, láminas de «qui sóc») a la izquierda
                   y EXPOSITOR 3 (escalones de bloques, 5 piezas de cerámica) a la derecha
-   Pared izquierda: vuelta a la Sala IV y el MOSTRADOR (Beks atiende detrás; contacto y CV)
+   Pared izquierda: vuelta a la Sala IV y el MOSTRADOR (Beks atiende detrás; contacto)
    Pared de detrás: 3 × EXPOSITOR 2 (prints de «nostalgia // no te sulfures»)
    Y la mesita de las pegatinas.
    ========================================================== */
@@ -21,7 +21,7 @@
   if (Math.min(innerWidth, 9999) < 700) POSES.overview = { x: 380, y: -30, z: 760, yaw: -56, pitch: -2 };
   const TARGETS = [
     { id: 'sala4',    name: '← Sala IV', sub: 'Cerámica' },
-    { id: 'contacto', name: 'Mostrador', sub: 'Contacto y CV' },
+    { id: 'contacto', name: 'Mostrador', sub: 'Contacto' },
   ];
   // acercarse a cada expositor sin salir de la sala
   const VISTAS = {
