@@ -40,13 +40,13 @@ window.CONTENIDO = {
     { titulo: '', categoria: '', texto: '', img: '', historia: '' },
   ],
 
-  // Pasillo · 5 fotografías (formato: proporción de la foto, ancho / alto, para que el marco no la recorte)
+  // Pasillo · 5 fotografías, sin cartela (formato: proporción de la foto, ancho / alto, para que el marco no la recorte)
   pasillo: [
-    { titulo: '', lugar: '', anio: '', img: 'assets/img/pasillo/pasillo-1.jpg', formato: '1050 / 1400' },
-    { titulo: '', lugar: '', anio: '', img: 'assets/img/pasillo/pasillo-2.jpg', formato: '1400 / 1329' },
-    { titulo: '', lugar: '', anio: '', img: 'assets/img/pasillo/pasillo-3.jpg', formato: '1050 / 1400' },
-    { titulo: '', lugar: '', anio: '', img: 'assets/img/pasillo/pasillo-4.jpg', formato: '787 / 1400' },
-    { titulo: '', lugar: '', anio: '', img: 'assets/img/pasillo/pasillo-5.jpg', formato: '1400 / 1400' },
+    { img: 'assets/img/pasillo/pasillo-1.jpg', formato: '1050 / 1400' },
+    { img: 'assets/img/pasillo/pasillo-2.jpg', formato: '1400 / 1329' },
+    { img: 'assets/img/pasillo/pasillo-3.jpg', formato: '1050 / 1400' },
+    { img: 'assets/img/pasillo/pasillo-4.jpg', formato: '787 / 1400' },
+    { img: 'assets/img/pasillo/pasillo-5.jpg', formato: '1400 / 1400' },
   ],
 
   // ---------------- SALA II · cuadros «qui sóc» ----------------

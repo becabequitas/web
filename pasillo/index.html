@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/museo.css?v=202612201931">
+<link rel="stylesheet" href="../assets/museo.css?v=202612201934">
 <style>
   #track{width:1px;pointer-events:none}
   #ficha{position:fixed;z-index:20;left:max(20px,env(safe-area-inset-left,0px));bottom:max(26px,env(safe-area-inset-bottom,0px));max-width:min(520px,calc(100vw - 40px));pointer-events:none;transition:opacity .4s}
@@ -48,6 +48,7 @@
     #cta.on{transform:none}
     #ficha h2{font-size:32px}
   }
+  #ficha .k:empty,#ficha h2:empty,#ficha p:empty{display:none}
 </style>
 </head>
 <body>
@@ -71,8 +72,8 @@
 <button type="button" class="chip" id="cta"><b>Entrar en la Sala II</b><span>Siguiente sala →</span></button>
 <div id="veil"></div>
 
-<script src="../assets/contenido.js?v=202612201931"></script>
-<script src="../assets/museo.js?v=202612201931"></script>
+<script src="../assets/contenido.js?v=202612201934"></script>
+<script src="../assets/museo.js?v=202612201934"></script>
 <script>
 (() => {
   const M = Museo, P = M.plane, $ = s => document.querySelector(s);
@@ -120,9 +121,7 @@
     h += P('m-pool m-glow', { w: 900, h: 900, x: 498 * sd, y: -190, z, ry });
     h += P('', { w: s.w, h: s.h, x: 494 * sd, y: -40, z, ry },
       M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${M.has(f.formato) ? MAT : s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }), `data-photo="${i}"`);
-    // la cartela queda siempre del lado por el que llegas
-    h += P('', { w: 240, h: 110, x: 494 * sd, y: -40 + s.h / 2 - 55, z: z + s.w / 2 + 160, ry },
-      M.cartela({ k: 'Fotografía ' + M.ROMAN[i], t: f.titulo, s: [f.lugar, f.anio].filter(M.has).join(' · ') || '' }), `data-photo="${i}"`);
+    // sin cartela: en el pasillo solo están las fotos
   });
   world.innerHTML = h;
 
@@ -196,7 +195,6 @@
     ficha.querySelector('p').innerHTML = sub;
   }
   const actBtn = $('#ficha-act');
-  const fotoSub = f => [f.lugar, f.anio].filter(M.has).map(M.esc).join(' · ') || '<span class="tbd">Lugar · año</span>';
 
   function render() {
     const u = cur / unitPx;
@@ -211,8 +209,7 @@
     const atEnd = u > WALK - .25;
     cta.classList.toggle('on', atEnd && !flying && detail < 0);
     if (detail >= 0) {
-      const f = FOTOS[detail];
-      setFicha('d' + detail, `Fotografía ${M.ROMAN[detail]} / ${M.ROMAN[FOTOS.length - 1]}`, M.tbd(f.titulo, 'Sin título'), fotoSub(f), '<b>Seguir caminando</b><span>O baja · Esc</span>');
+      setFicha('d' + detail, '', '', '', '<b>Seguir caminando</b><span>O baja · Esc</span>');
       ficha.style.opacity = 1;
     } else if (u < .25) {
       setFicha('start', 'Sala I → Sala II', 'Pasillo', 'Baja para caminar · pincha una foto para verla de cerca');
@@ -221,8 +218,7 @@
       setFicha('end', 'Fin del pasillo', 'Sala II', 'Pincha la entrada para pasar');
       ficha.style.opacity = 1;
     } else if (near >= 0) {
-      const f = FOTOS[near];
-      setFicha('f' + near, `Fotografía ${M.ROMAN[near]} · ${side(near) > 0 ? 'a tu derecha' : 'a tu izquierda'}`, M.tbd(f.titulo, 'Sin título'), fotoSub(f), '<b>Ver de cerca</b><span>Pincha la foto o aquí</span>');
+      setFicha('f' + near, '', '', '', '<b>Ver de cerca</b><span>Pincha la foto o aquí</span>');
       ficha.style.opacity = 1;
     } else ficha.style.opacity = 0;
   }
