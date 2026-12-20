@@ -163,10 +163,11 @@ window.CONTENIDO = {
     ],
     sala2Vuelta: '¿Seguimos? Pincha otra pared.',
     sala3: [
+      'Pss, date la vuelta, hay más detrás de ti.',
       'Esta es la Sala III: «nostalgia // no te sulfures».',
       // (sala en obras: cuando cuelgues los cuadros, cambia esta frase y la de paredes.nostalgia)
       'Uy… esta sala está en obras: Beca sigue trabajando en estos cuadros.',
-      'Date la vuelta: en la pared de detrás hay un aparador con una cala blanca. Por la izquierda se vuelve a la Sala II y por la derecha se llega a la Sala IV.',
+      'En la pared de detrás hay un texto de Beca y un aparador con una cala blanca. Por la izquierda se vuelve a la Sala II y por la derecha se llega a la Sala IV.',
     ],
     sala3Vuelta: '¿Seguimos? Pincha otra pared.',
     sala4: [
