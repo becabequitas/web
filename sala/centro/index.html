@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612201430">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612201439">
 <style>
   /* 5 cuadros repartidos uniformemente a lo largo de la pared */
   .hang.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3.4vw,64px);align-items:end}
@@ -36,7 +36,10 @@
     .hang.five .obra::before{top:-50px;height:calc(100% + 70px)}
     .hang.five .obra{flex:0 0 min(66vw,300px);scroll-snap-align:center}
   }
-  .obra-playlist{flex:0 1 300px}
+  .obra-playlist{flex:0 1 300px;display:flex;flex-direction:column;gap:18px}
+  .obra-playlist .tt2d{flex-direction:column-reverse}
+  /* de pie en el suelo: las patas de la mesa llegan a la franja del suelo */
+  @media (min-width:900px){.obra-playlist{align-self:flex-end;margin-bottom:calc(-15vh - 70px + 15vh * .42)}}
   .tt2d{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--on-wall)}
   .tt2d svg{width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,30,.35))}
   .tt2d span{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px}
@@ -66,9 +69,9 @@
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612201430"></script>
-<script src="../../assets/museo.js?v=202612201430"></script>
-<script src="../../assets/guia.js?v=202612201430"></script>
+<script src="../../assets/contenido.js?v=202612201439"></script>
+<script src="../../assets/museo.js?v=202612201439"></script>
+<script src="../../assets/guia.js?v=202612201439"></script>
 <script>
   const M = Museo, F = (window.CONTENIDO || {}).favoritos || [];
   const ar = f => (M.has(f.img) && M.has(f.formato) ? f.formato : '3 / 4');
@@ -86,15 +89,16 @@
       </svg>
       <span>Escúchala en Spotify ↗</span>
     </a>`;
+  const cartelaPlaylist = (f, i) => `<div class="cartela"><b>Favorito ${M.ROMAN[i]}</b><span class="t">${M.tbd(f.titulo, 'Sin título')}</span><span>${M.tbd(f.categoria, 'Categoría')}</span><span class="x">${M.tbd(f.texto)}</span></div>`;
   document.getElementById('hang').innerHTML = F.slice(0, 5).map((f, i) => `
     <div class="obra${M.has(f.playlist) ? ' obra-playlist' : ''}">
-      ${M.has(f.playlist) ? tocadiscos(f) : M.frame({ cls: 'fluid' + (M.has(f.img) ? ' oro' : ''), style: '--ar:' + ar(f), img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
-      <div class="cartela">
+      ${M.has(f.playlist) ? cartelaPlaylist(f, i) + tocadiscos(f) : M.frame({ cls: 'fluid' + (M.has(f.img) ? ' oro' : ''), style: '--ar:' + ar(f), img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
+      ${M.has(f.playlist) ? '' : `<div class="cartela">
         <b>Favorito ${M.ROMAN[i]}</b>
         <span class="t">${M.tbd(f.titulo, 'Sin título')}</span>
         <span>${M.tbd(f.categoria, 'Categoría')}</span>
         <span class="x">${M.tbd(f.texto)}</span>
-      </div>
+      </div>`}
     </div>`).join('');
   Guia.wall('centro');
   // amplía un favorito → la guía cuenta su historia
