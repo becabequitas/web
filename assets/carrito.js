@@ -126,6 +126,7 @@
       elige.setAttribute('role', 'dialog'); elige.setAttribute('aria-modal', 'true'); elige.setAttribute('aria-label', 'Elige el tamaño');
       document.body.append(elige);
       elige.addEventListener('click', e => {
+        if (e.target === elige && Date.now() - elige._t0 < 450) return;   // el toque que la abrió no la cierra
         if (e.target === elige || e.target.closest('.elige-x')) return cerrarElige();
         const b = e.target.closest('[data-op]'); if (!b) return;
         const o = elige._ops[+b.dataset.op], q = elige._p;
@@ -134,7 +135,7 @@
       });
       addEventListener('keydown', e => { if (e.key === 'Escape' && !elige.hidden) cerrarElige(); });
     }
-    elige._p = p; elige._ops = opciones; elige._desde = desde;
+    elige._p = p; elige._ops = opciones; elige._desde = desde; elige._t0 = Date.now();
     elige.innerHTML = `<div class="elige-caja">
         <button type="button" class="elige-x" aria-label="Cerrar">×</button>
         ${M.has(p.img) ? `<img src="${M.esc(M.asset(p.img))}" alt="">` : ''}

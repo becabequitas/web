@@ -687,6 +687,7 @@ html.zooming body{overflow:hidden}
 /* ---------- elegir tamaño antes de añadir a la cesta ---------- */
 .elige{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(0,0,48,.6);opacity:0;transition:opacity .2s}
 .elige.on{opacity:1}
+.elige[hidden]{display:none}
 .elige-caja{position:relative;width:min(360px,100%);background:var(--paper,#fffdf8);color:var(--ink,#000080);border:1px solid var(--ink,#000080);padding:24px;box-sizing:border-box;text-align:center;box-shadow:0 20px 50px rgba(0,0,40,.5)}
 .elige-caja img{display:block;max-width:100%;max-height:34vh;margin:0 auto 14px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .elige-caja h3{margin:0;font:italic 400 24px/1.15 "IM Fell English",Georgia,serif}
