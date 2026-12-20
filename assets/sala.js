@@ -124,10 +124,13 @@
     const SEAT = def.seat;   // pose sentada en el banco (si la sala tiene banco)
     const coarse = matchMedia('(pointer: coarse)').matches;
     const hints = {
-      normal: coarse ? 'Desliza el dedo para mirar · toca una pared' : 'Mueve el ratón para mirar · pincha una pared',
-      seated: coarse ? 'Desliza el dedo para mirar · toca «Levantarse»' : 'Mueve el ratón para mirar · Esc para levantarte',
+      normal: coarse ? 'Desliza el dedo para girar · toca una pared' : 'Lleva el ratón a un lado para girar · pincha una pared',
+      seated: coarse ? 'Desliza el dedo para girar · toca «Levantarse»' : 'Lleva el ratón a un lado para girar · Esc para levantarte',
     };
     const off = { yaw: 0, pitch: 0 }, offT = { yaw: 0, pitch: 0 }, par = { x: 0, y: 0 }, parT = { x: 0, y: 0 };
+    let dentro = false;   // el ratón está sobre la sala (fuera de ella, sobre los botones, no gira)
+    // al dar la vuelta, la cámara se va al centro de la sala para verla entera
+    const CENTRO = def.centro || { x: 0, z: 200 };
 
     // chips
     const MESA = def.mesita;  // { x, z } de la mesita de las pegatinas
@@ -166,13 +169,14 @@
       viewport.setPointerCapture(e.pointerId);
     });
     viewport.addEventListener('pointermove', e => {
-      if (e.pointerType === 'mouse') { parT.x = e.clientX / cam.vw - 0.5; parT.y = e.clientY / cam.vh - 0.5; }
+      if (e.pointerType === 'mouse') { parT.x = e.clientX / cam.vw - 0.5; parT.y = e.clientY / cam.vh - 0.5; dentro = true; }
       if (!enabled) return;
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
         // la vista va hacia donde se mueve el dedo (o el ratón al arrastrar)
-        offT.yaw = M.clamp(drag.yaw + dx * 0.16, seated ? -80 : -55, seated ? 80 : 55);
+        // vuelta completa de 360° (de cerca, en una vista, solo un poco)
+        offT.yaw = vista ? M.clamp(drag.yaw + dx * 0.16, -25, 25) : drag.yaw + dx * 0.25;
         offT.pitch = M.clamp(drag.pitch - dy * 0.07, seated ? -25 : -12, seated ? 25 : 12);
       } else {
         const t = e.target.closest && e.target.closest('[data-target]');
@@ -191,24 +195,35 @@
         if (t) pick(t.dataset.target);
       }
     });
-    viewport.addEventListener('pointerleave', () => { if (!drag) setHot(null); });
+    viewport.addEventListener('pointerleave', () => { dentro = false; if (!drag) setHot(null); });
+    document.addEventListener('mouseleave', () => { dentro = false; });
+    addEventListener('blur', () => { dentro = false; });
 
     // en pantallas verticales la cámara mira un poco hacia abajo: menos techo, más sala
     const tilt = () => (cam.vh > cam.vw * 1.2 ? -7 : 0);
     // sentada, la mirada sigue al ratón (hasta ±40° a los lados, algo menos arriba y abajo)
     // (con una zona muerta en el centro para que la vista no tiemble, y mirando menos hacia abajo, donde están los botones)
     const dead = v => (Math.abs(v) < 0.08 ? 0 : v - Math.sign(v) * 0.08) / 0.42;
+    // cuanto más te giras (hasta darte la vuelta), más se acerca la cámara al centro de la sala
+    function alCentro(p) {
+      const w = Math.abs(((off.yaw % 360) + 540) % 360 - 180);
+      const t = M.ease(M.clamp(w / 110, 0, 1));
+      return t ? { ...p, x: M.mix(p.x, CENTRO.x, t), z: M.mix(p.z, CENTRO.z, t) } : p;
+    }
     function current() {
-      if (seated) {
-        const lx = dead(par.x) * 0.5, ly = dead(par.y) * 0.5;
-        return { ...base, yaw: base.yaw + off.yaw + lx * 80, pitch: base.pitch + off.pitch - ly * (ly > 0 ? 26 : 36) + tilt() };
-      }
-      if (!coarse) {
-        // en ordenador la vista sigue al ratón: más amplio en la sala, suave al mirar algo de cerca (para poder pinchar)
-        const lx = dead(par.x) * 0.5, ly = dead(par.y) * 0.5, cerca = !!vista;
-        return { ...base, yaw: base.yaw + off.yaw + lx * (cerca ? 24 : 50), pitch: base.pitch + off.pitch - ly * (cerca ? 8 : ly > 0 ? 14 : 22) + tilt() };
-      }
-      return { ...base, yaw: base.yaw + off.yaw, pitch: base.pitch + off.pitch + tilt() };
+      const lx = coarse ? 0 : dead(par.x) * 0.5, ly = coarse ? 0 : dead(par.y) * 0.5;
+      if (seated) return { ...base, yaw: base.yaw + off.yaw, pitch: base.pitch + off.pitch - ly * (ly > 0 ? 26 : 36) + tilt() };
+      // de cerca (en una vista) la mirada sigue un poco al ratón, para poder pinchar con calma
+      if (vista) return { ...base, yaw: base.yaw + off.yaw + lx * 24, pitch: base.pitch + off.pitch - ly * 8 + tilt() };
+      return alCentro({ ...base, yaw: base.yaw + off.yaw, pitch: base.pitch + off.pitch - ly * (ly > 0 ? 14 : 22) + tilt() });
+    }
+    // en ordenador: con el ratón hacia un lado la sala gira, cada vez más rápido cuanto más cerca del borde
+    function giroRaton(dt) {
+      if (coarse || !enabled || flying || vista || drag || !dentro) return;
+      const a = Math.abs(parT.x) - 0.17;
+      if (a <= 0) return;
+      const v = Math.pow(Math.min(1, a / 0.31), 1.5) * 110;   // grados por segundo
+      offT.yaw += Math.sign(parT.x) * v * dt / 1000;
     }
 
     const seatChip = chipEls.find(c => c.dataset.pick === 'banco');
@@ -303,6 +318,7 @@
     (function loop(now) {
       const dt = Math.min(64, now - last); last = now;
       const k = M.reduce ? 1 : 1 - Math.pow(1 - 0.1, dt / 16.7);
+      giroRaton(dt);
       off.yaw += (offT.yaw - off.yaw) * k; off.pitch += (offT.pitch - off.pitch) * k;
       if (!M.reduce && !flying) { par.x += (parT.x - par.x) * k * 0.6; par.y += (parT.y - par.y) * k * 0.6; }
       const pose = current();

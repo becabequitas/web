@@ -45,7 +45,8 @@
   M.mix = (a, b, t) => a + (b - a) * t;
   M.mixPose = (A, B, t) => ({
     x: M.mix(A.x, B.x, t), y: M.mix(A.y, B.y, t), z: M.mix(A.z, B.z, t),
-    yaw: M.mix(A.yaw || 0, B.yaw || 0, t), pitch: M.mix(A.pitch || 0, B.pitch || 0, t),
+    // el giro va siempre por el camino corto (después de dar vueltas de 360°)
+    yaw: (A.yaw || 0) + ((((B.yaw || 0) - (A.yaw || 0)) % 360 + 540) % 360 - 180) * t, pitch: M.mix(A.pitch || 0, B.pitch || 0, t),
   });
 
   // ---- texto / contenido ----
