@@ -47,8 +47,8 @@ window.CONTENIDO = {
 
   // ---------------- SALA II · cuadros «qui sóc» ----------------
   sala2: {
-    // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos)
-    textoPared: '',
+    // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos; *así* va en cursiva)
+    textoPared: '*Qui sóc* nace de una pregunta que me acompaña desde siempre: ¿quién soy, más allá de mis hobbies? Es mi autodescubrimiento hecho pintura, y por eso nunca estará acabada: cada día me conozco un poco más.',
   },
 
   // Pared central · 4 cuadros (añade más líneas cuando tengas más). historia: lo que cuenta la guía al ampliarlo

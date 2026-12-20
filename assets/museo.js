@@ -278,8 +278,9 @@
   };
 
   // texto escrito en la pared: párrafos separados por una línea en blanco
+  M.parrafos = t => t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>')}</p>`).join('');
   M.wallText = (t, big = 'Texto por llegar') => M.has(t)
-    ? `<div class="wall-text">${t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>`
+    ? `<div class="wall-text">${M.parrafos(t)}</div>`
     : `<div class="wall-text pending"><span class="big">${big}</span><span class="tbd">Por rellenar</span></div>`;
 
   // Grafiti en blanco con trazos de tag (líneas largas que cruzan y la punta en «V», como en la foto TIPOGRAFÍA GRAFITI)
