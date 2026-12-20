@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/museo.css?v=202612201922">
+<link rel="stylesheet" href="../assets/museo.css?v=202612201931">
 <style>
   #track{width:1px;pointer-events:none}
   #ficha{position:fixed;z-index:20;left:max(20px,env(safe-area-inset-left,0px));bottom:max(26px,env(safe-area-inset-bottom,0px));max-width:min(520px,calc(100vw - 40px));pointer-events:none;transition:opacity .4s}
@@ -71,8 +71,8 @@
 <button type="button" class="chip" id="cta"><b>Entrar en la Sala II</b><span>Siguiente sala →</span></button>
 <div id="veil"></div>
 
-<script src="../assets/contenido.js?v=202612201922"></script>
-<script src="../assets/museo.js?v=202612201922"></script>
+<script src="../assets/contenido.js?v=202612201931"></script>
+<script src="../assets/museo.js?v=202612201931"></script>
 <script>
 (() => {
   const M = Museo, P = M.plane, $ = s => document.querySelector(s);
@@ -82,7 +82,13 @@
 
   // ---- geometría: pasillo de 1000 de ancho, de z=600 a z=-4400; fotos en la pared derecha ----
   const Z0 = -300, STEP = 750, END_Z = -4400;
-  const sizes = FOTOS.map(f => (f.orientacion === 'v' ? { w: 380, h: 500 } : { w: 600, h: 420 }));
+  // cada marco a la medida de su foto (formato en contenido.js), sin recortarla
+  const MAT = 30;
+  const sizes = FOTOS.map(f => {
+    if (!M.has(f.img) || !M.has(f.formato)) return f.orientacion === 'v' ? { w: 380, h: 500 } : { w: 600, h: 420 };
+    const ar = M.prop(f), iw = Math.round(Math.min(540, 470 * ar)), ih = Math.round(iw / ar);
+    return { w: iw + 2 * MAT, h: ih + 2 * MAT };
+  });
   const ring = '<div class="target-ring"></div>', skirt = '<div class="skirt"></div>';
   let h = '';
   h += P('m-floor', { w: 1000, h: 5000, y: 500, z: -1900, rx: 90 });
@@ -113,7 +119,7 @@
     const z = Z0 - i * STEP, s = sizes[i], sd = side(i), ry = -90 * sd;
     h += P('m-pool m-glow', { w: 900, h: 900, x: 498 * sd, y: -190, z, ry });
     h += P('', { w: s.w, h: s.h, x: 494 * sd, y: -40, z, ry },
-      M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }), `data-photo="${i}"`);
+      M.frame({ style: `--fw:${s.w}px;--fh:${s.h}px;--mat:${M.has(f.formato) ? MAT : s.w > s.h ? 34 : 30}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }), `data-photo="${i}"`);
     // la cartela queda siempre del lado por el que llegas
     h += P('', { w: 240, h: 110, x: 494 * sd, y: -40 + s.h / 2 - 55, z: z + s.w / 2 + 160, ry },
       M.cartela({ k: 'Fotografía ' + M.ROMAN[i], t: f.titulo, s: [f.lugar, f.anio].filter(M.has).join(' · ') || '' }), `data-photo="${i}"`);
