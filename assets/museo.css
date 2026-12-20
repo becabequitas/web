@@ -291,13 +291,6 @@ body.wallpage{background:var(--wall)}
 .guia-name{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ice-ink)}
 .guia-text{margin:6px 0 10px;font-family:var(--f-display);font-size:19px;line-height:1.3;color:var(--ink);min-height:2.6em;cursor:default}
 .guia-actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.guia-right{display:flex;align-items:center;gap:12px}
-.guia-voz{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
-.guia-voz::before{content:"♪";font-size:13px;letter-spacing:0}
-.guia-voz[aria-pressed="false"] .guia-voz-txt{text-decoration:line-through}
-.guia-voz[aria-pressed="false"]{opacity:.6}
-.guia-voz:hover{color:var(--ice-ink)}
-.guia-voz:focus-visible{outline:2px solid var(--ice-ink);outline-offset:3px}
 .guia-next,.guia-close{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 .guia-next{border-bottom:1px solid var(--ink);padding-bottom:2px}
 .guia-close{font-size:18px;line-height:1;padding:0 2px;color:var(--ink-2)}
