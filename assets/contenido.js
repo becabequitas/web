@@ -27,11 +27,15 @@ window.CONTENIDO = {
   // historia: lo que cuenta la guía al ampliar el cuadro (un texto, o una lista de frases para varios bocadillos)
   favoritos: [
     // formato: proporción de la foto (ancho / alto), para que el marco dorado se ajuste sin recortarla
-    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-1.jpg', formato: '960 / 1200', historia: '' },
-    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-2.jpg', formato: '1400 / 1084', historia: '' },
-    { titulo: '', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-3.jpg', formato: '736 / 1308', historia: '' },
+    // historia: lo que cuenta Beks al ampliar la foto
+    { titulo: 'Mezcla de barros', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-1.jpg', formato: '960 / 1200',
+      historia: 'Beca me contó que, desde que empezó con la cerámica, lo que más le gusta, aparte de jugar con los esmaltes, es mezclar barros. Las distintas texturas le resultan apasionantes, y el resultado siempre es diferente.' },
+    { titulo: 'Mi hogar', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-2.jpg', formato: '1400 / 1084',
+      historia: 'El hogar de Beca siempre estará donde esté el mar: le tranquiliza de una manera sobrenatural. Eso y recoger conchas (solo para observarlas; luego las devuelve a la arena).' },
+    { titulo: 'Lirios blancos', categoria: '', texto: '', img: 'assets/img/favoritos/favorito-3.jpg', formato: '736 / 1308',
+      historia: 'Uno de los puntos fuertes de Beca es su indecisión: ahora mismo los lirios blancos son sus favoritos, pero puede que, si le preguntas dentro de cinco minutos, te diga los tulipanes rosas o las peonías rosas.' },
     // playlist: en vez de cuadro, un disco de vinilo colgado en la pared; al pincharlo se abre en Spotify
-    { titulo: 'Lo que suena mientras pinto', categoria: 'Playlist', texto: 'La música que escucho para pintar',
+    { titulo: 'Mi playlist para todo', categoria: 'Playlist', texto: 'Beca la escucha en bucle para absolutamente todo. Si quieres conocerla de verdad, escucha su música: ¡seguro que te encanta!',
       playlist: 'https://open.spotify.com/playlist/0w56nI58lFHZuXQdgrYxi5', historia: '' },
     { titulo: '', categoria: '', texto: '', img: '', historia: '' },
   ],
@@ -183,7 +187,7 @@ window.CONTENIDO = {
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
-      playlist: '¡La música con la que pinta Beca! Pincha el disco y te la pongo en Spotify.',
+      playlist: 'Esta playlist Beca la escucha en bucle para absolutamente todo. Si quieres conocerla de verdad, escucha su música: ¡seguro que te encanta! Pincha el disco y te la pongo en Spotify.',
       pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y lee lo que cuenta Beca de él.',

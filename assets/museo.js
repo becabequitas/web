@@ -68,7 +68,7 @@
     return { w, h, ar: String((o && o.formato) || '3 / 4'), style: `--fw:${w}px;--fh:${h}px;--mat:0px` };
   };
   // disco de vinilo con la etiqueta amarilla (la playlist de los favoritos)
-  M.vinilo = f => `<div class="disco"><div class="etiqueta"><b>${M.esc(f.titulo || 'Playlist')}</b><span>Spotify ↗</span></div></div><div class="brillo"></div>`;
+  M.vinilo = f => `<div class="disco"><div class="etiqueta"><b>${M.esc(f.categoria || 'Playlist')}</b><span>Spotify ↗</span></div></div><div class="brillo"></div>`;
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
   // Calidad de las superficies grandes (suelo, techo, paredes, luces, plantas…).
