@@ -68,6 +68,36 @@
     const w = iw + 2 * borde, h = ih + 2 * borde;
     return { w, h, ar: String((o && o.formato) || '3 / 4'), style: `--fw:${w}px;--fh:${h}px;--mat:0px` };
   };
+  // marco de una foto del pasillo, a la medida de la foto (formato en contenido.js), sin recortarla
+  M.fotoPasillo = (f, maxW = 540, maxH = 470, mat = 30) => {
+    if (!M.has(f.img) || !M.has(f.formato)) return f.orientacion === 'v' ? { w: 380, h: 500, mat } : { w: 600, h: 420, mat };
+    const ar = M.prop(f), iw = Math.round(Math.min(maxW, maxH * ar)), ih = Math.round(iw / ar);
+    return { w: iw + 2 * mat, h: ih + 2 * mat, mat };
+  };
+
+  // Ventanal en la pared de detrás (z = 1000, mirando hacia dentro): la pared con un hueco del 85 %
+  // y, detrás, un paisaje en movimiento (vídeo en bucle). cls: 'solo-dentro' si la cámara entra desde fuera.
+  M.ventanal = ({ video, poster, w = 1700, h = 850, cls = '', attrs = '' }) => {
+    const P = M.plane, skirt = '<div class="skirt"></div>', c = cls ? cls + ' ' : '';
+    const lado = (2000 - w) / 2, alto = (1000 - h) / 2, Z = 1000, R = 180;
+    let s = '';
+    // pared alrededor del hueco
+    s += P(c + 'm-wall', { w: lado, h: 1000, x: -1000 + lado / 2, z: Z, ry: R }, skirt);
+    s += P(c + 'm-wall', { w: lado, h: 1000, x: 1000 - lado / 2, z: Z, ry: R }, skirt);
+    s += P(c + 'm-wall', { w, h: alto, y: -500 + alto / 2, z: Z, ry: R });
+    s += P(c + 'm-wall', { w, h: alto, y: 500 - alto / 2, z: Z, ry: R }, skirt);
+    // el paisaje, justo detrás del hueco y de su mismo tamaño
+    s += P(c + 'vt-paisaje', { w, h, z: Z + 2, ry: R },
+      `<video class="vt-video" src="${M.esc(M.asset(video))}"${poster ? ` poster="${M.esc(M.asset(poster))}"` : ''} muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>`);
+    // carpintería: marco, dos montantes y un travesaño (tres paños, con montante superior)
+    s += P(c + 'vt-marco', { w, h, z: Z - 3, ry: R }, `<i class="vt-m v" style="left:33.33%"></i><i class="vt-m v" style="left:66.66%"></i><i class="vt-m h" style="top:24%"></i><i class="vt-brillo"></i>`, attrs);
+    // luz que entra por la ventana sobre el suelo
+    s += P(c + 'm-pool vt-luz', { w: w * 0.9, h: 900, y: 499, z: Z - 450, rx: 90 });
+    return s;
+  };
+  // los vídeos de los ventanales empiezan solos (silenciados)
+  M.playVideos = root => root.querySelectorAll('video.vt-video').forEach(v => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+
   // disco de vinilo con la etiqueta amarilla (la playlist de los favoritos)
   M.vinilo = f => `<div class="disco"><div class="etiqueta"><b>${M.esc(f.categoria || 'Playlist')}</b><span>Spotify ↗</span></div></div><div class="brillo"></div>`;
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

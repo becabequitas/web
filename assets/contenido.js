@@ -194,7 +194,7 @@ window.CONTENIDO = {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
       playlist: 'Esta playlist Beca la escucha en bucle para absolutamente todo. Si quieres conocerla de verdad, escucha su música: ¡seguro que te encanta! Pincha el disco y te la pongo en Spotify.',
-      pasillo: 'Por esa entrada se va al pasillo de fotografías. Al final está la Sala II.',
+      pasillo: 'Por esa entrada se va al pasillo de fotografías, el que une la Sala I y la Sala II.',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y lee lo que cuenta Beca de él.',
       nostalgia: 'Shhh… Beca está trabajando en estas obras. Dale un respiro y vuelve más tarde.',

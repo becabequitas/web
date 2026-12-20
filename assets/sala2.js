@@ -13,8 +13,10 @@
     texto:   { x: -440, y: -40, z: -420, yaw: -90, pitch: 0 },
     cuadros: { x: 0,    y: -40, z: -220, yaw: 0,   pitch: 0 },
     sala3:   { x: 1130, y: 40,  z: -300, yaw: 90,  pitch: 0 },
+    pasillo: { x: 0,    y: 40,  z: 1500, yaw: 180, pitch: 0 },
   };
   const TARGETS = [
+    { id: 'pasillo', name: '← Pasillo', sub: 'Fotografías' },
     { id: 'texto',   name: 'Texto',     sub: 'Pared izquierda' },
     { id: 'cuadros', name: 'qui sóc',   sub: 'Pared central' },
     { id: 'sala3',   name: 'Sala III',  sub: 'nostalgia →' },
@@ -23,6 +25,29 @@
 
   const MESITA = { x: 600, z: -330 };   // mesita de las pegatinas
 
+  // Pared de detrás: la entrada desde el pasillo, con sus fotos (es el mismo pasillo, visto desde este lado)
+  function pasilloDetras() {
+    const Z = 1000, L = 5000, D = 600, DH = 760, top = 500 - DH;   // hueco de 600 × 760
+    let s = '';
+    s += P('m-wall', { w: 1000 - D / 2, h: 1000, x: -(1000 + D / 2) / 2, z: Z, ry: 180 }, skirt);
+    s += P('m-wall', { w: 1000 - D / 2, h: 1000, x: (1000 + D / 2) / 2, z: Z, ry: 180 }, skirt);
+    s += P('m-wall', { w: D, h: 1000 - DH, y: (-500 + top) / 2, z: Z, ry: 180 });
+    s += P('door', { w: D, h: DH, y: (top + 500) / 2, z: Z - 1, ry: 180 }, ring + '<span class="door-label">← Pasillo</span>', 'data-target="pasillo"');
+    // el pasillo: 1000 de ancho, de z = 1000 a z = 6000
+    s += P('m-floor', { w: 1000, h: L, y: 500, z: Z + L / 2, rx: 90 });
+    s += P('m-ceil', { w: 1000, h: L, y: -500, z: Z + L / 2, rx: 90 });
+    s += P('m-wall side', { w: L, h: 1000, x: -500, z: Z + L / 2, ry: 90 }, skirt);
+    s += P('m-wall side', { w: L, h: 1000, x: 500, z: Z + L / 2, ry: -90 }, skirt);
+    s += P('m-wall', { w: 1000, h: 1000, z: Z + L, ry: 180 }, skirt);
+    // fotos, en el mismo sitio que en el pasillo (allí la 1.ª está junto a la Sala I, al fondo)
+    (C.pasillo || []).slice(0, 5).forEach((f, i) => {
+      const sd = i % 2 ? -1 : 1, x = -494 * sd, z = Z + 4100 - i * 750, ry = 90 * sd, m = M.fotoPasillo(f);
+      s += P('m-pool m-glow', { w: 900, h: 900, x: x * 1.008, y: -190, z, ry });
+      s += P('', { w: m.w, h: m.h, x, y: -40, z, ry }, M.frame({ style: `--fw:${m.w}px;--fh:${m.h}px;--mat:${m.mat}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }), 'data-target="pasillo"');
+    });
+    return s;
+  }
+
   function build() {
     let h = '';
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
@@ -30,6 +55,7 @@
     h += P('m-wall', { w: 2000, h: 1000, z: -1000 }, skirt + ring, 'data-target="cuadros"');
     h += P('m-wall side', { w: 2000, h: 1000, x: -1000, ry: 90 }, skirt + ring, 'data-target="texto"');
     h += M.door({ side: 'right', target: 'sala3', label: 'Sala III →' });
+    h += pasilloDetras();
 
     // luces
     [-690, -230, 230, 690].forEach(x => { h += P('m-pool m-glow', { w: 560, h: 640, x, y: -170, z: -998 }); });

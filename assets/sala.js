@@ -53,8 +53,12 @@
     h += P('m-wall', { w: 1600, h: 720, x: 1800, y: 140, z: -40, ry: 180 }, skirt);
     h += P('m-wall', { w: 520, h: 720, x: 2600, y: 140, z: -300, ry: -90 }, skirt);
     [1450, 2050].forEach((x, i) => {
-      h += P('', { w: 300, h: 220, x, y: 70, z: -48, ry: 180 }, M.frame({ style: '--fw:300px;--fh:220px;--bw:7px;--mat:22px', label: 'Foto ' + M.ROMAN[i] }));
+      const f = (C.pasillo || [])[i] || {}, m = M.fotoPasillo(f, 260, 250, 18);
+      h += P('', { w: m.w, h: m.h, x, y: 70, z: -48, ry: 180 }, M.frame({ style: `--fw:${m.w}px;--fh:${m.h}px;--bw:7px;--mat:${m.mat}px`, img: f.img, label: 'Foto ' + M.ROMAN[i] }));
     });
+
+    // pared de detrás: ventanal con el puente y los nenúfares en movimiento
+    h += M.ventanal({ video: 'assets/video/ventanal-puente.mp4', poster: 'assets/video/ventanal-puente-poster.jpg', cls: 'solo-dentro' });
 
     // luz de los focos
     [-800, -400, 0, 400, 800].forEach(x => { h += P('m-pool m-glow', { w: 460, h: 620, x, y: -170, z: -998 }); });
@@ -115,6 +119,7 @@
     const POSES = def.poses, TARGETS = def.targets;
     const viewport = stage.querySelector('.viewport'), world = stage.querySelector('.world');
     world.innerHTML = def.build();
+    M.playVideos(world);
     viewport.style.touchAction = touch;   // 'none' en las salas; 'pan-y' en la portada, que se recorre con scroll
     const cam = M.camera(viewport, world);
     const layout = () => cam.layout(0.62);

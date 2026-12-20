@@ -43,6 +43,8 @@
     h += P('m-wall', { w: 2000, h: 1000, z: -1000 }, skirt + ring, 'data-target="ceramica"');
     h += M.door({ side: 'left', target: 'sala3', label: '← Sala III' });
     h += M.door({ side: 'right', target: 'sala5', label: 'Sala V →' });
+    // pared de detrás: ventanal con los nenúfares y el sauce en movimiento
+    h += M.ventanal({ video: 'assets/video/ventanal-nenufares.mp4', poster: 'assets/video/ventanal-nenufares-poster.jpg', cls: 'solo-dentro' });
 
     [-300, 300].forEach(x => { h += P('m-pool m-glow', { w: 700, h: 760, x, y: -120, z: -998 }); });
     h += P('m-pool', { w: 1200, h: 700, y: 499, z: -600, rx: 90 });
