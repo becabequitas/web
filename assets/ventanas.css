@@ -36,9 +36,15 @@
 .carta{width:min(430px,88vw);box-sizing:border-box;padding:clamp(34px,7vw,48px) clamp(26px,7vw,46px) clamp(38px,8vw,54px);background:#a7b6c6 url(img/papel/hoja.webp) center/cover;background-blend-mode:multiply;box-shadow:0 30px 70px rgba(0,0,20,.55);animation:carta .55s cubic-bezier(.2,.75,.2,1)}
 @keyframes carta{from{transform:translateY(60px) rotate(-2deg);opacity:0}}
 .carta h2{margin:0 0 26px;text-align:center;color:#000080;font:italic 400 clamp(30px,7vw,38px)/1.1 "IM Fell English",Georgia,serif}
-.carta ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.carta a{display:block;padding:15px 18px 17px;text-align:center;background:#fff;color:#000080;text-decoration:none;font:400 clamp(22px,5vw,25px)/1.15 "IM Fell English",Georgia,serif;box-shadow:0 2px 5px rgba(20,35,60,.22);transition:background .2s,color .2s}
-.carta a:hover,.carta a:active{background:#000080;color:#fff}
+.carta ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,28px)}
+/* teclas blancas con relieve: cara, canto y sombra; al pulsar se hunden */
+.carta a{display:flex;align-items:center;justify-content:center;gap:7px;aspect-ratio:1;border-radius:24%;color:#0b0b0c;text-decoration:none;font:400 clamp(16px,4.3vw,19px)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fbfbfb,#ededee);
+  box-shadow:inset 0 2px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.7),0 1px 0 #d5d6d8,0 3px 0 #bfc1c4,0 5px 0 #a2a5a9,0 9px 8px rgba(18,28,44,.42),0 20px 24px rgba(18,28,44,.36);transition:transform .14s,box-shadow .14s}
+.carta a svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.carta a:hover{transform:translateY(1px);background:linear-gradient(180deg,#fff,#f3f3f4)}
+.carta a:active{transform:translateY(4px);box-shadow:inset 0 2px 1px #fff,0 1px 0 #a2a5a9,0 3px 4px rgba(18,28,44,.45),0 7px 10px rgba(18,28,44,.3)}
+.vn .carta a:focus-visible{outline-offset:8px}
 
 /* láminas del cuaderno */
 .mesa{--w:min(86vw,calc((100dvh - 196px)/2*1.555));position:relative;display:flex;flex-direction:column;gap:20px;padding-right:0}
