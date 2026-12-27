@@ -63,7 +63,7 @@ window.CONTENIDO = {
     { titulo: 'Use me as you want', anio: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
   ],
   // Mueble alto: 1 pieza
-  estanteria: { titulo: 'El Pastillero', anio: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
+  estanteria: { titulo: 'El Pastillero', anio: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
 
   // ---------------- TIENDA DEL MUSEO ----------------
   tienda: {
@@ -88,7 +88,7 @@ window.CONTENIDO = {
     ceramica: [
       { titulo: 'Sorbos de La Mancha', precio: '', medidas: '', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', img: 'assets/img/ceramica/sorbos-de-la-mancha.webp' },
       { titulo: 'Use me as you want', precio: '', medidas: '', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', img: 'assets/img/ceramica/use-me-as-you-want.webp' },
-      { titulo: 'El Pastillero', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', img: 'assets/img/ceramica/el-pastillero.webp' },
+      { titulo: 'El Pastillero', precio: '', medidas: '', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', img: 'assets/img/ceramica/el-pastillero.webp' },
     ],
   },
 
