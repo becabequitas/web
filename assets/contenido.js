@@ -39,6 +39,9 @@ window.CONTENIDO = {
   // (Mientras esté vacío, lleva a los reels de @becabequitas.)
   reel: 'https://www.instagram.com/reel/DhTYeU7RgM2/',
 
+  // Cuenta atrás debajo de la interrogación: día y hora en que acaba (hora de España)
+  estreno: '2027-01-13T00:00:00+01:00',
+
   // Pared central · 4 cuadros (añade más líneas cuando tengas más). historia: lo que cuenta la guía al ampliarlo
   cuadros: [
     // formato: proporción del lienzo (ancho / alto), para que el marco se ajuste sin recortarlo
@@ -173,7 +176,7 @@ window.CONTENIDO = {
       centro: '¡No seas tímida, deja un post-it al final de tu visita!',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y lee lo que cuenta Beca de él.',
-      reel: '¿Qué será? Pincha la interrogación y te llevo al último reel de Beca.',
+      reel: '¿Qué será? Se sabrá el 13 de enero. Mientras tanto, pincha y te llevo al último reel de Beca.',
       sala: 'Por ahí se vuelve a la Sala I.',
       sala2: 'Por ahí se va a la Sala II, «qui sóc».',
       sala4: 'Por esa abertura se llega a la Sala III, la de la cerámica.',

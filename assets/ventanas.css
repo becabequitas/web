@@ -33,7 +33,7 @@
 .hoja a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 
 /* láminas del cuaderno */
-.mesa{--w:min(86vw,calc((100dvh - 128px)/2*1.555));position:relative;display:flex;flex-direction:column;gap:20px;padding-right:0}
+.mesa{--w:min(86vw,calc((100dvh - 196px)/2*1.555));position:relative;display:flex;flex-direction:column;gap:20px;padding-right:0}
 .lam{position:relative;width:var(--w)}
 .lam > img{display:block;width:100%;aspect-ratio:1893/1218;box-shadow:0 18px 40px rgba(0,0,20,.5)}
 .lam-quiSoc{transform:rotate(-1.1deg)}
@@ -42,8 +42,8 @@
 .lam-ceramica .lam-anillas i{left:auto;right:-1.8%}
 .lam-z{all:unset;position:absolute;cursor:pointer;border-radius:3px;transition:background .2s,box-shadow .2s}
 .lam-z:hover{box-shadow:0 0 0 3px rgba(0,0,128,.55),0 0 24px 8px rgba(255,212,0,.35)}
-.boli{position:absolute;left:calc(100% + 34px);top:9%;height:84%;width:auto;transform:rotate(4deg);filter:drop-shadow(8px 12px 8px rgba(0,0,20,.5))}
-@media (max-width:760px){.boli{display:none}.mesa{--w:min(90vw,calc((100dvh - 128px)/2*1.555))}}
+.pincel{position:absolute;left:calc(100% + 34px);top:9%;height:84%;width:auto;transform:rotate(4deg);filter:drop-shadow(8px 12px 8px rgba(0,0,20,.5))}
+@media (max-width:760px){.pincel{display:none}.mesa{--w:min(90vw,calc((100dvh - 196px)/2*1.555))}}
 
 /* ficha de la obra */
 .ficha{position:relative;width:min(1000px,92vw);min-height:min(600px,70dvh);box-sizing:border-box;padding:clamp(24px,4vw,56px);padding-right:clamp(56px,8vw,110px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,60px);align-items:center;background:#faf6ee url(img/papel/hoja.webp) center/1150px;box-shadow:0 30px 70px rgba(0,0,20,.55);transform-origin:0 50%}
@@ -83,3 +83,14 @@
 .op-notas .postit{color:#2b2510}
 @media (max-width:760px){.op{grid-template-columns:minmax(0,1fr);gap:28px}.vn-in{justify-content:flex-start}.vn[data-v=tarjeta] .vn-in,.vn[data-v=redes] .vn-in,.vn[data-v=obras] .vn-in{justify-content:safe center}.op-notas{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.vn[open],.ficha.pasa{animation:none}.tj-3d{transition:none}}
+
+/* botones para volver */
+.vn-atras{padding:10px 16px;margin-top:4px;background:#fffbe8;color:#000080;box-shadow:0 4px 14px rgba(0,0,20,.35)}
+.vn-atras:hover{background:#ffd400}
+.pincha{margin:0 0 14px;color:#fffbe8;font:italic 400 clamp(28px,3.6vw,40px)/1.1 "IM Fell English",Georgia,serif;text-align:center}
+.ficha{padding-left:clamp(56px,8vw,110px)}
+.ficha-ant{all:unset;cursor:pointer;position:absolute;left:0;top:0;bottom:0;width:clamp(36px,5vw,64px)}
+.ficha-ant::after{content:"←";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;transition:transform .25s}
+.ficha-ant:hover::after{transform:translate(-80%,-50%)}
+@media (max-width:760px){.vn-in{padding-top:76px}}
+@media (max-width:700px){.ficha{padding-left:48px;padding-right:52px}}

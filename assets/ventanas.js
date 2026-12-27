@@ -18,10 +18,10 @@
   }
   function cerrar() { if (limpia) { limpia(); limpia = null; } volverA = []; capa.close(); dentro.innerHTML = ''; if (foco && foco.focus) foco.focus(); }
   function atras() { const f = volverA.pop(); if (f) f(); }
-  function poner(nombre, html, vuelve) {
+  function poner(nombre, html, vuelve, texto = '← Volver') {
     if (limpia) { limpia(); limpia = null; }
     montar(); volverA = vuelve ? [vuelve] : [];
-    capa.dataset.v = nombre; capa.querySelector('.vn-atras').hidden = !vuelve; dentro.innerHTML = html;
+    capa.dataset.v = nombre; { const a = capa.querySelector('.vn-atras'); a.hidden = !vuelve; a.textContent = texto; } dentro.innerHTML = html;
     if (!capa.open) capa.showModal();
     dentro.scrollTop = 0;
   }
@@ -64,13 +64,20 @@
     const L = Q[k]; if (!L) return ''; const o = COL[k]();
     const anillas = Array.from({ length: 11 }, (_, i) => `<i style="top:${(6.4 + i * 8.72).toFixed(2)}%"></i>`).join('');
     return `<section class="lam lam-${k}" aria-label="${M.esc(nombre)}"><img src="${M.esc(M.asset(L.img))}" alt=""><span class="lam-anillas" aria-hidden="true">${anillas}</span>
-      ${L.zonas.slice(0, o.length).map((z, i) => { const [a, b, c, d] = centro(z); return `<button type="button" class="lam-z" data-k="${k}" data-i="${i}" style="left:${a}%;top:${b}%;width:${c - a}%;height:${d - b}%" aria-label="${M.esc(o[i].titulo || 'Pieza ' + (i + 1))}"></button>`; }).join('')}</section>`;
+      ${L.zonas.slice(0, o.length).map((z, i) => { const [a, b, c, d] = centro(z); return `<button type="button" class="lam-z" data-k="${k}" data-i="${i}" style="left:${a}%;top:${b}%;width:${c - a}%;height:${d - b}%" aria-label="${M.esc(o[i].titulo || 'Pieza ' + (i + 1))}"></button>`; }).join('')}${k === 'quiSoc' ? `<a class="lam-z" style="left:66.5%;top:61%;width:17.5%;height:29%" href="${M.esc(M.reel())}" target="_blank" rel="noopener" aria-label="¿Qué será? Ver mi último reel"></a>` : ''}</section>`;
   }
-  const boli = `<svg class="boli" viewBox="0 0 40 620" aria-hidden="true"><defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#05053f"/><stop offset=".35" stop-color="#2b2fae"/><stop offset=".5" stop-color="#6a70e0"/><stop offset=".65" stop-color="#14147a"/><stop offset="1" stop-color="#02022a"/></linearGradient><linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="#6d5a2c"/><stop offset=".4" stop-color="#fff0bf"/><stop offset="1" stop-color="#7d6528"/></linearGradient></defs>
-    <rect x="9" y="8" width="22" height="214" rx="10" fill="url(#bg)"/><rect x="28" y="22" width="5" height="150" rx="2.5" fill="url(#bm)"/><rect x="8" y="214" width="24" height="12" rx="2" fill="url(#bm)"/><rect x="10" y="226" width="20" height="300" fill="url(#bg)"/><path d="M10 526h20l-6 58h-8z" fill="url(#bm)"/><path d="M16 584h8l-3 28h-2z" fill="#222"/></svg>`;
+  const pincel = `<svg class="pincel" viewBox="0 0 70 620" aria-hidden="true"><defs>
+    <linearGradient id="pm" x1="0" x2="1"><stop offset="0" stop-color="#6b2f12"/><stop offset=".3" stop-color="#c9793a"/><stop offset=".45" stop-color="#f0b478"/><stop offset=".7" stop-color="#a8581f"/><stop offset="1" stop-color="#54220b"/></linearGradient>
+    <linearGradient id="pv" x1="0" x2="1"><stop offset="0" stop-color="#6f747c"/><stop offset=".28" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#a9afb7"/><stop offset=".72" stop-color="#e3e6ea"/><stop offset="1" stop-color="#5b6068"/></linearGradient>
+    <linearGradient id="pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2413"/><stop offset=".5" stop-color="#6b4526"/><stop offset=".62" stop-color="#1d2a9c"/><stop offset="1" stop-color="#000080"/></linearGradient></defs>
+    <path d="M35 6c5 0 7 8 8 26 3 70 9 130 10 196 1 60-4 120-7 170H24c-3-50-8-110-7-170 1-66 7-126 10-196 1-18 3-26 8-26z" fill="url(#pm)"/><circle cx="35" cy="26" r="3" fill="#2a1005"/>
+    <path d="M30 60c-4 80-8 150-7 210" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M23 396h24l4 84H19z" fill="url(#pv)"/><path d="M22.500 410h25M22 418h26M19.800 464h30.500M19.500 471h31" stroke="#4d525a" stroke-opacity=".55" stroke-width="1.6"/>
+    <path d="M19 479h32c7 26 8 52 1 78-5 20-12 36-19 53-3-18-9-32-13-52-6-27-7-53-1-79z" fill="url(#pp)"/>
+    <path d="M26 486c-2 30 0 60 6 100M35 486c1 34 1 66-1 104M44 486c3 30 0 62-7 92" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"/></svg>`;
   function obras() {
-    poner('obras', `<div class="mesa">${lamina('quiSoc', 'Obras de qui sóc')}${lamina('ceramica', 'Cerámica')}${boli}</div>`);
-    dentro.querySelectorAll('.lam-z').forEach(b => b.addEventListener('click', () => ficha(b.dataset.k, +b.dataset.i)));
+    poner('obras', `<p class="pincha">Pincha cualquiera</p><div class="mesa">${lamina('quiSoc', 'Obras de qui sóc')}${lamina('ceramica', 'Cerámica')}${pincel}</div>`, cerrar, '← Volver a la fachada');
+    dentro.querySelectorAll('button.lam-z').forEach(b => b.addEventListener('click', () => ficha(b.dataset.k, +b.dataset.i)));
   }
 
   // ficha: la obra real a la izquierda; nombre, tamaño y técnica a la derecha; el borde pasa la página
@@ -79,7 +86,9 @@
     const fila = (t, v) => M.has(v) ? `<dt>${t}</dt><dd>${M.esc(v)}</dd>` : '';
     poner('ficha', `<article class="ficha${paso ? ' pasa' : ''}"><figure class="${o.dibujo ? 'dibujo' : ''}"><img src="${M.esc(M.asset(o.foto))}" alt="${M.esc(o.titulo || 'Pieza de cerámica')}"></figure>
       <div class="ficha-t"><h2>${M.esc(o.titulo || 'Sin título')}</h2><dl>${fila('Tamaño', o.medidas)}${fila('Técnica', o.tecnica)}</dl></div>
-      <button type="button" class="ficha-sig" aria-label="Pasar a la siguiente obra"><span></span></button></article>`, obras);
+      <button type="button" class="ficha-ant" aria-label="Volver a la obra anterior"></button>
+      <button type="button" class="ficha-sig" aria-label="Pasar a la siguiente obra"><span></span></button></article>`, obras, '← Volver a las obras');
+    dentro.querySelector('.ficha-ant').addEventListener('click', () => ficha(k, i - 1, true));
     dentro.querySelector('.ficha-sig').addEventListener('click', () => ficha(k, i + 1, true));
     const tecla = e => { if (e.key === 'ArrowRight') ficha(k, i + 1, true); if (e.key === 'ArrowLeft') ficha(k, i - 1, true); };
     addEventListener('keydown', tecla); limpia = () => removeEventListener('keydown', tecla);

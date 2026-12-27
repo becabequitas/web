@@ -125,7 +125,15 @@
   M.playVideos = root => root.querySelectorAll('video.vt-video').forEach(v => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
 
   // la próxima obra: una interrogación que lleva al último reel (mientras no haya enlace, a los reels de su perfil)
-  M.INCOGNITA = '<div class="incognita" aria-hidden="true">?</div>';
+  M.INCOGNITA = '<div class="incognita" aria-hidden="true"><b>?</b><span class="cuenta" data-cuenta></span></div>';
+  // cuenta atrás de la próxima obra (contenido.js → estreno); cada segundo se actualiza donde se vea
+  const estreno = Date.parse((window.CONTENIDO || {}).estreno || '');
+  const cuenta = () => {
+    if (!estreno) return; const s = Math.max(0, Math.ceil((estreno - Date.now()) / 1000)), d2 = n => String(n).padStart(2, '0');
+    const h = s ? [[Math.floor(s / 86400), 'días'], [d2(Math.floor(s / 3600) % 24), 'h'], [d2(Math.floor(s / 60) % 60), 'min'], [d2(s % 60), 's']].map(([n, t]) => `<i><b>${n}</b>${t}</i>`).join('') : '<em>¡Ya está aquí!</em>';
+    document.querySelectorAll('[data-cuenta]').forEach(e => { if (e.innerHTML !== h) e.innerHTML = h; });
+  };
+  setInterval(cuenta, 1000); addEventListener('DOMContentLoaded', () => { cuenta(); setTimeout(cuenta, 50); });
   M.reel = () => M.url((window.CONTENIDO || {}).reel) || 'https://www.instagram.com/becabequitas/reels/';
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
