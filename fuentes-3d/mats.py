@@ -95,7 +95,7 @@ def make(t,nav=1):
     q=N('estrella'); a=q.n('ShaderNodeAddShader'); q.t.links.new(q.pbr((.9,.6,.2),.2,1),a.inputs[0]); q.t.links.new(q.n('ShaderNodeEmission',{'Color':(1,.7,.25,1),'Strength':{'dia':.6,'tarde':1.6,'noche':1.6}[t]}).outputs[0],a.inputs[1]); q.end(a.outputs[0],False)
     for i,c in enumerate([(.45,.02,.03),(.03,.16,.09),(.75,.68,.55),(.02,.03,.22),(.62,.40,.13)]): simple('regalo%d'%(i+1),c,.32,.0 if i<4 else .7,Coat_Weight=.3)
     emis('luz',(1,.62,.26),{'dia':14,'tarde':16,'noche':14}[t]); emis('luz_farol',(1,.7,.36),{'dia':3,'tarde':40,'noche':45}[t]); emis('bombilla',(1,.72,.38),{'dia':60,'tarde':45,'noche':35}[t]); emis('luz_lejos',(1,.65,.3),{'dia':.6,'tarde':2.4,'noche':2.6}[t])
-    simple('cuarto_tienda',(.85,.6,.36),.9,Emission_Color=(1,.48,.13,1),Emission_Strength={'dia':.5,'tarde':.5,'noche':.4}[t])
+    simple('cuarto_tienda',(.05,.045,.04),.9)
     for n,c in {'verde':(.012,.06,.035),'granate':(.16,.01,.018),'azul':(.012,.025,.09)}.items(): simple('tienda_'+n,c,.32,Coat_Weight=.4); simple('toldo_'+n+'a',tuple(v*1.8 for v in c),.85); simple('toldo_'+n+'b',(.72,.68,.6),.85)
     # suelo
     q=N('acera'); x,y,z=q.sep(q.pos())[:3]; b=q.n('ShaderNodeTexBrick',{'Scale':1,'Mortar Size':.012,'Brick Width':1.1,'Row Height':.7,'Color1':(.24,.235,.23,1),'Color2':(.31,.30,.29,1),'Mortar':(.06,.06,.06,1)}); q.t.links.new(q.comb(x,y,0),b.inputs['Vector'])

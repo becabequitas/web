@@ -6,7 +6,7 @@ from bpy_extras.object_utils import world_to_camera_view as wc
 mats=make('noche'); sc=bpy.context.scene; g=Geo()
 simple('piel',(.62,.38,.27),.5); simple('pelo',(.035,.018,.012),.45); simple('rojo',(.42,.02,.03),.8); simple('marino',(.02,.03,.12),.8); simple('crudo',(.72,.64,.5),.85); simple('verde',(.03,.12,.07),.8); simple('oscuro',(.02,.02,.025),.6); simple('vaquero',(.05,.08,.16),.8); simple('mostaza',(.5,.27,.03),.8); simple('blanco',(.85,.85,.85),.8)
 q=N('visillo'); a=q.n('ShaderNodeMixShader',{0:.90}); q.t.links.new(q.n('ShaderNodeBsdfTransparent').outputs[0],a.inputs[1]); q.t.links.new(q.n('ShaderNodeBsdfTranslucent',{'Color':(.95,.86,.70,1)}).outputs[0],a.inputs[2]); q.end(a.outputs[0],False)
-WIN={'p1b':(0,1.6,5.76,9.8),'p1c':(3.8,1.6,5.76,9.8),'p2a':(-3.8,1.6,11.08,14.6),'p2b':(0,1.6,11.08,14.6),'p3c':(3.8,1.6,15.98,19.6),'b1':(-3.8,1.45,21.41,23.7),'b2':(0,1.45,21.41,23.7),'b3':(3.8,1.45,21.41,23.7)}
+WIN={'p1b':(0,1.6,5.76,9.8),'p1c':(3.8,1.6,5.76,9.8),'p2a':(-3.8,1.6,11.08,14.6),'p2b':(0,1.6,11.08,14.6),'p3c':(3.8,1.6,15.98,19.6),'p3a':(-3.8,1.6,15.98,19.6),'b1':(-3.8,1.45,21.41,23.7),'b2':(0,1.45,21.41,23.7),'b3':(3.8,1.45,21.41,23.7)}
 # cámara idéntica a la de la calle
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 co.location=(-20,-45,7.2); yaw=math.atan2(19.7,45); co.rotation_euler=(math.pi/2,0,-yaw); FW,FH=1.12,.80; cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; cam.lens=36/FW; cam.shift_y=(.45-FH/2)/FW; cam.clip_end=200
@@ -14,7 +14,7 @@ RW=3400; sc.render.resolution_x=RW; sc.render.resolution_y=round(RW*FH/FW)
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.samples=int(A.get('s',28)); cy.use_denoising=True; cy.max_bounces=5; cy.sample_clamp_indirect=3; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - High Contrast'; sc.view_settings.exposure=.05
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.03,.04,.08,1); wd.node_tree.nodes['Background'].inputs[1].default_value=.5
 esc=A['e']
-ESC={'bombilla':'b2','asoma':'p1b','charla':'p2a','arbol':'p2b','baile':'p1c','taza':'p3c','pasa':'b1','pinta':'b3'}
+ESC={'bombilla':'b2','asoma':'p1b','charla':'p2a','arbol':'p2b','baile':'p1c','taza':'p3c','pasa':'b1','pinta':'p3a'}
 win=ESC[esc]; X,WW,Z0,Z1=WIN[win]; H=WW/2; Y0=.5; D=3.0; dz=.12 if win[0]=='b' else 0
 def room(x0,x1,z0,z1,m='cuarto_luz'):
     for vs in ([(x0,Y0+D,z0),(x1,Y0+D,z0),(x1,Y0+D,z1),(x0,Y0+D,z1)],[(x0,-.2,z0),(x0,Y0+D,z0),(x0,Y0+D,z1),(x0,-.2,z1)],[(x1,-.2,z0),(x1,Y0+D,z0),(x1,Y0+D,z1),(x1,-.2,z1)],[(x0,-.2,z1),(x0,Y0+D,z1),(x1,Y0+D,z1),(x1,-.2,z1)]): g.add(m,vs,[(0,1,2,3)])
@@ -103,8 +103,8 @@ elif esc=='pasa':
         pose(p,suma(BR,{} if st else paso(t*6),{'upperarm_l':[('y',-120*k)],'upperarm_r':[('y',120*k)],'lowerarm_l':[('y',-30*k)],'lowerarm_r':[('y',30*k)],'spine_02':[('y',10*math.sin(t*20)*k)],'head':[('x',-10*k)]}))
 elif esc=='pinta':
     p=persona('A','f',alto=K,mats=ropa('crudo','vaquero')); lamp((BX-.5,2.3,Z1-.2),130); lamp((BX+.0,.4,Z1-.5),14)
-    for x0,x1 in((.45,.68),(1.0,.76)): g.tube('madera',[(BX+x0,1.35,fl),(BX+x1,1.45,Z1+.1)],.022,6)
-    g.push(T(BX+.72,1.38,fl+1.45)@RZ(28)); g.box('crudo',-.42,.42,0,.03,-.42,.5); 
+    for x0,x1 in((.45,.68),(1.0,.76)): g.tube('madera',[(BX+x0,1.35,fl),(BX+x1,1.45,fl+2.9)],.022,6)
+    g.push(T(BX+.72,1.38,fl+1.75)@RZ(28)@S(1.2,1.2,1.2)); g.box('crudo',-.42,.42,0,.03,-.42,.5); 
     for i in range(16): cx_,cz_=R.uniform(-.34,.34),R.uniform(-.34,.42); g.box(R.choice(['lazo','marino','mostaza','lazo_o','verde']),cx_-.09,cx_+.09,-.004,0,cz_-.05,cz_+.05)
     g.pop(); pi=adj('pi','madera',lambda G:G.tube('madera',[(0,0,-.08),(0,0,.14)],.008,5))
     def upd(t):

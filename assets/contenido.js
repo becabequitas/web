@@ -142,6 +142,26 @@ window.CONTENIDO = {
     disponibilidad: '',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
+  // Redes sociales: salen en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
+  // Solo aparecen las que tienen enlace.
+  redes: [
+    { nombre: 'Instagram', url: 'https://www.instagram.com/becabequitas' },
+    { nombre: 'TikTok', url: '' },
+  ],
+
+  // Láminas del cuaderno (portada → Obras). zona: contorno de cada dibujo en la lámina, en % (no tocar).
+  // Las de «qui sóc» enseñan el cuadro con el mismo número de la lista «cuadros».
+  cuaderno: {
+    quiSoc: { img: 'assets/img/papel/obras-qui-soc.webp', zonas: ['15.3,10.1 33.1,11.1 35.3,54.4 17.6,54.3', '42.6,18.5 59.6,18.6 60.4,54.0 43.4,55.4', '69.8,29.4 81.7,28.9 81.7,52.5 69.9,52.7', '21.3,62.5 52.3,61.7 52.6,87.3 21.9,88.9'] },
+    ceramica: { img: 'assets/img/papel/obras-ceramica.webp', zonas: ['10.9,7.4 26.6,6.2 25.9,45.7 11.4,46.3', '35.4,20.7 55.8,19.4 55.6,39.6 35.5,40.5', '63.2,18.6 95.3,16.7 93.6,59.5 62.5,60.3'] },
+  },
+  // Piezas de cerámica de esa lámina. foto: la foto real (mientras esté vacía, se ve la ilustración)
+  piezas: [
+    { titulo: '', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-1.webp' },
+    { titulo: '', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-2.webp' },
+    { titulo: 'El Pastillero', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-3.webp' },
+  ],
+
   // ---------------- TARJETA DE VISITA ----------------
   // La reparte Beks. Imágenes del anverso y el reverso, p. ej. 'assets/img/tarjeta-anverso.jpg'
   tarjeta: { anverso: 'assets/img/tarjeta-anverso.jpg', reverso: 'assets/img/tarjeta-reverso.jpg' },
@@ -157,7 +177,7 @@ window.CONTENIDO = {
 
   guia: {
     // en la fachada, la primera vez que se entra
-    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y un sitio para dejar una nota.', 'En las demás vive gente. ¡Fíjate bien, que a veces se asoman!'],
+    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'En las demás vive gente. ¡Fíjate bien, que a veces se asoman!'],
     nombre: 'Beks',
     // al pinchar a Beks cuando no está hablando
     hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',
@@ -195,7 +215,7 @@ window.CONTENIDO = {
     sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
     mandil: '¡Un segundito, que me pongo el mandil!',
     cestaAnadido: '¡Buena elección! Ya está en tu cesta.',
-    pedidoGracias: '¡Pedido enviado! Beca te escribirá muy pronto para el pago y el envío.',
+    pedidoGracias: '¡Pedido hecho! Muchas gracias. Beca se pone con él enseguida.',
     paredes: {
       izquierda: '¡No seas tímida, deja un post-it al final de tu visita!',
       centro: 'Estos son sus cinco favoritos. Pincha cualquier cuadro para ampliarlo y te cuento su historia.',
@@ -218,7 +238,7 @@ window.CONTENIDO = {
       piezas: 'Cinco piezas de cerámica de Beca. Pincha una para apartarla en tu cesta.',
       prints: 'Prints de «nostalgia // no te sulfures». Pincha uno y va directo a tu cesta.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
-      cesta: 'Tu cesta. Desde aquí me mandas el pedido y Beca te escribe para el pago y el envío.',
+      cesta: 'Tu cesta. Cuando lo tengas todo, pulsa «Tramitar el pedido».',
     },
     // al empezar la visita (en la sala por la que se entre)
     avisoTarjetas: 'Tengo tarjetas de visita, no dudes en pedírmelas.',

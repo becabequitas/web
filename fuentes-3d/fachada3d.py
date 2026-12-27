@@ -60,7 +60,7 @@ def rustic(g,mat,x0,x1,z0,z1,ops,course=.42,pr=.055,gap=.05):
                 if ox0-m>=q or ox1+m<=p: ns_=[s_ for s_ in ns_ if s_!=(p,min(q,ox0-m)) and s_!=(max(p,ox1+m),q)]+[(p,q)]
             segs=ns_
         for p,q in segs: g.exx(mat,[(0.01,a-.02),(-pr,a),(-pr,b),(0.01,b+.02)],p,q)
-def window(g,x0,x1,z0,z1,name=None,rs=0,y=.26,lit=False,det=True,curt=True,arc=False,rows=3,mirror=False):
+def window(g,x0,x1,z0,z1,name=None,rs=0,y=.26,lit=False,det=True,curt=True,arc=False,rows=3,mirror=False,ancho=True):
     fr='madera_b'; w=x1-x0; cx=(x0+x1)/2; f=.07
     g.box(fr,x0,x0+f,y-.03,y+.06,z0,z1); g.box(fr,x1-f,x1,y-.03,y+.06,z0,z1); g.box(fr,x0,x1,y-.03,y+.06,z0,z0+.1)
     g.box(fr,x0,x1,y-.03,y+.06,z1-f,z1) if not rs else g.exy(fr,arch(cx,w/2,z1-rs,rs)+[(p[0]*.93+cx*.07,p[1]-.09) for p in reversed(arch(cx,w/2,z1-rs,rs))],y-.03,y+.06)
@@ -74,8 +74,8 @@ def window(g,x0,x1,z0,z1,name=None,rs=0,y=.26,lit=False,det=True,curt=True,arc=F
     else: g.box(gl,x0+.03,x1-.03,y+.01,y+.016,z0+.05,z1-.03)
     if det:
         # habitación
-        d=2.8; mr=.8; rm='cuarto_luz' if lit else 'cuarto'
-        a,b=x0-mr,x1+mr; Z0=z0-.05; Z1=z1+.35; yb=.5
+        d=2.8 if ancho else 1.9; mr=.8 if ancho else .06; rm='cuarto_luz' if lit else 'cuarto'
+        a,b=x0-mr,x1+mr; Z0=z0-.05; Z1=z1+(.35 if ancho else .04); yb=.5
         for (vs,fc) in [ ([(a,yb+d,Z0),(b,yb+d,Z0),(b,yb+d,Z1),(a,yb+d,Z1)],(0,1,2,3)), ([(a,yb,Z0),(a,yb+d,Z0),(a,yb+d,Z1),(a,yb,Z1)],(0,1,2,3)), ([(b,yb+d,Z0),(b,yb,Z0),(b,yb,Z1),(b,yb+d,Z1)],(0,1,2,3)), ([(a,yb,Z1),(a,yb+d,Z1),(b,yb+d,Z1),(b,yb,Z1)],(0,1,2,3)) ]: g.add(rm,vs,[fc])
         g.add('parquet',[(a,yb,Z0),(b,yb,Z0),(b,yb+d,Z0),(a,yb+d,Z0)],[(0,1,2,3)])
         if curt:
@@ -130,17 +130,21 @@ def dormer(g,cx,z,w=1.45,h=2.35,lit=False,det=True,mat='piedra',name=None):
         for i in range(n):
             for k in range(4): q=i*5+k; fs.append((q,q+5,q+6,q+1))
         g.add('nieve',vs,fs)
-    window(g,x0,x1,z+.06,z+h,name,lit=lit,det=det,y=.18,rows=3)
+    window(g,x0,x1,z+.06,z+h,name,lit=lit,det=det,y=.18,rows=3,ancho=False)
     g.pop()
 def chimney(g,x0,x1,y0,y1,z0,z1,mat='piedra'):
     g.box(mat,x0,x1,y0,y1,z0,z1); g.box(mat,x0-.08,x1+.08,y0-.08,y1+.08,z1-.3,z1-.18); g.box(mat,x0-.12,x1+.12,y0-.12,y1+.12,z1-.1,z1+.04)
     snow(g,x0-.12,x1+.12,y0-.12,y1+.12,z1+.04,.14)
     n=max(2,int((y1-y0)/.55))
     for i in range(n): g.lathe('barro',[(.16,0),(.13,.1),(.12,.5),(.15,.55),(.15,.6),(.1,.6),(.1,.3)],((x0+x1)/2,y0+(i+.5)*(y1-y0)/n,z1+.03),14)
-def roof(g,w,z,depth,hip_l=True,hip_r=True,h1=3.8,h2=.8,run=1.7):
+def roof(g,w,z,depth,hip_l=True,hip_r=True,h1=3.8,h2=.8,run=1.7,huecos=()):
     """mansarda: faldón empinado de pizarra + cubierta baja de zinc con nieve"""
     a=-w/2;b=w/2; al=a+(.35 if hip_l else 0); bl=b-(.35 if hip_r else 0); at=a+(run if hip_l else 0); bt=b-(run if hip_r else 0); y0=.35;y1=run; zt=z+h1
-    g.add('pizarra',[(al,y0,z),(bl,y0,z),(bt,y1,zt),(at,y1,zt)],[(0,1,2,3)])
+    if not huecos: g.add('pizarra',[(al,y0,z),(bl,y0,z),(bt,y1,zt),(at,y1,zt)],[(0,1,2,3)])
+    else:   # faldón abierto tras las buhardillas, para que dentro haya habitación
+        zc=z+2.75; yc=y0+(y1-y0)*(zc-z)/h1; hh=[(c-.8,c+.8) for c in huecos]; ab=[al]+[q for p in hh for q in p]+[bl]; ar=[at]+[q for p in hh for q in p]+[bt]
+        for i in range(0,len(ab),2): g.add('pizarra',[(ab[i],y0,z),(ab[i+1],y0,z),(ar[i+1],y1,zt),(ar[i],y1,zt)],[(0,1,2,3)])
+        for p,q in hh: g.add('pizarra',[(p,yc,zc),(q,yc,zc),(q,y1,zt),(p,y1,zt)],[(0,1,2,3)])
     if hip_l: g.add('pizarra',[(al,depth-.3,z),(al,y0,z),(at,y1,zt),(at,depth-run,zt)],[(0,1,2,3)])
     if hip_r: g.add('pizarra',[(bl,y0,z),(bl,depth-.3,z),(bt,depth-run,zt),(bt,y1,zt)],[(0,1,2,3)])
     ym=(y1+depth-run)/2

@@ -25,6 +25,7 @@
     estanteria: 'sala-4/estanteria/',
     sala5: 'sala-5/',
     contacto: 'sala-5/contacto/',
+    tienda: 'tienda/',
   };
 
   const M = (window.Museo = {});
@@ -33,6 +34,34 @@
     let p = ROUTES[name] != null ? ROUTES[name] : name;
     if (!CLEAN_URLS && (p === '' || p.endsWith('/'))) p += 'index.html';
     return ROOT + p + (hash ? '#' + hash : '');
+  };
+  // ================= CATÁLOGO DE LA TIENDA =================
+  // Láminas y originales, con tamaño y precio (envío incluido). Lo que haya en la pestaña «Productos»
+  // de la hoja de cálculo manda sobre esto: así Beca cambia precios y unidades sin tocar la web.
+  M.catalogo = () => {
+    const C = window.CONTENIDO || {}, T = C.tienda || {}, num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return n > 0 ? n : null; }, l = [];
+    (T.laminas || []).forEach((b, i) => {
+      const q = (C.cuadros || [])[i] || {}, t = M.has(b.titulo) ? b.titulo : q.titulo;
+      (T.tamanosLaminas || []).forEach(o => l.push({ id: `lamina-${i + 1}-${o.id}`, grupo: `lamina-${i + 1}`, titulo: `Lámina «${t}»`, nombre: t, tipo: 'Lámina', coleccion: 'qui sóc', tamano: o.nombre, medidas: o.medidas, precio: num(o.precio), img: M.has(b.img) ? b.img : q.img, stock: null }));
+    });
+    (C.cuadros || []).forEach((q, i) => { if (q.disponible) l.push({ id: `original-qui-soc-${i + 1}`, grupo: `original-${i + 1}`, titulo: `Original «${q.titulo}»`, nombre: q.titulo, tipo: 'Original', coleccion: 'qui sóc', tamano: 'Pieza única', medidas: q.medidas, precio: num(q.precio), img: q.img, stock: 1 }); });
+    return l;
+  };
+  // une el catálogo con la hoja de cálculo; si no contesta, vale el de la web
+  M.tiendaRemota = async () => {
+    const u = ((window.CONTENIDO || {}).resenas || {}).url; if (!M.has(u)) return null;
+    try {
+      const c = JSON.parse(sessionStorage.getItem('beca-tienda') || 'null'); if (c && Date.now() - c.t < 120000) return c.d;
+      const d = await (await fetch(u + '?que=tienda')).json(); if (!d || !Array.isArray(d.productos)) return null;
+      sessionStorage.setItem('beca-tienda', JSON.stringify({ t: Date.now(), d })); return d;
+    } catch (e) { return null; }
+  };
+  M.unirCatalogo = d => {
+    const base = M.catalogo(); if (!d) return base; const r = new Map(d.productos.map(p => [String(p.id), p]));
+    const l = base.filter(p => !r.has(p.id) || r.get(p.id).visible !== false).map(p => { const x = r.get(p.id); return x ? { ...p, precio: x.precio > 0 ? x.precio : null, stock: x.stock === '' || x.stock == null ? (p.tipo === 'Original' ? 1 : null) : +x.stock } : p; });
+    const ya = new Set(base.map(p => p.id));
+    d.productos.forEach(x => { if (!ya.has(String(x.id)) && x.visible !== false && M.has(x.titulo)) l.push({ id: String(x.id), grupo: x.titulo, titulo: x.titulo, nombre: x.titulo, tipo: x.tipo || '', coleccion: x.coleccion || '', tamano: x.tamano || '', medidas: '', precio: x.precio > 0 ? x.precio : null, img: M.url(x.foto) || (/^assets\//.test(x.foto || '') ? x.foto : ''), stock: x.stock === '' || x.stock == null ? null : +x.stock }); });
+    return l;
   };
   // enlaces externos seguros (http/https/mailto); devuelve '' si no vale
   M.url = u => (typeof u === 'string' && /^(https?:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : '');

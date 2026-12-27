@@ -8,37 +8,26 @@
   const suave = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, tramo = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 
   // ---------- menú: cada ventana con luz lleva a un sitio ----------
-  const ct = C.contacto || {}, insta = String(ct.instagram || '').replace(/^@/, '');
   const MUSEO = { t: 'Museo', s: 'Entrar', href: M.route('sala') };
   const MENU = [
     { h: 'pu',  ...MUSEO },
     { h: 'e1',  ...MUSEO, copia: true },
     { h: 'e2',  ...MUSEO, copia: true },
-    { h: 'p2c', t: 'Obras', s: 'Cuadros y cerámica', panel: true },
-    { h: 'p3b', t: 'Tienda', s: 'Láminas y cerámica', href: M.route('sala5') },
-    { h: 'p1a', t: 'Contacto', s: 'Escríbeme', href: M.route('contacto') },
-    { h: 'p3a', t: 'Notas', s: 'Déjame una reseña', href: M.route('izquierda') },
+    { h: 'p2c', t: 'Obras', s: 'Cuadros y cerámica', panel: 'obras' },
+    { h: 'p3b', t: 'Tienda', s: 'Láminas y originales', href: M.route('tienda') },
+    { h: 'p1a', t: 'Contacto', s: 'Mi tarjeta', panel: 'tarjeta' },
+    { h: 'b3', t: 'Opiniones', s: 'Déjame un post-it', panel: 'opiniones' },
   ];
   const caja = p => { const x = p.map(a => a[0]), y = p.map(a => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
   toma.insertAdjacentHTML('beforeend', MENU.map(m => {
     const [x0, y0, x1, y1] = caja(D.huecos[m.h]), pc = v => (v * 100).toFixed(3) + '%';
     const st = `style="left:${pc(x0)};top:${pc(y0)};width:${pc(x1 - x0)};height:${pc(y1 - y0)}"`;
-    const r = `<span class="rotulo${m.copia ? ' copia' : ''}"><b>${M.esc(m.t)}</b><small>${M.esc(m.s)}</small></span>`;
+    const r = `<span class="halo"></span><span class="rotulo${m.copia ? ' copia' : ''}"><b>${M.esc(m.t)}</b><small>${M.esc(m.s)}</small></span>`;
     const ac = m.copia ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${M.esc(m.t + ' · ' + m.s)}"`;
-    return m.panel ? `<button type="button" class="ventana" data-obras ${st} ${ac}>${r}</button>` : `<a class="ventana" href="${M.esc(m.href)}" ${st} ${ac}>${r}</a>`;
+    return m.panel ? `<button type="button" class="ventana" data-ventana="${m.panel}" ${st} ${ac}>${r}</button>` : `<a class="ventana" href="${M.esc(m.href)}" ${st} ${ac}>${r}</a>`;
   }).join(''));
-  $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? '<button type="button" data-obras>Obras</button>' : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('')
-    + (insta ? `<a href="https://instagram.com/${encodeURIComponent(insta)}" target="_blank" rel="noopener">Instagram</a>` : '');
-  const img1 = ((C.cuadros || [])[2] || {}).img, nos = (C.nostalgia || []).find(n => M.has(n.img));
-  $('#obras-l').innerHTML = [
-    { t: 'qui sóc', s: 'Cuadros', href: M.route('sala2'), i: img1 },
-    { t: 'nostalgia', s: (C.sala3 || {}).enObras ? 'Cuadros · en obras' : 'Cuadros', href: M.route('sala3'), i: nos && nos.img },
-    { t: 'Cerámica', s: 'Piezas de barro', href: M.route('sala4'), i: ((C.favoritos || [])[0] || {}).img },
-  ].map(o => `<li><a href="${M.esc(o.href)}"><i${M.has(o.i) ? ` style="background-image:url('${M.esc(M.asset(o.i))}')"` : ''}></i><b>${M.esc(o.t)}</b><small>${M.esc(o.s)}</small></a></li>`).join('');
-  const dlg = $('#obras');
-  document.addEventListener('click', e => { if (e.target.closest('[data-obras]')) dlg.showModal(); });
-  $('#obras-x').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? `<button type="button" data-ventana="${m.panel}">${M.esc(m.t)}</button>` : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('');
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (b) Ventanas.abrir(b.dataset.ventana); });
 
   // ---------- la hora en España: día, atardecer o noche ----------
   // salida y puesta de sol aproximadas en Madrid, a mitad de cada mes (hora local)

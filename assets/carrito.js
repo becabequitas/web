@@ -1,24 +1,22 @@
 /* ==========================================================
    La cesta de la tienda (Sala V)
    Pinchando una lámina, un print o una pieza de cerámica de cerca, se añade aquí.
-   Desde la cesta se envía el pedido: llega a la hoja de cálculo de Beca (pestaña «Pedidos»)
-   y Beca escribe a la persona para el pago y el envío.
+   Desde la cesta se pasa a la pantalla de pago (tienda/), que envía el pedido a la hoja de Beca.
    API: Carrito.mount() · Carrito.add(producto, desdeElemento) · Carrito.elegir(producto, opciones, desdeElemento) · Carrito.open() · Carrito.count()
    ========================================================== */
 (function () {
   const M = window.Museo, C = window.CONTENIDO || {}, G = C.guia || {};
   const KEY = 'beca-cesta';
   const CESTA = 'assets/img/cesta.svg';
-  let items = cargar(), btn, panel, lista, totalEl, form, estado, mounted = false;
+  let items = cargar(), btn, panel, lista, totalEl, mounted = false; const oyentes = [];
 
   function cargar() { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function guardar() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} pintar(); }
+  function guardar() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} pintar(); oyentes.forEach(f => f()); }
   const euros = n => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
   const precio = it => (typeof it.precio === 'number' && it.precio > 0 ? it.precio : null);
   // un original es pieza única: como mucho 1
   const tope = it => (String(it.id).startsWith('original-') ? 1 : 20);
   const count = () => items.reduce((a, it) => a + it.cantidad, 0);
-  const url = () => ((C.resenas && !Array.isArray(C.resenas)) ? C.resenas.url : '') || '';
 
   function mount() {
     if (mounted) return window.Carrito;
@@ -37,22 +35,11 @@
       <p class="cesta-vacia">Tu cesta está vacía. Acércate a un expositor y pincha lo que te guste.</p>
       <div class="cesta-pie">
         <p class="cesta-total"></p>
-        <form class="cesta-form" novalidate>
-          <p class="cesta-nota">Al enviar el pedido, Beca lo revisa y te escribe a tu email con el total (con envío) y cómo pagar. Todavía no se paga nada.</p>
-          <label>Nombre<input name="nombre" maxlength="60" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-          <label>Dirección de envío<textarea name="direccion" rows="2" maxlength="300" autocomplete="street-address" placeholder="Calle, número, ciudad, código postal y país" required></textarea></label>
-          <label>Mensaje para Beca <small>(opcional)</small><textarea name="mensaje" rows="2" maxlength="500"></textarea></label>
-          <label class="cesta-trampa" aria-hidden="true">No rellenar<input name="web" tabindex="-1" autocomplete="off"></label>
-          <button type="submit" class="cesta-enviar">Enviar pedido</button>
-          <p class="cesta-estado" role="status" aria-live="polite"></p>
-        </form>
+        <a class="cesta-enviar" href="${M.esc(M.route('tienda', 'pago'))}">Tramitar el pedido</a>
       </div>`;
     document.body.append(btn, panel);
     lista = panel.querySelector('.cesta-lista');
     totalEl = panel.querySelector('.cesta-total');
-    form = panel.querySelector('.cesta-form');
-    estado = panel.querySelector('.cesta-estado');
     panel.querySelector('.cesta-x').addEventListener('click', close);
     addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
     lista.addEventListener('click', e => {
@@ -63,8 +50,6 @@
       if (b.dataset.acc === 'quitar' || it.cantidad < 1) items = items.filter(x => x !== it);
       guardar();
     });
-    form.addEventListener('submit', enviar);
-    form.dataset.t0 = Date.now();
     pintar();
     return window.Carrito;
   }
@@ -91,15 +76,15 @@
     panel.querySelector('.cesta-pie').hidden = n === 0;
     const conPrecio = items.filter(precio), suma = conPrecio.reduce((a, it) => a + precio(it) * it.cantidad, 0);
     totalEl.innerHTML = !n ? '' : conPrecio.length === items.length
-      ? `Total <b>${euros(suma)}</b> <small>+ envío</small>`
-      : conPrecio.length ? `Total <b>${euros(suma)}</b> <small>+ lo que está a consultar + envío</small>` : 'Total <b>a consultar</b> <small>Beca te dirá el precio con el envío</small>';
+      ? `Total <b>${euros(suma)}</b> <small>envío incluido</small>`
+      : conPrecio.length ? `Total <b>${euros(suma)}</b> <small>+ lo que está a consultar</small>` : 'Total <b>a consultar</b> <small>Beca te dirá el precio, con el envío incluido</small>';
   }
 
   function add(p, desde) {
     mount();
     const it = items.find(x => x.id === p.id);
     if (it) it.cantidad = Math.min(tope(it), it.cantidad + 1);
-    else items.push({ id: p.id, titulo: p.titulo, coleccion: p.coleccion, precio: p.precio, img: p.img || '', cantidad: 1 });
+    else items.push({ id: p.id, titulo: p.titulo + (p.tamano ? ' · ' + p.tamano : ''), coleccion: p.coleccion, precio: p.precio, img: p.img || '', cantidad: 1 });
     guardar();
     // la cosa «vuela» a la cesta
     if (desde && !M.reduce) {
@@ -131,7 +116,7 @@
         const b = e.target.closest('[data-op]'); if (!b) return;
         const o = elige._ops[+b.dataset.op], q = elige._p;
         cerrarElige();
-        add({ ...q, id: `${q.id}-${o.id}`, titulo: `${q.titulo} · ${o.nombre}`, precio: aNum(o.precio) }, elige._desde);
+        add({ ...q, id: `${q.id}-${o.id}`, titulo: q.titulo, tamano: o.nombre, precio: aNum(o.precio) }, elige._desde);
       });
       addEventListener('keydown', e => { if (e.key === 'Escape' && !elige.hidden) cerrarElige(); });
     }
@@ -149,40 +134,15 @@
   function cerrarElige() { elige.classList.remove('on'); elige.hidden = true; }
   const aNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return n > 0 ? n : null; };
 
-  function open() { mount(); panel.hidden = false; estado.textContent = ''; requestAnimationFrame(() => panel.classList.add('on')); panel.querySelector('.cesta-x').focus(); }
+  function open() { mount(); panel.hidden = false; requestAnimationFrame(() => panel.classList.add('on')); panel.querySelector('.cesta-x').focus(); }
   function close() { panel.classList.remove('on'); setTimeout(() => { panel.hidden = true; }, 250); btn.focus(); }
 
-  async function enviar(e) {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(form));
-    const err = t => { estado.textContent = t; estado.className = 'cesta-estado mal'; };
-    if (!items.length) return err('Tu cesta está vacía.');
-    if (!d.nombre.trim()) return err('Dime tu nombre.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return err('Revisa el email: ahí te escribirá Beca.');
-    if (d.direccion.trim().length < 8) return err('Falta la dirección de envío.');
-    if (Date.now() - +form.dataset.t0 < 2500) return err('Un segundito… vuelve a pulsar.');
-    if (!url()) return err(`La tienda todavía no recibe pedidos. Escribe a Beca: ${(C.contacto || {}).email || ''}`);
-    const pedido = {
-      tipo: 'pedido', web: d.web,
-      nombre: d.nombre.trim(), email: d.email.trim(), direccion: d.direccion.trim(), mensaje: (d.mensaje || '').trim(),
-      items: items.map(it => ({ id: it.id, titulo: it.titulo, coleccion: it.coleccion, precio: precio(it), cantidad: it.cantidad })),
-    };
-    const boton = form.querySelector('.cesta-enviar');
-    boton.disabled = true; estado.className = 'cesta-estado'; estado.textContent = 'Enviando tu pedido…';
-    try {
-      // text/plain: así Google Apps Script lo recibe sin pedir permisos extra al navegador
-      const res = await fetch(url(), { method: 'POST', body: JSON.stringify(pedido) });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'error');
-      items = []; guardar(); form.reset(); form.dataset.t0 = Date.now();
-      estado.className = 'cesta-estado bien';
-      estado.textContent = `¡Pedido enviado! Beca te escribirá a ${pedido.email} para el pago y el envío.`;
-      panel.querySelector('.cesta-pie').hidden = false; totalEl.innerHTML = '';
-      if (window.Guia && M.has(G.pedidoGracias)) Guia.say([G.pedidoGracias], { autoHide: true });
-    } catch (x) {
-      err(`No se ha podido enviar. Inténtalo otra vez en un momento o escribe a Beca: ${(C.contacto || {}).email || ''}`);
-    } finally { boton.disabled = false; }
+  function vaciar() { items = []; guardar(); }
+  function cantidad(id, n, p) {   // fija las unidades de un producto (la usa la lista de la tienda)
+    let it = items.find(x => x.id === id);
+    if (!it && n > 0 && p) { it = { id, titulo: p.titulo + (p.tamano && p.tipo !== 'Original' ? ' · ' + p.tamano : ''), coleccion: p.coleccion, precio: p.precio, img: p.img || '', cantidad: 0 }; items.push(it); }
+    if (it) { it.cantidad = Math.max(0, Math.min(tope(it), n)); if (!it.cantidad) items = items.filter(x => x !== it); }
+    guardar();
   }
-
-  window.Carrito = { mount, add, elegir, open, close, count };
+  window.Carrito = { mount, add, elegir, open, close, count, vaciar, cantidad, euros, tope, alCambiar(f) { oyentes.push(f); }, get items() { return items; } };
 })();

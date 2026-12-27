@@ -8,13 +8,13 @@ if NAV==0:
     import lib as _l
     def nada(*a,**k): pass
     garland=firtree=gift=bow=bank=mound=nada; F.garland=nada; F.bow=nada
-LIT=('pu','e1','e2','p1a','p2c','p3b','p3a')
+LIT=('pu','e1','e2','p1a','p2c','p3b','b3')   # solo las ventanas que abren algo; los demás edificios, apagados
 # ================= edificio principal =================
 W0=14; DEP=13
 facade(g,W0,lit=LIT,ids=True)
 g.box('cuarto',-6.5,6.5,4.6,12.5,.2,21)   # núcleo opaco
 g.push(T(-7,DEP/2,0)@RZ(-90)); facade(g,DEP,bays=(-3.6,0,3.6),front=False,mat='piedra',snowq=.8,det=False); g.pop()
-roof(g,W0,21.2,DEP)
+roof(g,W0,21.2,DEP,huecos=(-3.8,0,3.8))
 chimney(g,5.6,6.7,2.2,5.2,21,27.2); chimney(g,-6.0,-4.9,3.0,6.0,21,27.2)
 # decoración
 z=16.75; xs=[-6.6+13.2*i/6 for i in range(7)]
@@ -60,7 +60,7 @@ for i in range(12): x=-3.35+(i%4)*.38+R.uniform(-.05,.05); zz=8.2+(i//4)*.42; g.
 bank(g,-6.9,-1.9,-.25,.32,.16,0); bank(g,1.9,40,-.25,.32,.16,0); bank(g,.3,40,-7.35,.35,.16,0,'y')
 # ================= vecinos =================
 def vecino(x0,w,sz,m,bays,shop=None,dorm=True,lit=(),z2=None,dep=12,flank=False):
-    g.push(T(x0+w/2,0,0)@S(1,1,sz)); facade(g,w,bays=bays,mat=m,mat2=m+'2',shop=shop,dorm=dorm,lit=lit,ids=True,snowq=1); g.box('cuarto',-w/2+.4,w/2-.4,4.6,dep-.4,.2,21)
+    lit=(); g.push(T(x0+w/2,0,0)@S(1,1,sz)); facade(g,w,bays=bays,mat=m,mat2=m+'2',shop=shop,dorm=dorm,lit=lit,ids=True,snowq=1); g.box('cuarto',-w/2+.4,w/2-.4,4.6,dep-.4,.2,21)
     if dorm: roof(g,w,21.2,dep,False,False)
     else: g.box(m,-w/2,w/2,.0,.4,21.1,21.9); g.box('zinc_n',-w/2,w/2,0,dep,21.1,21.4); snow(g,-w/2,w/2,-.05,.45,21.9,.18)
     g.pop()
@@ -77,7 +77,7 @@ chimney(g,XL-1.3,XL-.2,3,6,20,27,'pC'); vecino(XL-28,14.4,.9,'pA',(-3.7,0,3.7),d
 # calle lateral: fila derecha (mira a -x) y remate al fondo
 yy=DEP+.3
 for i,(w,sz,m) in enumerate([(13,.93,'pB'),(14,1.02,'pC'),(13,.9,'pA'),(15,1.0,'pB'),(14,.92,'pC'),(14,1.0,'pA')]):
-    g.push(T(-7+(.0 if i%2 else .12),yy+w/2,0)@RZ(-90)@S(1,1,sz)); facade(g,w,bays=(-3.7,0,3.7),front=True,det=i<2,mat=m,mat2=m+'2',shop=['granate',None,'verde',None,'azul',None][i],dorm=i%2==0,lit=[('p1a','p2b'),('p3c','p1b'),(),(),(),()][i],ids=True,rail=i<3,ends=False); g.box('cuarto',-w/2+.3,w/2-.3,5,10,.1,21); 
+    g.push(T(-7+(.0 if i%2 else .12),yy+w/2,0)@RZ(-90)@S(1,1,sz)); facade(g,w,bays=(-3.7,0,3.7),front=True,det=i<2,mat=m,mat2=m+'2',shop=['granate',None,'verde',None,'azul',None][i],dorm=i%2==0,lit=(),ids=True,rail=i<3,ends=False); g.box('cuarto',-w/2+.3,w/2-.3,5,10,.1,21); 
     if i%2==0: roof(g,w,21.2,10,False,False)
     else: g.box('zinc_n',-w/2,w/2,0,10,21.1,21.5)
     g.pop(); yy+=w
@@ -135,7 +135,7 @@ if modo!='masc':
     sun=light('SUN',(0,0,50),{'dia':5.2,'tarde':1.6,'noche':.16}[t],{'dia':(1,.86,.68),'tarde':(1,.5,.28),'noche':(.55,.68,1)}[t],angle=math.radians({'dia':1.2,'tarde':4,'noche':3}[t]))
     d=Vector({'dia':(.80,.62,-.60),'tarde':(.85,.5,-.2),'noche':(-.4,.75,-.75)}[t]); sun.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
     for p in LAMP: light('POINT',p,{'dia':800,'tarde':420,'noche':230}[t],(1,.66,.32),shadow_soft_size=.12)
-    for p,w in TIENDA: a=light('AREA',p,{'dia':700,'tarde':420,'noche':320}[t],(1,.7,.4),shape='RECTANGLE',size=w,size_y=1.6)
+    for p,w in (): a=light('AREA',p,{'dia':700,'tarde':420,'noche':320}[t],(1,.7,.4),shape='RECTANGLE',size=w,size_y=1.6)
     if t!='dia':
         for p in FAROL: light('POINT',p,{'tarde':70,'noche':110}[t] if p[2]>3.8 else 40,(1,.62,.3),shadow_soft_size=.06)
         # bañador cálido de la fachada, como en los edificios iluminados

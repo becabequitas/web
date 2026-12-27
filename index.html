@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/museo.css?v=202612271126">
+<link rel="stylesheet" href="assets/museo.css?v=202612271239">
+<link rel="stylesheet" href="assets/ventanas.css?v=202612271239">
 <style>
   html,body{height:100%;overflow:hidden}
   body{margin:0;background:#0b1034}
@@ -58,10 +59,17 @@
   /* ventanas que llevan a un sitio */
   .ventana{position:absolute;display:block;z-index:4;text-decoration:none;color:#000080;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0;margin:0;cursor:pointer;font:inherit}
   .ventana::before{content:"";position:absolute;inset:-6px}                    /* zona de toque algo mayor */
-  .ventana::after{content:"";position:absolute;inset:-34%;border-radius:50%;pointer-events:none;opacity:.55;transition:opacity .3s;
-    background:radial-gradient(closest-side,rgba(255,186,92,.42),rgba(255,170,70,.14) 60%,transparent);mix-blend-mode:screen}
-  .noche .ventana::after{opacity:.8}
-  .ventana:hover::after,.ventana:focus-visible::after{opacity:1.0;background:radial-gradient(closest-side,rgba(255,205,120,.85),rgba(255,176,80,.3) 60%,transparent)}
+  /* halo de luz: resplandor + rayos que giran muy despacio */
+  .halo{position:absolute;left:50%;top:46%;width:250%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;animation:halo 5.5s ease-in-out infinite alternate}
+  .halo::before,.halo::after{content:"";position:absolute;inset:0;border-radius:50%}
+  .halo::before{background:radial-gradient(closest-side,rgba(255,238,196,.62),rgba(255,214,140,.34) 34%,rgba(255,196,110,.12) 66%,transparent)}
+  .halo::after{inset:-34%;opacity:.75;background:repeating-conic-gradient(rgba(255,240,205,0) 0 7deg,rgba(255,240,205,.34) 11deg 13deg,rgba(255,240,205,0) 18deg 24deg);
+    -webkit-mask:radial-gradient(closest-side,transparent 14%,#000 26%,transparent 92%);mask:radial-gradient(closest-side,transparent 14%,#000 26%,transparent 92%);animation:rayos 90s linear infinite}
+  @keyframes halo{from{opacity:.72}to{opacity:1}}
+  @keyframes rayos{to{transform:rotate(360deg)}}
+  .dia .halo::before{background:radial-gradient(closest-side,rgba(255,246,214,.95),rgba(255,226,150,.6) 34%,rgba(255,206,110,.22) 66%,transparent)}
+  .ventana:hover .halo,.ventana:focus-visible .halo{animation:none;opacity:1;width:320%}
+  .halo{transition:width .35s ease}
   .ventana:focus-visible{outline:2px solid #ffd400;outline-offset:3px}
   .rotulo{position:absolute;left:50%;bottom:6px;transform:translate(-50%,0) scale(.92);opacity:0;pointer-events:none;z-index:2;background:#fffdf6;color:#000080;
     padding:8px 13px 9px;text-align:center;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,30,.45);transition:opacity .2s,transform .2s}
@@ -81,30 +89,15 @@
   .indice a:hover,.indice button:hover{border-bottom-color:currentColor}
   .indice a:focus-visible,.indice button:focus-visible{outline:2px solid #ffd400;outline-offset:4px}
 
-  /* obras: elegir serie */
-  .obras{border:0;padding:0;background:#fffdf6;color:#000080;max-width:min(660px,calc(100vw - 32px));width:100%;box-shadow:0 30px 80px rgba(0,0,30,.6)}
-  .obras::backdrop{background:rgba(4,8,44,.62)}
-  .obras-in{padding:26px 26px 28px;position:relative}
-  .obras h2{margin:0 0 18px;font:italic 400 34px/1 var(--f-display)}
-  .obras ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .obras li a{display:block;color:inherit;text-decoration:none}
-  .obras li i{display:block;aspect-ratio:4/5;background:#000080 center/cover;margin-bottom:9px;transition:transform .3s}
-  .obras li a:hover i{transform:translateY(-4px)}
-  .obras li b{display:block;font:italic 400 20px/1.1 var(--f-display)}
-  .obras li small{display:block;margin-top:4px;font:500 10px/1.4 "Spline Sans Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
-  .obras-x{all:unset;cursor:pointer;position:absolute;right:12px;top:8px;font-size:28px;line-height:1;padding:8px}
-  .obras-x:focus-visible,.obras a:focus-visible{outline:2px solid #ffd400;outline-offset:3px}
-
   @media (max-width:640px){
     .luna{right:7%;top:15%;width:38px}
     .rotulo-casa{left:0;right:0;text-align:center}
     .rotulo-casa h1{font-size:clamp(34px,10.5vw,48px)}
     .rotulo-casa p{margin-top:7px;font-size:10px}
     .indice{padding:0 14px 0 96px;gap:0 16px;font-size:11px;letter-spacing:.08em;justify-content:flex-start}
-    .obras-in{padding:20px 18px 22px} .obras ul{gap:10px} .obras li b{font-size:16px} .obras li small{font-size:9px;letter-spacing:.02em}
   }
   #nieve{position:absolute;inset:0;z-index:3;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){.cielo{animation:none}#nieve{display:none}}
+  @media (prefers-reduced-motion:reduce){.cielo,.halo,.halo::after{animation:none}#nieve{display:none}}
 </style>
 </head>
 <body>
@@ -125,15 +118,13 @@
   </header>
   <nav class="indice" id="indice" aria-label="Menú"></nav>
 </main>
-<dialog class="obras" id="obras" aria-labelledby="obras-t"><div class="obras-in">
-  <button type="button" class="obras-x" id="obras-x" aria-label="Cerrar">×</button>
-  <h2 id="obras-t">Obras</h2><ul id="obras-l"></ul>
-</div></dialog>
 
-<script src="assets/contenido.js?v=202612271126"></script>
-<script src="assets/museo.js?v=202612271126"></script>
-<script src="assets/guia.js?v=202612271126"></script>
-<script src="assets/fachada-datos.js?v=202612271126"></script>
-<script src="assets/fachada.js?v=202612271126"></script>
+
+<script src="assets/contenido.js?v=202612271239"></script>
+<script src="assets/museo.js?v=202612271239"></script>
+<script src="assets/guia.js?v=202612271239"></script>
+<script src="assets/ventanas.js?v=202612271239"></script>
+<script src="assets/fachada-datos.js?v=202612271239"></script>
+<script src="assets/fachada.js?v=202612271239"></script>
 </body>
 </html>
