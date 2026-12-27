@@ -1,5 +1,5 @@
 /* ==========================================================
-   La cesta de la tienda (Sala V)
+   La cesta de la tienda del museo
    Pinchando una lámina, un print o una pieza de cerámica de cerca, se añade aquí.
    Desde la cesta se pasa a la pantalla de pago (tienda/), que envía el pedido a la hoja de Beca.
    API: Carrito.mount() · Carrito.add(producto, desdeElemento) · Carrito.elegir(producto, opciones, desdeElemento) · Carrito.open() · Carrito.count()

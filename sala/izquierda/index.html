@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pared izquierda · BecaBequitas</title>
-<meta name="description" content="Vídeo de presentación de BecaBequitas, artista, y un tablón de post-its donde los visitantes le dejan notas.">
+<title>Unas palabras · BecaBequitas</title>
+<meta name="description" content="Unas palabras de BecaBequitas, artista, escritas en la pared de la Sala I de su museo.">
 <link rel="canonical" href="https://becabequitas.com/sala/izquierda/">
 <meta name="theme-color" content="#000080">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Museo de BecaBequitas">
-<meta property="og:title" content="Pared izquierda · BecaBequitas">
-<meta property="og:description" content="Vídeo de presentación de BecaBequitas, artista, y un tablón de post-its donde los visitantes le dejan notas.">
+<meta property="og:title" content="Unas palabras · BecaBequitas">
+<meta property="og:description" content="Unas palabras de BecaBequitas, artista, escritas en la pared de la Sala I de su museo.">
 <meta property="og:url" content="https://becabequitas.com/sala/izquierda/">
 <meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,130 +23,46 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612271258">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612271345">
 <style>
-  .obra-video{flex:1 1 min(520px,100%);min-width:0;max-width:760px}
-  .video-ph .tbd{background:transparent}
-  .tablon{flex:1 1 min(440px,100%);min-width:0;max-width:620px;display:flex;flex-direction:column;gap:30px}
-  /* post-it grande para escribir */
-  .postit-form{aspect-ratio:auto;padding:30px 22px 18px;gap:12px;--rot:-1.2deg}
-  .postit-form h2{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.01em}
-  .postit-form textarea,.postit-form input[type=text]{width:100%;box-sizing:border-box;border:0;border-bottom:1.5px solid rgba(43,37,16,.35);background:transparent;
-    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#2b2510;padding:4px 2px;resize:none;outline:none}
-  .postit-form textarea{min-height:104px;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(43,37,16,.16) 27px 28px);background-position:0 1px;border-bottom:0}
-  .postit-form textarea:focus,.postit-form input[type=text]:focus{border-color:#2b2510}
-  .postit-form ::placeholder{color:rgba(43,37,16,.5)}
-  .pf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  .pf-colors{display:flex;gap:8px;border:0;margin:0;padding:0}
-  .pf-colors legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .pf-colors label{width:24px;height:24px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
-  .pf-colors input{position:absolute;opacity:0;pointer-events:none}
-  .pf-colors input:checked + label{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35),0 0 0 3px #2b2510}
-  .pf-colors input:focus-visible + label{outline:2px solid #000080;outline-offset:3px}
-  .pf-send{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#2b2510;border-bottom:1.5px solid #2b2510;padding-bottom:2px}
-  .pf-send:hover{color:#000080;border-color:#000080}
-  .pf-send:focus-visible{outline:2px solid #000080;outline-offset:4px}
-  .pf-send[disabled]{opacity:.5;cursor:wait}
-  .pf-meta{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.06em;color:rgba(43,37,16,.7)}
-  .pf-status{min-height:1.2em;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;color:#2b2510}
-  .pf-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-  /* muro de notas */
-  .notas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px;padding-top:6px}
-  .notas .postit blockquote{font-size:15px}
-  .notas-vacio{grid-column:1/-1;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:17px;color:var(--on-wall-2);text-align:center;padding:10px 0}
-  .notas-mas{all:unset;cursor:pointer;align-self:center;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-wall);border-bottom:1px solid var(--on-wall);padding-bottom:2px}
-  .notas-mas:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
-  @media (max-width:700px){.notas{grid-template-columns:repeat(2,1fr);gap:22px 16px}.notas .postit blockquote{font-size:14px}}
+  .pared-texto{position:relative;z-index:1;width:100%;max-width:980px;margin:0 auto;font-family:var(--f-display);color:var(--on-wall);
+    font-size:clamp(24px,2.7vw,40px);line-height:1.35;display:flex;flex-direction:column;gap:.7em}
+  .pared-texto p{margin:0}
+  .pared-texto .pending{font-style:italic;opacity:.55;font-size:clamp(36px,5vw,64px)}
+  .pared-texto .tbd{align-self:flex-start;background:none;color:var(--on-wall-2);padding:0}
 </style>
 </head>
 <body class="wallpage">
 <header class="hud-top">
   <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
-  <nav class="navlinks" aria-label="Sala I">
+  <nav class="navlinks" aria-label="Recorrido">
     <a data-route="sala" data-hash="desde-izquierda" href="../../sala/#desde-izquierda">← Sala I</a>
-    <a data-route="izquierda" aria-current="page" href="../../sala/izquierda/">Pared izquierda</a>
-    <a data-route="centro" href="../../sala/centro/">Pared central</a>
-    <a data-route="pasillo" href="../../pasillo/">Pasillo</a>
+    <a data-route="izquierda" aria-current="page" href="../../sala/izquierda/">Palabras</a>
+    <a data-route="centro" href="../../sala/centro/">Vídeo y notas</a>
+    <a data-route="sala2" href="../../sala-2/">Sala II</a>
   </nav>
 </header>
 
 <main class="wall-surface">
   <div class="ceiling-band" aria-hidden="true"></div>
   <div class="wall-head">
-    <h1>Pared <em>izquierda</em></h1>
-    <p>Sala I · Vídeo y notas de los visitantes</p>
+    <h1>Unas <em>palabras</em></h1>
+    <p>Sala I · Pared izquierda</p>
   </div>
-  <div class="hang" id="hang"></div>
+  <div class="pared-texto" id="texto"></div>
   <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612271258"></script>
-<script src="../../assets/museo.js?v=202612271258"></script>
-<script src="../../assets/guia.js?v=202612271258"></script>
+<script src="../../assets/contenido.js?v=202612271345"></script>
+<script src="../../assets/museo.js?v=202612271345"></script>
+<script src="../../assets/guia.js?v=202612271345"></script>
 <script>
-  const M = Museo, C = window.CONTENIDO || {}, v = C.video || {}, G = C.guia || {};
-  const video = M.has(v.youtubeId)
-    ? `<iframe src="https://www.youtube-nocookie.com/embed/${M.esc(v.youtubeId)}?rel=0" title="${M.esc(v.titulo || 'Vídeo')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
-    : '<div class="video-ph"><span class="play"></span><span class="tbd">Vídeo por enlazar</span></div>';
-  const swatches = M.POSTIT_COLORS.map((c, i) => `<input type="radio" name="color" id="pc-${c}" value="${c}"${i ? '' : ' checked'}><label for="pc-${c}" class="postit-${c}" style="background:var(--c)" title="${c}"></label>`).join('');
-  document.getElementById('hang').innerHTML = `
-    <div class="obra obra-video">
-      ${M.frame({ cls: 'fluid screen', style: '--ar:16 / 9;--bw:14px', inner: video })}
-      ${M.cartela({ k: 'Vídeo', t: v.titulo, s: v.descripcion })}
-    </div>
-    <section class="tablon" aria-labelledby="pf-t">
-      <form class="postit postit-amarillo postit-form" id="pf" novalidate>
-        <h2 id="pf-t">Déjale una nota a Beca</h2>
-        <label class="pf-hp" aria-hidden="true">No rellenar <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
-        <textarea name="texto" maxlength="280" required aria-label="Tu nota" placeholder="¿Qué te ha parecido? ¿Qué quieres decirle?"></textarea>
-        <input type="text" name="nombre" maxlength="40" autocomplete="given-name" aria-label="Tu nombre" placeholder="Tu nombre (opcional)">
-        <div class="pf-row">
-          <fieldset class="pf-colors"><legend>Color del post-it</legend>${swatches}</fieldset>
-          <button type="submit" class="pf-send">Pegar en la pared →</button>
-        </div>
-        <div class="pf-meta"><span>Se verá con el nombre que pongas, cuando Beca la revise.</span><span id="pf-count">0/280</span></div>
-        <div class="pf-status" id="pf-status" role="status" aria-live="polite"></div>
-      </form>
-      <div class="notas" id="notas" aria-label="Notas de los visitantes"></div>
-    </section>`;
-
-  // muro de notas
-  const notas = document.getElementById('notas');
-  let all = [], shown = 12;
-  function paint() {
-    if (!all.length) { notas.innerHTML = '<p class="notas-vacio">Aún no hay notas… ¡estrena tú la pared!</p>'; return; }
-    notas.innerHTML = all.slice(0, shown).map((r, i) => M.postit(r, i)).join('') +
-      (all.length > shown ? '<button type="button" class="notas-mas" id="notas-mas">Ver más notas</button>' : '');
-    const mas = document.getElementById('notas-mas');
-    if (mas) mas.addEventListener('click', () => { shown += 12; paint(); });
-  }
-  M.resenas.load().then(list => { all = list; paint(); });
-
-  // formulario
-  const form = document.getElementById('pf'), status = document.getElementById('pf-status'), count = document.getElementById('pf-count');
-  const ta = form.elements.texto, t0 = Date.now();
-  const syncColor = () => { const c = form.elements.color.value; form.className = `postit postit-${c} postit-form`; };
-  form.addEventListener('change', e => { if (e.target.name === 'color') syncColor(); });
-  ta.addEventListener('input', () => { count.textContent = ta.value.length + '/280'; });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const texto = ta.value.trim(), nombre = form.elements.nombre.value.trim(), color = form.elements.color.value, web = form.elements.web.value;
-    if (texto.length < 3) { status.textContent = 'Escribe algo un poco más largo 🙂'; ta.focus(); return; }
-    if (Date.now() - t0 < 2500) { status.textContent = 'Un segundito… vuelve a pulsar.'; return; }
-    if (!M.resenas.enabled()) { status.textContent = 'El buzón de notas aún no está abierto. ¡Vuelve pronto!'; return; }
-    const btn = form.querySelector('.pf-send'); btn.disabled = true; status.textContent = 'Pegando tu nota…';
-    try {
-      const r = await M.resenas.send({ nombre, texto, color, web });
-      status.textContent = r.moderada ? '¡Gracias! Beca la revisará y la pegará en la pared muy pronto.' : '¡Gracias! Tu nota ya está en la pared.';
-      ta.value = ''; form.elements.nombre.value = ''; count.textContent = '0/280';
-      all = await M.resenas.load(); shown = Math.max(shown, 12); paint();
-      Guia.say([G.resenaGracias || '¡Qué bonito! Gracias por dejarle una nota a Beca.'], { autoHide: true });
-    } catch (err) {
-      status.textContent = 'Vaya, no se ha podido enviar. Inténtalo de nuevo en un momento.';
-    } finally { btn.disabled = false; }
-  });
-
+  const M = Museo, t = ((window.CONTENIDO || {}).sala1 || {}).textoPared;
+  const box = document.getElementById('texto');
+  box.innerHTML = M.has(t)
+    ? M.parrafos(t)
+    : '<p class="pending">Muy pronto, unas palabras</p>';
   Guia.wall('izquierda');
 </script>
 </body>

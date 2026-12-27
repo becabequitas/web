@@ -162,7 +162,7 @@
 
   // soft: comentario de paso (al pasar por una pared); no interrumpe una presentación en curso
   // paredes en las que Beks saca algo mientras habla
-  const PROPS = { izquierda: 'postit' };
+  const PROPS = { centro: 'postit' };
 
   function say(list, o = {}) {
     if (!mounted) mount();
@@ -229,7 +229,7 @@
   // info(i) → { ar: '3 / 4', story: 'texto' | ['frase', 'frase'] }
   function bindZoom(container, info) {
     [...container.querySelectorAll('.obra')].forEach((obra, i) => {
-      const fr = obra.querySelector('.frame'); if (!fr) return;
+      const fr = obra.querySelector('.frame'); if (!fr || fr.closest('a')) return;
       const cart = obra.querySelector('.cartela');
       const label = (cart && cart.querySelector('b') ? cart.querySelector('b').textContent : 'obra').trim();
       fr.classList.add('zoomable');
@@ -375,7 +375,7 @@
     };
   }
 
-  // modo tienda (Sala V): Beks sale corriendo de su esquina para atender detrás del mostrador
+  // modo tienda: Beks sale corriendo de su esquina para atender detrás del mostrador
   function tienda(on = true) { mount(); root.classList.toggle('tienda', on); }
   // el mandil vaquero de la tienda
   function mandil(on = true) { mount(); root.classList.toggle('con-mandil', on); }

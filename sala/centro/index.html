@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pared central · BecaBequitas</title>
-<meta name="description" content="Cinco cosas favoritas de BecaBequitas, contadas en el museo de la artista.">
+<title>Vídeo y notas · BecaBequitas</title>
+<meta name="description" content="Vídeo de presentación de BecaBequitas, artista, y un tablón de post-its donde los visitantes le dejan notas.">
 <link rel="canonical" href="https://becabequitas.com/sala/centro/">
 <meta name="theme-color" content="#000080">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Museo de BecaBequitas">
-<meta property="og:title" content="Pared central · BecaBequitas">
-<meta property="og:description" content="Cinco cosas favoritas de BecaBequitas, contadas en el museo de la artista.">
+<meta property="og:title" content="Vídeo y notas · BecaBequitas">
+<meta property="og:description" content="Vídeo de presentación de BecaBequitas, artista, y un tablón de post-its donde los visitantes le dejan notas.">
 <meta property="og:url" content="https://becabequitas.com/sala/centro/">
 <meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,25 +23,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612271258">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612271345">
 <style>
-  /* 5 cuadros repartidos uniformemente a lo largo de la pared */
-  .hang.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3.4vw,64px);align-items:end}
-  .hang.five .frame{--mat:16%}
-  .cartela .x{display:block;margin-top:4px}
-  @media (max-width:1000px){
-    /* en pantallas estrechas la pared se recorre en horizontal */
-    .hang.five{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:28px;padding:50px max(20px,env(safe-area-inset-left,0px)) 10px;
-      margin-left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));width:auto;max-width:none;scrollbar-width:thin}
-    .hang.five .obra::before{top:-50px;height:calc(100% + 70px)}
-    .hang.five .obra{flex:0 0 min(66vw,300px);scroll-snap-align:center}
-  }
-  .obra-playlist{flex:0 1 280px}
-  .vinilo2d{display:block;text-decoration:none}
-  .vinilo2d .vinilo{position:relative;width:100%;aspect-ratio:1}
-  .vinilo2d .vinilo .etiqueta b{font-size:clamp(6px,.6vw,9px)}
-  .vinilo2d .vinilo .etiqueta span{font-size:clamp(6px,.55vw,8px)}
-  .vinilo2d:focus-visible{outline:2px solid #ffd400;outline-offset:6px;border-radius:50%}
+  .obra-video{flex:1 1 min(520px,100%);min-width:0;max-width:760px}
+  .video-ph .tbd{background:transparent}
+  .tablon{flex:1 1 min(440px,100%);min-width:0;max-width:620px;display:flex;flex-direction:column;gap:30px}
+  /* post-it grande para escribir */
+  .postit-form{aspect-ratio:auto;padding:30px 22px 18px;gap:12px;--rot:-1.2deg}
+  .postit-form h2{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.01em}
+  .postit-form textarea,.postit-form input[type=text]{width:100%;box-sizing:border-box;border:0;border-bottom:1.5px solid rgba(43,37,16,.35);background:transparent;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#2b2510;padding:4px 2px;resize:none;outline:none}
+  .postit-form textarea{min-height:104px;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(43,37,16,.16) 27px 28px);background-position:0 1px;border-bottom:0}
+  .postit-form textarea:focus,.postit-form input[type=text]:focus{border-color:#2b2510}
+  .postit-form ::placeholder{color:rgba(43,37,16,.5)}
+  .pf-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .pf-colors{display:flex;gap:8px;border:0;margin:0;padding:0}
+  .pf-colors legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .pf-colors label{width:24px;height:24px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+  .pf-colors input{position:absolute;opacity:0;pointer-events:none}
+  .pf-colors input:checked + label{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35),0 0 0 3px #2b2510}
+  .pf-colors input:focus-visible + label{outline:2px solid #000080;outline-offset:3px}
+  .pf-send{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#2b2510;border-bottom:1.5px solid #2b2510;padding-bottom:2px}
+  .pf-send:hover{color:#000080;border-color:#000080}
+  .pf-send:focus-visible{outline:2px solid #000080;outline-offset:4px}
+  .pf-send[disabled]{opacity:.5;cursor:wait}
+  .pf-meta{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.06em;color:rgba(43,37,16,.7)}
+  .pf-status{min-height:1.2em;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;color:#2b2510}
+  .pf-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  /* muro de notas */
+  .notas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px;padding-top:6px}
+  .notas .postit blockquote{font-size:15px}
+  .notas-vacio{grid-column:1/-1;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:17px;color:var(--on-wall-2);text-align:center;padding:10px 0}
+  .notas-mas{all:unset;cursor:pointer;align-self:center;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--on-wall);border-bottom:1px solid var(--on-wall);padding-bottom:2px}
+  .notas-mas:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+  @media (max-width:700px){.notas{grid-template-columns:repeat(2,1fr);gap:22px 16px}.notas .postit blockquote{font-size:14px}}
 </style>
 </head>
 <body class="wallpage">
@@ -49,45 +64,90 @@
   <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
   <nav class="navlinks" aria-label="Sala I">
     <a data-route="sala" data-hash="desde-centro" href="../../sala/#desde-centro">← Sala I</a>
-    <a data-route="izquierda" href="../../sala/izquierda/">Pared izquierda</a>
-    <a data-route="centro" aria-current="page" href="../../sala/centro/">Pared central</a>
-    <a data-route="pasillo" href="../../pasillo/">Pasillo</a>
+    <a data-route="izquierda" href="../../sala/izquierda/">Palabras</a>
+    <a data-route="centro" aria-current="page" href="../../sala/centro/">Vídeo y notas</a>
+    <a data-route="sala2" href="../../sala-2/">Sala II</a>
   </nav>
 </header>
 
 <main class="wall-surface">
   <div class="ceiling-band" aria-hidden="true"></div>
   <div class="wall-head">
-    <h1>Cinco <em>favoritos</em></h1>
+    <h1>Vídeo y <em>notas</em></h1>
     <p>Sala I · Pared central</p>
   </div>
-  <div class="hang five" id="hang"></div>
+  <div class="hang" id="hang"></div>
   <div class="floorband" aria-hidden="true"><div class="floor3d"></div></div>
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612271258"></script>
-<script src="../../assets/museo.js?v=202612271258"></script>
-<script src="../../assets/guia.js?v=202612271258"></script>
+<script src="../../assets/contenido.js?v=202612271345"></script>
+<script src="../../assets/museo.js?v=202612271345"></script>
+<script src="../../assets/guia.js?v=202612271345"></script>
 <script>
-  const M = Museo, F = (window.CONTENIDO || {}).favoritos || [];
-  const ar = f => (M.has(f.img) && M.has(f.formato) ? f.formato : '3 / 4');
-  // la playlist: un disco de vinilo colgado en la pared que abre Spotify
-  const disco = f => `<a class="vinilo2d" href="${M.esc(f.playlist)}" target="_blank" rel="noopener" aria-label="Escuchar «${M.esc(f.titulo || 'la playlist')}» en Spotify">
-      <div class="vinilo">${M.vinilo(f)}</div></a>`;
-  document.getElementById('hang').innerHTML = F.slice(0, 5).map((f, i) => `
-    <div class="obra${M.has(f.playlist) ? ' obra-playlist' : ''}">
-      ${M.has(f.playlist) ? disco(f) : M.frame({ cls: 'fluid' + (M.has(f.img) ? ' oro' : ''), style: '--ar:' + ar(f), img: f.img, label: 'Favorito ' + M.ROMAN[i] })}
-      <div class="cartela">
-        <b>Favorito ${M.ROMAN[i]}</b>
-        <span class="t">${M.tbd(f.titulo, 'Sin título')}</span>
-        ${M.has(f.titulo) ? (M.has(f.categoria) ? `<span>${M.esc(f.categoria)}</span>` : '') : `<span>${M.tbd(f.categoria, 'Categoría')}</span>`}
-        ${M.has(f.titulo) ? (M.has(f.texto) ? `<span class="x">${M.esc(f.texto)}</span>` : '') : `<span class="x">${M.tbd(f.texto)}</span>`}${M.has(f.playlist) ? `<a class="link-arrow" href="${M.esc(f.playlist)}" target="_blank" rel="noopener">Escúchala en Spotify ↗</a>` : ''}
-      </div>
-    </div>`).join('');
+  const M = Museo, C = window.CONTENIDO || {}, v = C.video || {}, G = C.guia || {};
+  const video = M.has(v.youtubeId)
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${M.esc(v.youtubeId)}?rel=0" title="${M.esc(v.titulo || 'Vídeo')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+    : '<div class="video-ph"><span class="play"></span><span class="tbd">Vídeo por enlazar</span></div>';
+  const swatches = M.POSTIT_COLORS.map((c, i) => `<input type="radio" name="color" id="pc-${c}" value="${c}"${i ? '' : ' checked'}><label for="pc-${c}" class="postit-${c}" style="background:var(--c)" title="${c}"></label>`).join('');
+  document.getElementById('hang').innerHTML = `
+    <div class="obra obra-video">
+      ${M.frame({ cls: 'fluid screen', style: '--ar:16 / 9;--bw:14px', inner: video })}
+      ${M.cartela({ k: 'Vídeo', t: v.titulo, s: v.descripcion })}
+    </div>
+    <section class="tablon" aria-labelledby="pf-t">
+      <form class="postit postit-amarillo postit-form" id="pf" novalidate>
+        <h2 id="pf-t">Déjale una nota a Beca</h2>
+        <label class="pf-hp" aria-hidden="true">No rellenar <input type="text" name="web" tabindex="-1" autocomplete="off"></label>
+        <textarea name="texto" maxlength="280" required aria-label="Tu nota" placeholder="¿Qué te ha parecido? ¿Qué quieres decirle?"></textarea>
+        <input type="text" name="nombre" maxlength="40" autocomplete="given-name" aria-label="Tu nombre" placeholder="Tu nombre (opcional)">
+        <div class="pf-row">
+          <fieldset class="pf-colors"><legend>Color del post-it</legend>${swatches}</fieldset>
+          <button type="submit" class="pf-send">Pegar en la pared →</button>
+        </div>
+        <div class="pf-meta"><span>Se verá con el nombre que pongas, cuando Beca la revise.</span><span id="pf-count">0/280</span></div>
+        <div class="pf-status" id="pf-status" role="status" aria-live="polite"></div>
+      </form>
+      <div class="notas" id="notas" aria-label="Notas de los visitantes"></div>
+    </section>`;
+
+  // muro de notas
+  const notas = document.getElementById('notas');
+  let all = [], shown = 12;
+  function paint() {
+    if (!all.length) { notas.innerHTML = '<p class="notas-vacio">Aún no hay notas… ¡estrena tú la pared!</p>'; return; }
+    notas.innerHTML = all.slice(0, shown).map((r, i) => M.postit(r, i)).join('') +
+      (all.length > shown ? '<button type="button" class="notas-mas" id="notas-mas">Ver más notas</button>' : '');
+    const mas = document.getElementById('notas-mas');
+    if (mas) mas.addEventListener('click', () => { shown += 12; paint(); });
+  }
+  M.resenas.load().then(list => { all = list; paint(); });
+
+  // formulario
+  const form = document.getElementById('pf'), status = document.getElementById('pf-status'), count = document.getElementById('pf-count');
+  const ta = form.elements.texto, t0 = Date.now();
+  const syncColor = () => { const c = form.elements.color.value; form.className = `postit postit-${c} postit-form`; };
+  form.addEventListener('change', e => { if (e.target.name === 'color') syncColor(); });
+  ta.addEventListener('input', () => { count.textContent = ta.value.length + '/280'; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const texto = ta.value.trim(), nombre = form.elements.nombre.value.trim(), color = form.elements.color.value, web = form.elements.web.value;
+    if (texto.length < 3) { status.textContent = 'Escribe algo un poco más largo 🙂'; ta.focus(); return; }
+    if (Date.now() - t0 < 2500) { status.textContent = 'Un segundito… vuelve a pulsar.'; return; }
+    if (!M.resenas.enabled()) { status.textContent = 'El buzón de notas aún no está abierto. ¡Vuelve pronto!'; return; }
+    const btn = form.querySelector('.pf-send'); btn.disabled = true; status.textContent = 'Pegando tu nota…';
+    try {
+      const r = await M.resenas.send({ nombre, texto, color, web });
+      status.textContent = r.moderada ? '¡Gracias! Beca la revisará y la pegará en la pared muy pronto.' : '¡Gracias! Tu nota ya está en la pared.';
+      ta.value = ''; form.elements.nombre.value = ''; count.textContent = '0/280';
+      all = await M.resenas.load(); shown = Math.max(shown, 12); paint();
+      Guia.say([G.resenaGracias || '¡Qué bonito! Gracias por dejarle una nota a Beca.'], { autoHide: true });
+    } catch (err) {
+      status.textContent = 'Vaya, no se ha podido enviar. Inténtalo de nuevo en un momento.';
+    } finally { btn.disabled = false; }
+  });
+
   Guia.wall('centro');
-  // amplía un favorito → la guía cuenta su historia
-  Guia.bindZoom(document.getElementById('hang'), i => ({ ar: ar(F[i] || {}), story: (F[i] || {}).historia }));
 </script>
 </body>
 </html>

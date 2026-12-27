@@ -1,9 +1,7 @@
 /* ==========================================================
-   Sala V · la tienda del museo
-   Pared central: EXPOSITOR 1 (giratorio, láminas de «qui sóc») a la izquierda
-                  y EXPOSITOR 3 (escalones de bloques, 5 piezas de cerámica) a la derecha
-   Pared izquierda: vuelta a la Sala IV y el MOSTRADOR (Beks atiende detrás; contacto)
-   Pared de detrás: 3 × EXPOSITOR 2 (prints de «nostalgia // no te sulfures»)
+   Tienda del museo
+   Pared central: expositor giratorio con las láminas de «qui sóc»
+   Pared izquierda: vuelta a la Sala III y el MOSTRADOR (Beks atiende detrás; contacto)
    Y la mesita de las pegatinas.
    ========================================================== */
 (function () {
@@ -12,22 +10,20 @@
 
   const POSES = {
     entrada:  { x: 0,     y: -30, z: 1600, yaw: 0,   pitch: 2 },
-    // en diagonal desde el fondo a la derecha: se ven el mostrador, los expositores y la mesita
-    overview: { x: 380,   y: -30, z: 820,  yaw: -31, pitch: -2 },
+    // en diagonal desde el fondo a la derecha: se ven el mostrador, el expositor y la mesita
+    overview: { x: 380,   y: -30, z: 820,  yaw: -29, pitch: -2 },
     contacto: { x: -380,  y: 0,   z: 380,  yaw: -90, pitch: -8 },
     sala4:    { x: -1130, y: 40,  z: -300, yaw: -90, pitch: 0 },
   };
   // en el móvil la pantalla es estrecha: la vista general mira más hacia el mostrador, para ver a Beks
   if (Math.min(innerWidth, 9999) < 700) POSES.overview = { x: 380, y: -30, z: 760, yaw: -56, pitch: -2 };
   const TARGETS = [
-    { id: 'sala4',    name: '← Sala IV', sub: 'Cerámica' },
+    { id: 'sala4',    name: '← Sala III', sub: 'Cerámica' },
     { id: 'contacto', name: 'Mostrador', sub: 'Contacto' },
   ];
-  // acercarse a cada expositor sin salir de la sala
+  // acercarse al expositor sin salir de la sala
   const VISTAS = {
-    laminas: { name: 'Láminas', sub: 'qui sóc', pose: { x: -330, y: -170, z: -300, yaw: -18, pitch: -4 } },
-    piezas:  { name: 'Cerámica', sub: '5 piezas', pose: { x: 400, y: 60, z: -300, yaw: 10, pitch: -22 } },
-    prints:  { name: 'Prints', sub: 'nostalgia', pose: { x: 0, y: -20, z: 120, yaw: 180, pitch: 0 } },
+    laminas: { name: 'Láminas', sub: 'qui sóc', pose: { x: 410, y: -170, z: -290, yaw: -2, pitch: -4 } },
   };
   const skirt = '<div class="skirt"></div>', ring = '<div class="target-ring"></div>';
 
@@ -46,48 +42,9 @@
   }
   const TAMANOS = T.tamanosLaminas || [];
   const LAMINAS = (T.laminas || []).map((b, i) => producto('lamina', i, b, (C.cuadros || [])[i], 'qui sóc', 'Lámina'));
-  const PRINTS = (T.prints || []).map((b, i) => producto('print', i, b, (C.nostalgia || [])[i], 'nostalgia // no te sulfures', 'Print'));
-  const PIEZAS = (T.ceramica || []).map((b, i) => producto('ceramica', i, b, {}, 'Cerámica', 'Pieza de cerámica'));
 
   // ---------- muebles ----------
-  // caja de bloques de hormigón (coordenadas del expositor; el suelo es y = 0)
-  function caja({ x, z, w, h, d }) {
-    return P('cj-f lit', { w, h, x, y: -h / 2, z: z + d / 2 })
-      + P('cj-t lit', { w, h: d, x, y: -h, z, rx: 90 })
-      + P('cj-s lit', { w: d, h, x: x - w / 2, y: -h / 2, z, ry: -90 })
-      + P('cj-s lit', { w: d, h, x: x + w / 2, y: -h / 2, z, ry: 90 });
-  }
-  // hueco o pieza en 3D de pie sobre (x, base, z)
-  function pieza(p, prod, x, base, z) {
-    const attr = prod ? `data-producto="${prod.id}" title="${M.esc(prod.titulo)}"` : '';
-    if (M.has(p.modelo)) {
-      M.loadModelViewer();
-      return P('comprable', { w: 170, h: 210, x, y: base - 105, z: z + 4 },
-        `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`, attr);
-    }
-    return P('ceramic-slot comprable', { w: 110, h: 150, x, y: base - 75, z: z + 4, img: url('assets/img/ceramica-hueco.svg') }, '', attr);
-  }
-
-  // EXPOSITOR 3 · escalones de bloques con 5 piezas de cerámica
-  function expositorCeramica() {
-    const piezas = [...(T.ceramica || [])]; while (piezas.length < 5) piezas.push({});
-    const B = {
-      A: { x: -150, z: -95, w: 250, h: 250, d: 150 },
-      B: { x: 140,  z: -95, w: 250, h: 190, d: 150 },
-      C: { x: -20,  z: 55,  w: 340, h: 120, d: 150 },
-      D: { x: 250,  z: 75,  w: 170, h: 70,  d: 130 },
-      E: { x: -290, z: 75,  w: 150, h: 50,  d: 120 },
-    };
-    let s = P('m-shade', { w: 820, h: 440, y: 0.6, rx: 90 });
-    Object.values(B).forEach(b => { s += caja(b); });
-    // azulejos de colores sobre el bloque bajo, como en la foto
-    ['#7b2b3a', '#2f4f3a', '#c98a3a'].forEach((c, i) => { s += P('cj-tile', { w: 38, h: 38, x: -330 + i * 44, y: -52, z: 75, rx: 90, rz: (i - 1) * 8 }, `<i style="position:absolute;inset:0;border-radius:2px;background:${c}"></i>`); });
-    [[B.A.x, -B.A.h, B.A.z], [B.B.x, -B.B.h, B.B.z], [-100, -B.C.h, B.C.z], [70, -B.C.h, B.C.z], [B.D.x, -B.D.h, B.D.z]]
-      .forEach(([x, base, z], i) => { s += pieza(piezas[i], PIEZAS[i], x, base, z); });
-    return P('cosa expo3', { x: 470, y: M.FLOOR, z: -800, ry: -6 }, s, 'data-target="piezas"');
-  }
-
-  // láminas o prints: foto si la hay; si no, hueco. Cada una es un producto de la cesta
+  // láminas: foto si la hay; si no, hueco. Cada una es un producto de la cesta
   const hoja = (cls, it) => !it ? `<i class="${cls} vacia"></i>` : M.has(it.img)
     ? `<i class="${cls}" data-producto="${it.id}" style="--im:${url(it.img)}" title="${M.esc(it.titulo)}"></i>`
     : `<i class="${cls} vacia" data-producto="${it.id}" title="${M.esc(it.titulo)}"></i>`;
@@ -97,10 +54,10 @@
   function cartelLaminas() {
     if (!TAMANOS.length) return '';
     const filas = TAMANOS.map(o => `<li><b>${M.esc(o.nombre)}</b><i></i><span>${aPrecio(o.precio) ? String(aPrecio(o.precio)).replace('.', ',') + ' €' : 'a consultar'}</span></li>`).join('');
-    return P('cartel-precios', { w: 190, h: 150, x: -180, y: -150, z: -993 }, `<h4>Láminas</h4><p>qui sóc</p><ul>${filas}</ul>`, 'data-target="laminas"');
+    return P('cartel-precios', { w: 190, h: 150, x: 640, y: -150, z: -993 }, `<h4>Láminas</h4><p>qui sóc</p><ul>${filas}</ul>`, 'data-target="laminas"');
   }
 
-  // EXPOSITOR 1 · giratorio de láminas de «qui sóc» (4 caras de 2 × 7)
+  // Expositor giratorio de láminas de «qui sóc» (4 caras de 2 × 7)
   function expositorLaminas() {
     const hojas = ciclo(LAMINAS, 56);
     const S = 210, top = -330, alto = 560, cy = top - alto / 2;
@@ -112,18 +69,7 @@
       s += P('ex1-face lit', { w: S, h: alto, x, y: cy, z, ry }, html);
     });
     s += P('ex1-pole', { w: 30, h: 30, y: top - alto - 6, rx: 90 });
-    return P('cosa expo1', { x: -470, y: M.FLOOR, z: -760, ry: 28 }, s, 'data-target="laminas"') + cartelLaminas();
-  }
-
-  // EXPOSITOR 2 · de pared, prints de «nostalgia // no te sulfures» (2 × 8 por expositor)
-  function expositoresPrints() {
-    const hojas = ciclo(PRINTS, 48);
-    let s = '';
-    [-560, 0, 560].forEach((x, k) => {
-      const html = hojas.slice(k * 16, k * 16 + 16).map(it => `<div class="bolsillo">${hoja('print', it)}</div>`).join('');
-      s += P('cosa ex2 lit solo-dentro', { w: 300, h: 760, x, y: -20, z: 993, ry: 180 }, html, 'data-target="prints"');
-    });
-    return s;
+    return P('cosa expo1', { x: 330, y: M.FLOOR, z: -760, ry: 14 }, s, 'data-target="laminas"') + cartelLaminas();
   }
 
   // MOSTRADOR de acero (pared izquierda), con flores amarillas encima
@@ -145,20 +91,17 @@
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
     h += P('m-ceil', { w: 2000, h: 2000, y: -500, rx: 90 });
     h += P('m-wall', { w: 2000, h: 1000, z: -1000 }, skirt + ring);
-    h += M.door({ side: 'left', target: 'sala4', label: '← Sala IV' });
+    h += M.door({ side: 'left', target: 'sala4', label: '← Sala III' });
     h += P('m-wall side', { w: 2000, h: 1000, x: 1000, ry: -90 }, skirt);
     // pared de detrás (solo se ve desde dentro: la cámara entra por aquí)
     h += P('m-wall solo-dentro', { w: 2000, h: 1000, z: 1000, ry: 180 }, skirt);
 
-    [-470, 470].forEach(x => { h += P('m-pool m-glow', { w: 700, h: 720, x, y: -160, z: -998 }); });
-    [-560, 0, 560].forEach(x => { h += P('m-pool m-glow solo-dentro', { w: 520, h: 640, x, y: -170, z: 998, ry: 180 }); });
+    [330].forEach(x => { h += P('m-pool m-glow', { w: 700, h: 720, x, y: -160, z: -998 }); });
     h += P('m-pool m-glow', { w: 700, h: 620, x: -998, y: -170, z: 380, ry: 90 });
     h += P('m-pool', { w: 1300, h: 1300, y: 499, z: -300, rx: 90 });
-    h += P('', { w: 900, h: 90, y: -400, z: -996 }, '<div class="vinyl">Tienda</div>');
+    h += P('', { w: 900, h: 90, x: -200, y: -400, z: -996 }, '<div class="vinyl">Tienda</div>');
 
     h += expositorLaminas();
-    h += expositorCeramica();
-    h += expositoresPrints();
     h += mostrador();
     // detrás del mostrador, escrito en la pared: los datos de la tarjeta de visita
     const c = C.contacto || {}, limpia = v => String(v || '').replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/\/$/, '');
@@ -233,7 +176,7 @@
       beks: () => window.Guia && Guia.card(document.querySelector('.beks3d-p')),
       cesta: () => window.Carrito && Carrito.open(),
     },
-    // de cerca, pinchar una lámina, un print o una pieza la mete en la cesta
+    // de cerca, pinchar una lámina la mete en la cesta
     onProducto: (id, el) => {
       if (!window.Carrito || !PRODUCTOS[id]) return;
       if (id.startsWith('lamina-') && TAMANOS.length) Carrito.elegir(PRODUCTOS[id], TAMANOS, el);

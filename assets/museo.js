@@ -14,16 +14,12 @@
     sala: 'sala/',
     izquierda: 'sala/izquierda/',
     centro: 'sala/centro/',
-    pasillo: 'pasillo/',
     sala2: 'sala-2/',
     texto: 'sala-2/texto/',
     cuadros: 'sala-2/cuadros/',
-    sala3: 'sala-3/',
-    nostalgia: 'sala-3/nostalgia/',
-    sala4: 'sala-4/',
-    ceramica: 'sala-4/ceramica/',
-    estanteria: 'sala-4/estanteria/',
-    sala5: 'sala-5/',
+    sala4: 'sala-3/',              // Sala III · cerámica
+    ceramica: 'sala-3/ceramica/',
+    sala5: 'sala-5/',              // Tienda
     contacto: 'sala-5/contacto/',
     tienda: 'tienda/',
   };
@@ -74,7 +70,7 @@
   M.mix = (a, b, t) => a + (b - a) * t;
   M.mixPose = (A, B, t) => ({
     x: M.mix(A.x, B.x, t), y: M.mix(A.y, B.y, t), z: M.mix(A.z, B.z, t),
-    // el giro va siempre por el camino corto (después de dar vueltas de 360°)
+    // el giro va siempre por el camino corto 
     yaw: (A.yaw || 0) + ((((B.yaw || 0) - (A.yaw || 0)) % 360 + 540) % 360 - 180) * t, pitch: M.mix(A.pitch || 0, B.pitch || 0, t),
   });
 
@@ -97,13 +93,6 @@
     const w = iw + 2 * borde, h = ih + 2 * borde;
     return { w, h, ar: String((o && o.formato) || '3 / 4'), style: `--fw:${w}px;--fh:${h}px;--mat:0px` };
   };
-  // marco de una foto del pasillo, a la medida de la foto (formato en contenido.js), sin recortarla
-  M.fotoPasillo = (f, maxW = 540, maxH = 470, mat = 30) => {
-    if (!M.has(f.img) || !M.has(f.formato)) return f.orientacion === 'v' ? { w: 380, h: 500, mat } : { w: 600, h: 420, mat };
-    const ar = M.prop(f), iw = Math.round(Math.min(maxW, maxH * ar)), ih = Math.round(iw / ar);
-    return { w: iw + 2 * mat, h: ih + 2 * mat, mat };
-  };
-
   // Ventanal en la pared de detrás (z = 1000, mirando hacia dentro): la pared con un hueco del 85 %
   // y, detrás, un paisaje en movimiento (vídeo en bucle). cls: 'solo-dentro' si la cámara entra desde fuera.
   M.ventanal = ({ video, poster, w = 1700, h = 850, cls = '', attrs = '' }) => {
@@ -127,8 +116,9 @@
   // los vídeos de los ventanales empiezan solos (silenciados)
   M.playVideos = root => root.querySelectorAll('video.vt-video').forEach(v => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
 
-  // disco de vinilo con la etiqueta amarilla (la playlist de los favoritos)
-  M.vinilo = f => `<div class="disco"><div class="etiqueta"><b>${M.esc(f.categoria || 'Playlist')}</b><span>Spotify ↗</span></div></div><div class="brillo"></div>`;
+  // la próxima obra: una interrogación que lleva al último reel (mientras no haya enlace, a los reels de su perfil)
+  M.INCOGNITA = '<div class="incognita" aria-hidden="true">?</div>';
+  M.reel = () => M.url((window.CONTENIDO || {}).reel) || 'https://www.instagram.com/becabequitas/reels/';
   M.ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
   // Calidad de las superficies grandes (suelo, techo, paredes, luces, plantas…).
@@ -287,7 +277,7 @@
     return P('lamp', { x, y: -500, z }, h);
   };
 
-  // Abertura en una pared lateral hacia otra sala (o el pasillo), con un trozo de la sala siguiente visible.
+  // Abertura en una pared lateral hacia otra sala, con un trozo de la sala siguiente visible.
   // side: 'right' (x = 1000) o 'left' (x = -1000); hueco de z = -560 a -40 y 720 de alto
   M.door = ({ side = 'right', target, label = '', ring = '<div class="target-ring"></div>' } = {}) => {
     const P = M.plane, s = side === 'right' ? 1 : -1, ry = -90 * s, sk = '<div class="skirt"></div>';
@@ -320,48 +310,11 @@
     return P(('chest ' + cls).trim(), { x, y: FLOOR, z, ry }, s + inner, attrs);
   };
 
-  // Aparador de madera (foto APARADOR MADERA) con la cala blanca a la izquierda y un hueco a la derecha para una pieza 3D
-  M.APARADOR = { w: 540, h: 238, d: 150 };
-  M.aparador = ({ x = 0, z = 0, ry = 0, pieza = {}, attrs = '', cls = '' } = {}) => {
-    const P = M.plane, { w, h, d } = M.APARADOR, top = -h;
-    // (un solo plano, paralelo al frente: los planos cruzados confunden a Chrome al ordenar el frente)
-    let s = P('plant', { w: 120, h: 216, x: -w / 2 + 95, y: top - 108, z: 20, img: img('assets/img/plantas/cala.svg') });
-    if (M.has(pieza.modelo)) {
-      s += P('', { w: 190, h: 230, x: w / 2 - 110, y: top - 115, z: 10 },
-        `<model-viewer class="ceramic-model" src="${M.esc(M.asset(pieza.modelo))}" alt="${M.esc(pieza.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`, attrs);
-      M.loadModelViewer();
-    } else {
-      s += P('ceramic-slot', { w: 130, h: 175, x: w / 2 - 110, y: top - 88, z: 20, img: img('assets/img/ceramica-hueco.svg') });
-    }
-    return M.chest({ x, z, ry, w, h, d, attrs, inner: s, cls, side: 'apa-side', inset: 0, back: false,
-      front: 'assets/img/aparador-frente.png', top: 'assets/img/aparador-tapa.jpg' });
-  };
-
   // texto escrito en la pared: párrafos separados por una línea en blanco
   M.parrafos = t => t.trim().split(/\n\s*\n/).map(p => `<p>${M.esc(p).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>')}</p>`).join('');
   M.wallText = (t, big = 'Texto por llegar') => M.has(t)
     ? `<div class="wall-text">${M.parrafos(t)}</div>`
-    : `<div class="wall-text pending"><span class="big">${big}</span><span class="tbd">Por rellenar</span></div>`;
-
-  // Grafiti en blanco con trazos de tag (líneas largas que cruzan y la punta en «V», como en la foto TIPOGRAFÍA GRAFITI)
-  M.grafitiHTML = (lines = []) => `<div class="grafiti">`
-    + `<svg class="trazo" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">`
-    + `<path d="M6 262 L28 261" stroke-width="7"/><path d="M42 260 C 300 252, 640 242, 972 226" stroke-width="6"/>`
-    + `<path d="M60 330 C 250 290, 420 282, 560 284 C 720 286, 860 298, 994 326 C 900 306, 800 300, 700 300" stroke-width="7"/>`
-    + `<path d="M560 284 C 590 304, 606 336, 612 372 C 628 334, 668 308, 760 296" stroke-width="7"/>`
-    + `<path d="M600 -18 C 700 -46, 820 -50, 900 -26" stroke-width="5"/><path d="M914 -40 L934 -44" stroke-width="5"/>`
-    + `<path d="M930 130 l22 -4 M936 146 l20 -4" stroke-width="5"/>`
-    + `</svg>${lines.map((l, i) => `<span class="l${i + 1}">${M.esc(l)}</span>`).join('')}</div>`;
-
-  // Cintas amarillas de obra cruzando una pared (z: la pared)
-  M.CINTA_TXT = 'Precaución · Obras · No pasar';
-  M.cintaHTML = (rayas) => `<div class="cinta${rayas ? ' rayas' : ''}">${rayas ? '' : Array(9).fill(`<span>${M.CINTA_TXT}</span>`).join('')}</div>`;
-  M.cintas = (z) => {
-    const P = M.plane;
-    return P('', { w: 2300, h: 52, y: -275, z, rz: -6 }, M.cintaHTML(), 'data-target="nostalgia"')
-      + P('', { w: 2300, h: 52, y: 235, z: z + 1, rz: 4 }, M.cintaHTML(), 'data-target="nostalgia"')
-      + P('', { w: 760, h: 40, x: 860, y: -60, z: z + 2, rz: 64 }, M.cintaHTML(true), 'data-target="nostalgia"');
-  };
+    : `<div class="wall-text pending"><span class="big">${big}</span></div>`;
 
   // <model-viewer> de Google, solo cuando hay algún modelo 3D que enseñar
   M.loadModelViewer = () => {
