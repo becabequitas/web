@@ -30,11 +30,14 @@
     return m.panel ? `<button type="button" class="ventana v-${m.h}" data-ventana="${m.panel}" ${st} ${ac}>${r}</button>` : `<a class="ventana" href="${M.esc(m.href)}" ${st} ${ac}>${r}</a>`;
   }).join(''));
   $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? `<button type="button" data-ventana="${m.panel}">${M.esc(m.t)}</button>` : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('');
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (b) Ventanas.abrir(b.dataset.ventana); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (!b) return; if (b.dataset.ventana === 'buzon' && !enLinks()) history.pushState(null, '', '/links'); Ventanas.abrir(b.dataset.ventana); });
 
-  // becabequitas.com/#redes abre directamente la hoja del buzón (para ponerlo de enlace en los perfiles)
-  const porEnlace = () => { if (location.hash === '#redes') Ventanas.abrir('buzon'); };
-  addEventListener('hashchange', porEnlace);
+  // becabequitas.com/links es la dirección de la hoja del buzón (la que va en los perfiles): links/index.html manda a /#redes,
+  // y aquí se abre la hoja y se deja /links en la barra. Sin barra final, para que las rutas relativas sigan saliendo de la raíz.
+  const enLinks = () => /^\/links\/?$/.test(location.pathname), hojaBuzon = () => document.querySelector('dialog.vn[open][data-v="buzon"]');
+  const porEnlace = () => { if (location.hash === '#redes') history.replaceState(null, '', '/links'); if (enLinks()) { if (!hojaBuzon()) Ventanas.abrir('buzon'); return true; } if (hojaBuzon()) Ventanas.cerrar(); return false; };
+  addEventListener('hashchange', porEnlace); addEventListener('popstate', porEnlace);
+  document.addEventListener('close', e => { if (e.target.matches('dialog.vn') && !e.target.open && enLinks()) history.replaceState(null, '', '/'); }, true);
   const buzon = new Image(); buzon.id = 'buzon'; buzon.alt = ''; toma.append(buzon); { const [x0, y0, x1, y1] = BUZON.capa; buzon.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`; }
   function ponBuzon(tp, m) { const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
 
@@ -225,8 +228,8 @@
   if (matchMedia('(hover: none)').matches) $('#pista').textContent = 'Toca una ventana con luz';
 
   // ---------- Beks saluda solo la primera vez de la sesión ----------
-  Guia.mount(); porEnlace();
+  Guia.mount(); const directo = porEnlace();
   try {
-    if (location.hash !== '#redes' && !sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); setTimeout(() => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']), 1200); }
+    if (!directo && !sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); setTimeout(() => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']), 1200); }
   } catch (e) {}
 })();
