@@ -187,6 +187,7 @@ window.CONTENIDO = {
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
       laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración, en A5 o A4. Pincha la que quieras, elige el tamaño y la meto en tu cesta.',
       piezas: 'Este mueble espera las próximas piezas de cerámica de Beca. ¡Vuelve pronto!',
+      notas: '¿Te ha gustado la visita? Déjale un post-it a Beca antes de irte.',
       tarjeta: '¿Hablamos? En la tarjeta puedes pinchar el email y el Instagram de Beca.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
       cesta: 'Tu cesta. Cuando lo tengas todo, pulsa «Tramitar el pedido».',

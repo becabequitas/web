@@ -162,7 +162,7 @@
 
   // soft: comentario de paso (al pasar por una pared); no interrumpe una presentación en curso
   // paredes en las que Beks saca algo mientras habla
-  const PROPS = { centro: 'postit' };
+  const PROPS = { centro: 'postit', notas: 'postit' };
 
   function say(list, o = {}) {
     if (!mounted) mount();

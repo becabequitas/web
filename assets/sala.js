@@ -286,5 +286,5 @@
 
   // sentada en el banco, mirando al vídeo y las notas
   const SEAT = { x: 0, y: 115, z: -235, yaw: 0, pitch: 4 };
-  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala1', seat: SEAT, mesita: MESITA }), POSES, makeRoom };
+  window.Sala = { init: makeRoom({ build, poses: POSES, targets: TARGETS, room: 'sala1', seat: SEAT, mesita: MESITA }), POSES, makeRoom, postitBoard };
 })();

@@ -2,7 +2,7 @@
    Tienda del museo
    Pared central: mueble alto con 3 piezas de cerámica y expositor giratorio con las láminas de «qui sóc»
    Pared izquierda: vuelta a la Sala III y el MOSTRADOR (Beks atiende detrás; contacto)
-   Y la mesita de las pegatinas.
+   A la izquierda del mueble, el tablón de post-its (el mismo buzón que el de la Sala I). Y la mesita de las pegatinas.
    ========================================================== */
 (function () {
   const M = window.Museo, C = window.CONTENIDO || {}, T = C.tienda || {};
@@ -20,6 +20,7 @@
   const TARGETS = [
     { id: 'sala4',    name: '← Sala III', sub: 'Cerámica' },
     { id: 'contacto', name: 'Mostrador', sub: 'Con Beks' },
+    { id: 'notas',    name: 'Post-its', sub: 'Deja tu nota' },
   ];
   // acercarse al expositor sin salir de la sala
   const PIEZAS_HAY = (T.ceramica || []).some(p => M.has(p.titulo));
@@ -99,6 +100,10 @@
     return P('cosa mostrador', { x: MOSTRADOR.x, y: M.FLOOR, z: MOSTRADOR.z, ry: 90 }, s, 'data-target="contacto"');
   }
 
+  const pintaNotas = () => M.resenas.load().then(l => { const el = document.getElementById('postits-tienda'); if (el) el.innerHTML = window.Sala.postitBoard(l); });
+  // el post-it para escribir se abre encima; al cerrarlo, el tablón se pone al día
+  const abrirNotas = () => { if (window.Guia) Guia.close(); Ventanas.abrir('opiniones'); document.querySelector('.vn').addEventListener('close', pintaNotas, { once: true }); };
+
   function build() {
     let h = '';
     h += P('m-floor', { w: 2000, h: 2000, y: 500, rx: 90 });
@@ -117,6 +122,10 @@
     h += muebleCeramica();
     h += expositorLaminas();
     h += mostrador();
+    // tablón de post-its: las mismas notas que en la Sala I y en la fachada
+    h += P('m-pool m-glow', { w: 620, h: 640, x: -640, y: -150, z: -998 });
+    h += P('cosa', { w: 480, h: 480, x: -640, y: -90, z: -993 }, `<div class="postit-board" id="postits-tienda">${window.Sala.postitBoard([])}</div>`, 'data-target="notas"');
+    setTimeout(pintaNotas, 0);
     // detrás del mostrador, escrito en la pared: los datos de la tarjeta de visita
     const c = C.contacto || {}, limpia = v => String(v || '').replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/\/$/, '');
     h += P('', { w: 760, h: 330, x: -994, y: -190, z: MOSTRADOR.z, ry: 90 },
@@ -188,6 +197,7 @@
     build, poses: POSES, targets: TARGETS, room: 'sala5', mesita: MESITA, vistas: VISTAS, onFrame,
     acciones: {
       beks: () => window.Guia && Guia.card(document.querySelector('.beks3d-p')),
+      notas: abrirNotas,
       cesta: () => window.Carrito && Carrito.open(),
     },
     // de cerca, pinchar una lámina o una pieza la mete en la cesta
