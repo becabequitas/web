@@ -1,11 +1,10 @@
 # Aviso legal
 
-En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico, estos son los datos de la titular de esta web:
+Estos son los datos de la titular de esta web:
 
 - Titular: Rebeca Noblejas
 - Nombre comercial: BecaBequitas
-- NIF: [ESCRIBE AQUÍ: tu NIF]
-- Domicilio: [ESCRIBE AQUÍ: calle, número y código postal], Madrid
+- Ciudad: Madrid
 - Email: soybecabequitas@gmail.com
 - Web: https://becabequitas.com
 
