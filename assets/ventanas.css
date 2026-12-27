@@ -33,17 +33,18 @@
 .hoja a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 
 /* hoja azul del buzón */
-.carta{--k:clamp(88px,calc((100dvh - 310px)/4),124px);width:min(340px,84vw);box-sizing:border-box;padding:30px 24px 44px;background:#a7b6c6 url(img/papel/hoja.webp) center/cover;background-blend-mode:multiply;box-shadow:0 30px 70px rgba(0,0,20,.55);animation:carta .55s cubic-bezier(.2,.75,.2,1)}
+.carta{width:min(400px,88vw);box-sizing:border-box;padding:36px clamp(24px,7vw,38px) 44px;background:#a7b6c6 url(img/papel/hoja.webp) center/cover;background-blend-mode:multiply;box-shadow:0 30px 70px rgba(0,0,20,.55);animation:carta .55s cubic-bezier(.2,.75,.2,1)}
 @keyframes carta{from{transform:translateY(60px) rotate(-2deg);opacity:0}}
 .carta h2{margin:0 0 22px;text-align:center;color:#000080;font:italic 400 clamp(30px,7vw,38px)/1.1 "IM Fell English",Georgia,serif}
-.carta ul{list-style:none;margin:0;padding:0;display:grid;justify-content:center;gap:22px}
-/* teclas blancas con relieve: cara, canto y sombra; al pulsar se hunden */
-.carta a{display:flex;align-items:center;justify-content:center;width:var(--k);height:var(--k);border-radius:24%;color:#0b0b0c;text-decoration:none;text-transform:lowercase;font:400 calc(var(--k)*.165)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
-  background:linear-gradient(180deg,#fbfbfb,#ededee);
-  box-shadow:inset 0 2px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.7),0 1px 0 #d5d6d8,0 3px 0 #bfc1c4,0 5px 0 #a2a5a9,0 9px 8px rgba(18,28,44,.42),0 20px 24px rgba(18,28,44,.36);transition:transform .14s,box-shadow .14s}
-.carta a:hover{transform:translateY(1px);background:linear-gradient(180deg,#fff,#f3f3f4)}
-.carta a:active{transform:translateY(4px);box-shadow:inset 0 2px 1px #fff,0 1px 0 #a2a5a9,0 3px 4px rgba(18,28,44,.45),0 7px 10px rgba(18,28,44,.3)}
-.vn .carta a:focus-visible{outline-offset:8px}
+.carta ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+/* botones de cristal: cápsula translúcida, con brillo arriba y borde de luz */
+.carta a{position:relative;display:flex;align-items:center;justify-content:center;height:60px;border-radius:30px;overflow:hidden;color:#0b0b14;text-decoration:none;text-transform:lowercase;font:500 19px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.015em;
+  background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.30));
+  -webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.7),inset 0 -10px 16px rgba(255,255,255,.22),inset 0 0 14px rgba(40,70,110,.10),0 1px 2px rgba(18,28,44,.20),0 10px 22px rgba(18,28,44,.24);transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.carta a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 60% at 22% 0,rgba(255,255,255,.60),transparent),radial-gradient(60% 50% at 84% 100%,rgba(255,255,255,.45),transparent);pointer-events:none}
+.carta a:hover{background-color:rgba(255,255,255,.35);transform:scale(1.02)}
+.carta a:active{transform:scale(.965)}
 
 /* láminas del cuaderno */
 .mesa{--w:min(86vw,calc((100dvh - 196px)/2*1.555));position:relative;display:flex;flex-direction:column;gap:20px;padding-right:0}
