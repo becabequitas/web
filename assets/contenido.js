@@ -84,6 +84,13 @@ window.CONTENIDO = {
       { titulo: '', precio: '', img: '' },
       { titulo: '', precio: '', img: '' },
     ],
+    // Mueble alto: 3 piezas de cerámica, de izquierda a derecha. Sin título se ve el hueco; con título ya se puede comprar.
+    // modelo: archivo .glb en assets/ceramica/ (si no lo hay, vale una foto en img)
+    ceramica: [
+      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
+      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
+      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
+    ],
   },
 
   // ---------------- TIENDA · contacto (en el mostrador de la tienda) ----------------
@@ -153,7 +160,7 @@ window.CONTENIDO = {
     sala4Vuelta: '¿Volvemos a mirar la cerámica?',
     sala5: [
       '¡Bienvenido a la tienda del museo! Ya estoy en mi puesto.',
-      'Al fondo tienes las láminas de «qui sóc», en A5 y en A4.',
+      'Al fondo tienes un mueble para tres piezas de cerámica y, a su lado, las láminas de «qui sóc», en A5 y en A4.',
       '¿Quieres hablar con Beca? Pásate por el mostrador y te doy su contacto. Y si me pinchas, te llevas una tarjeta.',
     ],
     sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
@@ -175,6 +182,8 @@ window.CONTENIDO = {
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
       laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración, en A5 o A4. Pincha la que quieras, elige el tamaño y la meto en tu cesta.',
+      piezas: 'Aquí irán tres piezas de cerámica de Beca.',
+      tarjeta: '¿Hablamos? En la tarjeta puedes pinchar el email y el Instagram de Beca.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
       cesta: 'Tu cesta. Cuando lo tengas todo, pulsa «Tramitar el pedido».',
     },

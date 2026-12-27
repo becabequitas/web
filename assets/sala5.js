@@ -1,6 +1,6 @@
 /* ==========================================================
    Tienda del museo
-   Pared central: expositor giratorio con las láminas de «qui sóc»
+   Pared central: mueble alto con 3 piezas de cerámica y expositor giratorio con las láminas de «qui sóc»
    Pared izquierda: vuelta a la Sala III y el MOSTRADOR (Beks atiende detrás; contacto)
    Y la mesita de las pegatinas.
    ========================================================== */
@@ -19,10 +19,11 @@
   if (Math.min(innerWidth, 9999) < 700) POSES.overview = { x: 380, y: -30, z: 760, yaw: -56, pitch: -2 };
   const TARGETS = [
     { id: 'sala4',    name: '← Sala III', sub: 'Cerámica' },
-    { id: 'contacto', name: 'Mostrador', sub: 'Contacto' },
+    { id: 'contacto', name: 'Mostrador', sub: 'Con Beks' },
   ];
   // acercarse al expositor sin salir de la sala
   const VISTAS = {
+    piezas:  { name: 'Cerámica', sub: 'Piezas únicas', pose: { x: -110, y: 90, z: -330, yaw: 0, pitch: 0 } },
     laminas: { name: 'Láminas', sub: 'qui sóc', pose: { x: 410, y: -170, z: -290, yaw: -2, pitch: -4 } },
   };
   const skirt = '<div class="skirt"></div>', ring = '<div class="target-ring"></div>';
@@ -43,7 +44,18 @@
   const TAMANOS = T.tamanosLaminas || [];
   const LAMINAS = (T.laminas || []).map((b, i) => producto('lamina', i, b, (C.cuadros || [])[i], 'qui sóc', 'Lámina'));
 
+  const PIEZAS = (T.ceramica || []).slice(0, 3);
+
   // ---------- muebles ----------
+  // mueble alto con 3 piezas en la balda que queda a la altura de los ojos (se venden las que ya tienen título)
+  function muebleCeramica() {
+    const huecos = [0, 1, 2].map(i => {
+      const p = PIEZAS[i] || {}; if (!M.has(p.titulo)) return { r: 1, c: i, p };
+      const pr = producto('ceramica', i, p, {}, 'Cerámica', 'Pieza de cerámica');
+      return { r: 1, c: i, p, precio: pr.precio ? String(pr.precio).replace('.', ',') + ' €' : '', attrs: `data-producto="${pr.id}" title="${M.esc(pr.titulo)}"` };
+    });
+    return M.estanteria({ x: -110, corte: 235, huecos, attrs: 'data-target="piezas"' });
+  }
   // láminas: foto si la hay; si no, hueco. Cada una es un producto de la cesta
   const hoja = (cls, it) => !it ? `<i class="${cls} vacia"></i>` : M.has(it.img)
     ? `<i class="${cls}" data-producto="${it.id}" style="--im:${url(it.img)}" title="${M.esc(it.titulo)}"></i>`
@@ -96,11 +108,12 @@
     // pared de detrás (solo se ve desde dentro: la cámara entra por aquí)
     h += P('m-wall solo-dentro', { w: 2000, h: 1000, z: 1000, ry: 180 }, skirt);
 
-    [330].forEach(x => { h += P('m-pool m-glow', { w: 700, h: 720, x, y: -160, z: -998 }); });
+    [-110, 330].forEach(x => { h += P('m-pool m-glow', { w: 700, h: 720, x, y: -160, z: -998 }); });
     h += P('m-pool m-glow', { w: 700, h: 620, x: -998, y: -170, z: 380, ry: 90 });
     h += P('m-pool', { w: 1300, h: 1300, y: 499, z: -300, rx: 90 });
     h += P('', { w: 900, h: 90, x: -200, y: -400, z: -996 }, '<div class="vinyl">Tienda</div>');
 
+    h += muebleCeramica();
     h += expositorLaminas();
     h += mostrador();
     // detrás del mostrador, escrito en la pared: los datos de la tarjeta de visita
@@ -176,7 +189,7 @@
       beks: () => window.Guia && Guia.card(document.querySelector('.beks3d-p')),
       cesta: () => window.Carrito && Carrito.open(),
     },
-    // de cerca, pinchar una lámina la mete en la cesta
+    // de cerca, pinchar una lámina o una pieza la mete en la cesta
     onProducto: (id, el) => {
       if (!window.Carrito || !PRODUCTOS[id]) return;
       if (id.startsWith('lamina-') && TAMANOS.length) Carrito.elegir(PRODUCTOS[id], TAMANOS, el);

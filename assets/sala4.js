@@ -71,18 +71,8 @@
     h += M.mesita({ x: MESITA.x, z: MESITA.z, ry: 12 });
     h += M.lamp({ x: 0, z: 0 });
     // mueble alto: una sola pieza, en el hueco central a la altura de los ojos
-    const fz = SH.z + SH.d / 2, sTop = M.FLOOR - SH.h, tgt = 'data-target="ceramica"', p = C.estanteria || {};
-    h += P('shelf-side', { w: SH.d, h: SH.h, x: SH.x - SH.w / 2, y: sTop + SH.h / 2, z: SH.z, ry: -90 }, '', tgt);
-    h += P('shelf-side', { w: SH.d, h: SH.h, x: SH.x + SH.w / 2, y: sTop + SH.h / 2, z: SH.z, ry: 90 }, '', tgt);
-    // la pieza va dentro del propio frente (como plano aparte, Chrome lo recorta mal)
-    const [v0, v1] = M.SHELF_ROWS[1], [u0, u1] = M.SHELF_COLS[1], pc = n => (n * 100).toFixed(2) + '%';
-    // el frente va en dos tramos, cortado a la altura de la tapa del mueble bajo: así Chrome no lo parte mal al ordenar los planos
-    const foto = M.cssUrl('assets/img/estanteria.png'), h1 = SH.h - CH.h, h2 = CH.h;
-    h += P('shelf-front', { w: SH.w, h: h2, x: SH.x, y: M.FLOOR - h2 / 2, z: fz }, `<div class="shelf-foto" style="background-image:${foto};height:${SH.h / h2 * 100}%;bottom:0"></div>`, tgt);
-    h += P('shelf-front', { w: SH.w, h: h1, x: SH.x, y: sTop + h1 / 2, z: fz },
-      `<div class="shelf-foto" style="background-image:${foto};height:${SH.h / h1 * 100}%;top:0"><div class="shelf-hueco" style="left:${pc(u0)};top:${pc(v0)};width:${pc(u1 - u0)};height:${pc(v1 - v0)}">${M.has(p.modelo)
-        ? `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom></model-viewer>`
-        : `<img src="${M.asset('assets/img/ceramica-hueco.svg')}" alt="">`}</div></div>`, tgt);
+    const tgt = 'data-target="ceramica"', p = C.estanteria || {};
+    h += M.estanteria({ ...SH, corte: CH.h, huecos: [{ r: 1, c: 1, p }], attrs: tgt });
     h += P('', { w: 170, h: 80, x: SH.x + SH.w / 2 + 125, y: -40, z: -993 }, M.cartela({ k: 'Pieza III', t: p.titulo }), tgt);
 
     // plantas y flores

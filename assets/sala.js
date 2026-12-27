@@ -106,7 +106,9 @@
     // acciones: objetos que hacen algo al pincharlos, sin mover la cámara (p. ej. { beks: () => … })
     const ACC = def.acciones || {};
     const chipList = [...TARGETS, ...Object.entries(VISTAS).map(([id, v]) => ({ id, name: v.name, sub: v.sub })),
-      ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : [])];
+      ...(SEAT ? [{ id: 'banco', name: 'Sentarse', sub: 'En el banco' }] : []), ...(MESA ? [{ id: 'mesita', name: 'Pegatinas', sub: 'En la mesita' }] : []),
+      // la misma tarjeta de visita que en la fachada: el email y las redes se pueden pinchar
+      ...(window.Ventanas ? [{ id: 'tarjeta', name: 'Contacto', sub: 'Mi tarjeta' }] : [])];
     chips.innerHTML = chipList.map(t => `<button type="button" class="chip" data-pick="${t.id}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('');
     const chipEls = [...chips.children];
     if (hint) hint.textContent = hints.normal;
@@ -195,7 +197,7 @@
       if (sit && onSeat) onSeat();
     }
     addEventListener('keydown', e => {
-      if (e.key !== 'Escape' || document.querySelector('.zoom.on, .tv-wrap.on')) return;
+      if (e.key !== 'Escape' || document.querySelector('.zoom.on, .tv-wrap.on, .vn[open]')) return;
       if (seated) goSeat(false); else if (vista) goVista(vista);
     });
 
@@ -234,6 +236,7 @@
     }
 
     async function pick(id, fromChip) {
+      if (id === 'tarjeta' && window.Ventanas) { setHot(null); if (window.Guia) Guia.close(); return Ventanas.abrir('tarjeta', chipEls.find(c => c.dataset.pick === id)); }
       if (ACC[id]) return ACC[id]();
       if (VISTAS[id]) return (fromChip || vista !== id) ? goVista(id) : undefined;
       if (vista && id !== 'banco' && id !== 'mesita') { vista = null; setVistaUI(); }
