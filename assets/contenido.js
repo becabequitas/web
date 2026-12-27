@@ -151,7 +151,13 @@ window.CONTENIDO = {
 
   // ---------------- GUÍA DEL MUSEO ----------------
   // Cada diálogo es una lista de frases: cada frase es un bocadillo.
+  // Fachada (portada): decoración de temporada. 'auto' = según la fecha (Navidad del 1 de diciembre al 6 de enero);
+  // también 'navidad' o 'ninguna' para forzarla. El día y la noche van solos, con la hora de España.
+  fachada: { temporada: 'auto' },
+
   guia: {
+    // en la fachada, la primera vez que se entra
+    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Cada ventana lleva a un sitio: pasa por encima (o toca) para ver adónde. La puerta te lleva al museo.'],
     nombre: 'Beks',
     // al pinchar a Beks cuando no está hablando
     hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',

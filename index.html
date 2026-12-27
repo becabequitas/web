@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BecaBequitas · Museo</title>
-<meta name="description" content="Museo virtual de BecaBequitas, artista. Entra por el ojo y recorre sus salas en 3D: sus cuadros, sus piezas de cerámica y cómo contactar con ella.">
+<meta name="description" content="La casa-museo de BecaBequitas, artista: pintura y cerámica. Cada ventana de la fachada lleva a un sitio: el museo, la tienda, su contacto, sus cuadros y su cerámica.">
 <link rel="canonical" href="https://becabequitas.com/">
 <meta name="theme-color" content="#000080">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/favicon-32.png">
@@ -13,7 +13,7 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Museo de BecaBequitas">
 <meta property="og:title" content="BecaBequitas · Museo">
-<meta property="og:description" content="Museo virtual de BecaBequitas, artista. Entra por el ojo y recorre sus salas en 3D: sus cuadros, sus piezas de cerámica y cómo contactar con ella.">
+<meta property="og:description" content="La casa-museo de BecaBequitas, artista: pintura y cerámica. Cada ventana de la fachada lleva a un sitio.">
 <meta property="og:url" content="https://becabequitas.com/">
 <meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,189 +25,327 @@
   {"@type":"Person","name":"BecaBequitas","jobTitle":"Artista","url":"https://becabequitas.com/"}
 ]}
 </script>
-<script>document.documentElement.classList.add('entering')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/museo.css?v=202612202026">
+<link rel="stylesheet" href="assets/museo.css?v=202612270954">
+<link rel="preload" as="image" href="assets/img/fachada/fachada-dia.webp">
 <style>
-  #track{width:1px;pointer-events:none}
-  #room{opacity:0;visibility:hidden}
-  #eye-layer{position:absolute;inset:0;z-index:2;background:var(--paper);overflow:hidden}
-  #eye-wrap{position:absolute;transform-origin:48.6% 49.9%;will-change:transform}
-  #eye{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(1.012) contrast(1.02)}
-  /* la pupila no se amplía con el vídeo: su tamaño se calcula aparte y nunca pasa del de la pantalla
-     (escalar un degradado 60 veces dejaba a Safari en iPhone sin memoria) */
-  .disc{position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-  #disc-k{opacity:0;background:radial-gradient(circle,#050607 58%,rgba(5,6,7,.85) 70%,rgba(5,6,7,0) 100%)}
-  #disc-w{background:radial-gradient(circle,#fff 55%,rgba(255,255,255,.9) 68%,rgba(255,255,255,0) 100%)}
-  #hero{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;
-    padding:0 max(20px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
-  .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-  .hero-name{font-family:var(--f-display);font-weight:400;font-size:clamp(46px,7.4vw,112px);line-height:.9;margin:0;letter-spacing:-.01em}
-  .hero-name em{font-style:italic}
-  .hero-role{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
-  .cue{font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-  .cue i{display:block;width:1px;height:46px;background:currentColor;animation:drip 2.4s cubic-bezier(.6,0,.3,1) infinite}
-  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.01%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-  #crumb{opacity:0;transition:opacity .5s}
-  body.inside #crumb{opacity:1}
-  @media (prefers-reduced-motion:reduce){.cue i{animation:none}}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#000080}
+  .calle{position:fixed;inset:0;overflow:hidden;color:#000080;--acera:clamp(64px,10svh,110px)}
+
+  /* ---------- cielo: día, atardecer y noche (hora de España) ---------- */
+  .cielo,.cielo > *{position:absolute;inset:0;transition:opacity 2.4s ease}
+  .c-dia{background:linear-gradient(#5fa8e6 0%,#9fcdf1 55%,#d9eefc 100%)}
+  .c-tarde{background:linear-gradient(#2c2f73 0%,#7d5aa0 38%,#f08a6c 72%,#ffc58f 100%);opacity:0}
+  .c-noche{background:linear-gradient(#000030 0%,#00005a 55%,#000080 100%);opacity:0}
+  .estrellas{opacity:0;background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 42%,#fff 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 31% 9%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 41% 28%,#dfe7ff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 58% 14%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 67% 36%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 8%,#fff 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 93% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 55%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 96% 60%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 50% 5%,#fff 50%,transparent 51%);
+    animation:titila 5s ease-in-out infinite alternate}
+  @keyframes titila{to{filter:brightness(.6)}}
+  .luna{opacity:0;inset:auto;right:12%;top:9%;width:clamp(46px,6vw,80px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 38% 38%,#fffbe8 0 55%,#f1e7c4 100%);box-shadow:0 0 40px 12px rgba(255,248,214,.28)}
+  .sol{inset:auto;right:14%;top:9%;width:clamp(70px,9vw,130px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,#fff9dc 0 34%,rgba(255,240,190,.55) 46%,rgba(255,240,190,0) 70%)}
+  .nubes{inset:0;pointer-events:none}
+  .nube{position:absolute;height:clamp(34px,5vw,64px);border-radius:999px;background:#fff;opacity:.85;filter:blur(1px);
+    box-shadow:30px -14px 0 6px #fff,70px 2px 0 -2px #fff;animation:nube 140s linear infinite}
+  @keyframes nube{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+  .noche .c-noche,.noche .estrellas,.noche .luna{opacity:1}
+  .noche .sol,.noche .nubes,.noche .c-dia{opacity:0}
+  .tarde .c-tarde{opacity:1}
+  .tarde .sol{opacity:.6;top:auto;bottom:calc(var(--acera) + 6svh)}
+  .tarde .nubes{opacity:.45}
+
+  /* ---------- nombre ---------- */
+  .rotulo-casa{position:absolute;left:max(22px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));z-index:3;color:#000080;transition:color 2s}
+  .rotulo-casa h1{margin:0;font:400 clamp(34px,5vw,74px)/.92 var(--f-display);letter-spacing:-.01em}
+  .rotulo-casa h1 em{font-style:italic}
+  .rotulo-casa p{margin:10px 0 0;font:500 11px/1.4 var(--f-mono,"Spline Sans Mono",monospace);letter-spacing:.18em;text-transform:uppercase}
+  .rotulo-casa .pista{opacity:.75;margin-top:4px}
+  .noche .rotulo-casa,.tarde .rotulo-casa{color:#fffbe8}
+
+  /* ---------- el edificio ---------- */
+  .edificio{position:absolute;left:50%;bottom:calc(var(--acera) - 1.2%);z-index:2;transform:translateX(-50%);
+    height:min(calc(100svh - var(--acera) - 18px), calc(94vw * 1024 / 695));aspect-ratio:695/1024}
+  .edificio > img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;transition:opacity 2.4s ease}
+  .f-noche{opacity:0}
+  .noche .f-noche{opacity:1}
+  .tarde .f-noche{opacity:.55}
+  .placa{position:absolute;left:44.7%;top:78.2%;width:9.6%;height:2.1%;display:grid;place-items:center;color:#f4efe2;
+    font:italic 400 clamp(6px,.9vh,11px)/1 var(--f-display);white-space:nowrap;pointer-events:none}
+
+  /* ventanas: cada una lleva a un sitio */
+  .ventana{position:absolute;display:block;z-index:5;text-decoration:none;color:#000080;-webkit-tap-highlight-color:transparent}
+  .vidrio{position:absolute;inset:0;overflow:hidden}
+  .luz{position:absolute;background:url(assets/img/fachada/fachada-luces.webp) 0 0/100% 100% no-repeat;opacity:0;transition:opacity .45s ease}
+  .ventana:hover .luz,.ventana:focus-visible .luz{opacity:.6}
+  .noche .luz{opacity:.92}
+  .tarde .luz{opacity:.55}
+  .noche .ventana.apagada .luz{opacity:.08}
+  .noche .ventana:hover .luz,.noche .ventana:focus-visible .luz{opacity:1;filter:brightness(1.18)}
+  .ventana:focus-visible{outline:2px solid #ffd400;outline-offset:3px}
+  /* rótulo: cartel de papel que aparece al pasar por encima */
+  .rotulo{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%) scale(.9);opacity:0;pointer-events:none;z-index:5;
+    background:#fffdf6;color:#000080;border:1px solid #000080;padding:7px 12px 8px;text-align:center;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(0,0,40,.35);transition:opacity .2s,transform .2s}
+  .rotulo b{display:block;font:italic 400 clamp(15px,1.5vw,21px)/1 var(--f-display)}
+  .rotulo small{display:block;margin-top:4px;font:500 9px/1 var(--f-mono,"Spline Sans Mono",monospace);letter-spacing:.14em;text-transform:uppercase}
+  .ventana:hover .rotulo,.ventana:focus-visible .rotulo{opacity:1;transform:translate(-50%,100%) scale(1)}
+  /* en pantallas táctiles no hay «pasar por encima»: etiqueta pequeña siempre visible */
+  @media (hover:none){
+    .rotulo{opacity:1;bottom:4%;transform:translate(-50%,0);padding:3px 5px;border:0;background:rgba(255,253,246,.92);box-shadow:0 2px 5px rgba(0,0,40,.3)}
+    .rotulo b{font-size:clamp(9px,2.6vw,13px)}
+    .rotulo small{display:none}
+    .ventana:active .luz{opacity:.7}
+  }
+
+  /* ---------- decoración de temporada (SVG en las mismas medidas que la foto) ---------- */
+  .decor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+  .bombilla{animation:bombilla 1.6s ease-in-out infinite alternate}
+  @keyframes bombilla{from{opacity:1}to{opacity:.35}}
+  .noche .decor .luces-g{filter:drop-shadow(0 0 2px rgba(255,230,150,.9)) drop-shadow(0 0 5px rgba(255,200,120,.6))}
+  .noche .decor .nieve-c{opacity:.75}
+  .tarde .decor .nieve-c{opacity:.88}
+
+  /* ---------- acera ---------- */
+  .acera{position:absolute;left:0;right:0;bottom:0;height:var(--acera);z-index:1;
+    background:linear-gradient(#b9b3a9 0 6px,#8f8a82 6px 9px,#a39d94 9px);transition:filter 2.4s}
+  .acera::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.12) 118px 120px)}
+  .noche .acera{filter:brightness(.32) saturate(.6) hue-rotate(200deg)}
+  .tarde .acera{filter:brightness(.7) sepia(.2)}
+  .navidad .acera{background:linear-gradient(#fbfdff 0 7px,#e8eef5 7px 11px,#a39d94 11px)}
+  .indice{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;padding:0 16px;
+    font:500 10.5px/1.6 var(--f-mono,"Spline Sans Mono",monospace);letter-spacing:.14em;text-transform:uppercase}
+  .indice a{color:#000080;text-decoration:none;border-bottom:1px solid transparent;white-space:nowrap}
+  .indice a:hover,.indice a:focus-visible{border-bottom-color:currentColor}
+  .noche .indice a{color:#fffbe8}
+  @media (max-width:640px){
+    .rotulo-casa{left:0;right:0;text-align:center}
+    .rotulo-casa h1{font-size:clamp(30px,9vw,44px)}
+    .rotulo-casa p{margin-top:6px;font-size:9.5px}
+    .edificio{height:min(calc(100svh - var(--acera) - 120px), calc(94vw * 1024 / 695))}
+    .indice{gap:2px 10px;font-size:9px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-left:84px}
+    .indice::-webkit-scrollbar{display:none}
+  }
+  .nieve{position:absolute;inset:0;z-index:5;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){.nube,.estrellas,.bombilla{animation:none}.nieve{display:none}}
 </style>
 </head>
 <body>
-<div id="track" aria-hidden="true"></div>
+<main class="calle" id="calle">
+  <div class="cielo" aria-hidden="true">
+    <div class="c-dia"></div><div class="c-tarde"></div><div class="c-noche"></div>
+    <div class="estrellas"></div><div class="luna"></div><div class="sol"></div>
+    <div class="nubes"><i class="nube" style="top:14%;width:120px;animation-delay:-30s"></i><i class="nube" style="top:30%;width:90px;animation-delay:-95s;animation-duration:180s"></i><i class="nube" style="top:8%;width:70px;animation-delay:-60s;animation-duration:210s"></i></div>
+  </div>
 
-<main class="stage" id="stage">
-  <!-- Sala I (aparece al atravesar la pupila) -->
-  <section class="room" id="room" aria-label="Sala I">
-    <div class="viewport"><div class="world"></div></div>
-  </section>
+  <header class="rotulo-casa">
+    <h1>Beca<em>Bequitas</em></h1>
+    <p>Artista · pintura y cerámica</p>
+    <p class="pista" id="pista">Elige una ventana</p>
+  </header>
 
-  <!-- Portada: el ojo -->
-  <section id="eye-layer" aria-label="Portada">
-    <div id="eye-wrap">
-      <video id="eye" autoplay muted loop playsinline preload="auto" poster="assets/video/eye-poster.jpg" aria-hidden="true">
-        <source src="assets/video/eye.webm" type="video/webm">
-        <source src="assets/video/eye.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="disc" id="disc-k"></div>
-    <div class="disc" id="disc-w"></div>
-    <div id="hero">
-      <div class="hero-foot">
-        <div>
-          <h1 class="hero-name">Beca<em>Bequitas</em></h1>
-          <div class="hero-role"><span>Artista</span></div>
-        </div>
-        <div class="cue"><i></i>Baja para entrar</div>
-      </div>
-    </div>
-  </section>
+  <div class="edificio" id="edificio">
+    <img class="f-dia" src="assets/img/fachada/fachada-dia.webp" alt="Fachada de la casa-museo de BecaBequitas: un edificio de cuatro plantas con balcones y buhardillas" width="695" height="1024">
+    <img class="f-noche" src="assets/img/fachada/fachada-noche.webp" alt="" width="695" height="1024" aria-hidden="true">
+    <div class="placa" aria-hidden="true">BecaBequitas</div>
+  </div>
+
+  <div class="acera" aria-hidden="true"></div>
+  <canvas class="nieve" id="nieve" aria-hidden="true" hidden></canvas>
+  <nav class="indice" id="indice" aria-label="Menú"></nav>
 </main>
 
-<header class="hud-top">
-  <a class="brand" data-route="inicio"><b>Beca</b><span>Museo</span></a>
-  <nav class="navlinks" id="crumb" aria-label="Ubicación"><a data-route="sala" href="./sala/">Sala I</a></nav>
-</header>
-<div class="hint" id="hint" style="opacity:0">Lleva el ratón a un lado para girar · pincha una pared</div>
-<div class="chips" id="chips" hidden></div>
-<!-- Menú de bienvenida: papel vegetal flotante -->
-<div class="vellum-wrap" id="bienvenida">
-  <section class="vellum" role="dialog" aria-labelledby="bienvenida-t">
-    <div class="k">Museo · Bienvenida</div>
-    <h2 id="bienvenida-t">Bienvenido al museo de <em>BecaBequitas</em>, ¿qué quieres hacer?</h2>
-    <ol>
-      <li><a data-route="sala" href="./sala/"><b>1</b><span>Ver museo entero</span><small>Sala I · visión general</small></a></li>
-      <li><a data-route="sala2" href="./sala-2/"><b>2</b><span>Ver sus cuadros: qui sóc</span><small>Sala II</small></a></li>
-      <li><a data-route="sala3" href="./sala-3/"><b>3</b><span>Ver sus cuadros: nostalgia // no te sulfures</span><small>Sala III · en obras</small></a></li>
-      <li><a data-route="sala4" href="./sala-4/"><b>4</b><span>Ver sus piezas de cerámica</span><small>Sala IV</small></a></li>
-      <li><a data-route="sala5" href="./sala-5/"><b>5</b><span>Pasar por la tienda (y su contacto)</span><small>Sala V</small></a></li>
-    </ol>
-    <button type="button" class="vellum-skip" id="bienvenida-x">O baja y entra por el ojo ↓</button>
-  </section>
-</div>
-<div id="veil"></div>
-
-<script src="assets/contenido.js?v=202612202026"></script>
-<script src="assets/museo.js?v=202612202026"></script>
-<script src="assets/sala.js?v=202612202026"></script>
-<script src="assets/guia.js?v=202612202026"></script>
+<script src="assets/contenido.js?v=202612270954"></script>
+<script src="assets/museo.js?v=202612270954"></script>
+<script src="assets/guia.js?v=202612270954"></script>
 <script>
-(() => {
-  const M = Museo, $ = s => document.querySelector(s);
-  const video = $('#eye'), wrap = $('#eye-wrap'), discK = $('#disc-k'), discW = $('#disc-w'), hero = $('#hero');
-  const eyeLayer = $('#eye-layer'), room = $('#room'), track = $('#track');
-  const PUPIL = { x: .486, y: .499, d: .075 };   // pupila dentro del vídeo (fracciones)
-  const BLINK = [1.33, 1.95];                     // segundos con el ojo cerrado
+(function () {
+  const M = window.Museo, C = window.CONTENIDO || {}, $ = s => document.querySelector(s);
+  const calle = $('#calle'), edificio = $('#edificio');
+  const IW = 695, IH = 1024;   // medidas de la foto de la fachada
 
-  Guia.mount({ hidden: true });
-  const hooks = Guia.roomHooks('sala1');
-  let greeted = false;
-  const sala = Sala.init({ stage: room, chips: $('#chips'), hint: $('#hint'), interactive: true,
-    onReady() { if (!greeted) { greeted = true; hooks.onReady(); } }, onHot: hooks.onHot, onSeat: hooks.onSeat, touch: 'pan-y' });
-
-  const beats = [{ t: 'hero', w: .35 }, { t: 'zoom', w: 2.8 }, { t: 'enter', w: 1.6 }];
-  let acc = 0; beats.forEach(b => { b.start = acc; acc += b.w; }); const TOTAL = acc;
-
-  let vw, vh, unitPx, smax, pupil0, lastW = 0, lastH = 0;
-  function layout(force) {
-    const w = innerWidth, h = innerHeight;
-    if (!force && w === lastW && Math.abs(h - lastH) < 140) return;   // ignora la barra del navegador en móvil
-    lastW = vw = w; lastH = vh = h;
-    const Wv = Math.min(vw * 1.1, vh * 1.05), Hv = Wv * 16 / 9;
-    Object.assign(wrap.style, { width: Wv + 'px', height: Hv + 'px', left: (vw / 2 - PUPIL.x * Wv) + 'px', top: (vh / 2 - PUPIL.y * Hv) + 'px' });
-    smax = 1.25 * Math.hypot(vw, vh) / 2 / (PUPIL.d * Wv * .5 * .6);
-    pupil0 = PUPIL.d * Wv;   // diámetro de la pupila sin zoom (queda centrada en la pantalla)
-    unitPx = vh * .8;
-    track.style.height = Math.round(TOTAL * unitPx + vh) + 'px';
-    target = scrollY;
-  }
-
-  const sample = u => {
-    for (let k = 0; k < beats.length; k++) {
-      const b = beats[k];
-      if (u < b.start + b.w || k === beats.length - 1) return { b, t: M.clamp((u - b.start) / b.w) };
-    }
+  // ---------- el menú: cada ventana lleva a un sitio ----------
+  // huecos de la fachada (x0, y0, x1, y1, en píxeles de la foto)
+  const HUECOS = {
+    b1: [184, 133, 236, 220], b2: [319, 133, 372, 220], b3: [455, 133, 507, 220],
+    p3a: [185, 278, 237, 412], p3b: [315, 278, 372, 412], p3c: [456, 278, 508, 412],
+    p2a: [180, 458, 240, 585], p2b: [313, 458, 375, 585], p2c: [450, 458, 510, 585],
+    p1a: [180, 632, 240, 780], p1b: [315, 632, 373, 780], p1c: [452, 632, 510, 780],
+    e1: [178, 823, 240, 943], e2: [450, 823, 512, 943], pu: [310, 842, 375, 982],
   };
+  const ct = C.contacto || {}, insta = String(ct.instagram || '').replace(/^@/, '');
+  const playlist = ((C.favoritos || []).find(f => M.has(f.playlist)) || {}).playlist;
+  const MENU = [
+    { h: 'pu',  t: 'Museo',       s: 'Entrar',              href: M.route('sala') },
+    { h: 'e1',  t: 'Tienda',      s: 'Láminas y cerámica',  href: M.route('sala5') },
+    { h: 'e2',  t: 'Contacto',    s: 'Escríbeme',           href: M.route('contacto') },
+    { h: 'p1a', t: 'qui sóc',     s: 'Sala II · cuadros',   href: M.route('sala2') },
+    { h: 'p1b', t: 'nostalgia',   s: 'Sala III · cuadros',  href: M.route('sala3') },
+    { h: 'p1c', t: 'Cerámica',    s: 'Sala IV',             href: M.route('sala4') },
+    { h: 'p2a', t: 'Favoritos',   s: 'Sala I',              href: M.route('centro') },
+    { h: 'p2b', t: 'Fotografías', s: 'El pasillo',          href: M.route('pasillo') },
+    { h: 'p2c', t: 'Notas',       s: 'Déjame una',          href: M.route('izquierda') },
+    { h: 'p3a', t: 'Instagram',   s: insta ? '@' + insta : '', href: insta ? 'https://instagram.com/' + encodeURIComponent(insta) : '', fuera: true },
+    { h: 'p3b', t: 'Playlist',    s: 'Lo que suena',        href: M.url(playlist || ''), fuera: true },
+    { h: 'p3c', t: 'Email',       s: ct.email || '',        href: M.has(ct.email) ? 'mailto:' + ct.email : '' },
+  ].filter(m => M.has(m.href));
+  const usados = new Set(MENU.map(m => m.h));
+  // buhardillas: de decoración (de noche, solo la del centro tiene luz)
+  const DECO = Object.keys(HUECOS).filter(k => !usados.has(k));
 
-  let target = 0, cur = 0, inside = null, last = performance.now(), first = true;
-  addEventListener('scroll', () => { target = scrollY; }, { passive: true });
-  addEventListener('resize', () => layout(false));
+  const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+  function hueco(k, inner, attrs, cls) {
+    const [x0, y0, x1, y1] = HUECOS[k], w = x1 - x0, h = y1 - y0;
+    const luz = `left:${pct(-x0, w)};top:${pct(-y0, h)};width:${pct(IW, w)};height:${pct(IH, h)}`;
+    return `<${attrs ? 'a' : 'span'} class="ventana ${cls || ''}" style="left:${pct(x0, IW)};top:${pct(y0, IH)};width:${pct(w, IW)};height:${pct(h, IH)}" ${attrs || 'aria-hidden="true"'}>
+      <span class="vidrio"><i class="luz" style="${luz}"></i></span>${inner || ''}</${attrs ? 'a' : 'span'}>`;
+  }
+  let html = '';
+  MENU.forEach(m => {
+    const ext = m.fuera ? ' target="_blank" rel="noopener"' : '';
+    html += hueco(m.h, `<span class="rotulo"><b>${M.esc(m.t)}</b>${M.has(m.s) ? `<small>${M.esc(m.s)}</small>` : ''}</span>`,
+      `href="${M.esc(m.href)}"${ext} aria-label="${M.esc(m.t + (m.s ? ' · ' + m.s : ''))}"`);
+  });
+  DECO.forEach(k => { html += hueco(k, '', '', k === 'b2' ? '' : 'apagada'); });
+  edificio.insertAdjacentHTML('beforeend', html);
+  $('#indice').innerHTML = MENU.map(m => `<a href="${M.esc(m.href)}"${m.fuera ? ' target="_blank" rel="noopener"' : ''}>${M.esc(m.t)}</a>`).join('');
 
-  function render() {
-    const { b, t } = sample(cur / unitPx);
-    const zoomT = b.t === 'hero' ? 0 : b.t === 'zoom' ? t : 1;
-    const inRoom = b.t === 'enter';
-
-    if (!inRoom) {
-      const s = Math.exp(Math.log(smax) * Math.pow(zoomT, 1.35));
-      wrap.style.transform = `scale(${s})`;
-      const cap = Math.hypot(vw, vh) * 1.6, dk = Math.min(pupil0 * s, cap), dw = Math.min(pupil0 * s * M.smooth(.5, .97, zoomT), cap);
-      discK.style.opacity = M.smooth(.22, .5, zoomT);
-      discK.style.width = discK.style.height = dk + 'px';
-      discW.style.width = discW.style.height = dw + 'px';
-      // cuando el blanco ya tapa toda la pantalla, el vídeo gigante no se dibuja
-      wrap.style.visibility = dw >= Math.hypot(vw, vh) * 1.05 ? 'hidden' : 'visible';
-      hero.style.opacity = 1 - M.smooth(0, .1, zoomT);
+  // ---------- la hora en España: día, atardecer o noche ----------
+  // salida y puesta de sol aproximadas en Madrid, a mitad de cada mes (hora local)
+  const SOL = [[8.6, 18.2], [8.2, 18.8], [7.6, 19.4], [7.9, 20.8], [7.3, 21.3], [6.8, 21.8], [7.0, 21.7], [7.5, 21.2], [7.9, 20.4], [8.4, 19.6], [7.9, 18.0], [8.5, 17.9]];
+  const madrid = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { mes: +p.month, dia: +p.day, h: +p.hour + +p.minute / 60 };
+  };
+  const q = new URLSearchParams(location.search);
+  function momento(t) {
+    if (['dia', 'tarde', 'noche'].includes(q.get('momento'))) return q.get('momento');
+    const [sale, pone] = SOL[t.mes - 1];
+    if (t.h >= sale + 0.5 && t.h < pone - 0.6) return 'dia';
+    if ((t.h >= sale - 0.4 && t.h < sale + 0.5) || (t.h >= pone - 0.6 && t.h < pone + 0.4)) return 'tarde';
+    return 'noche';
+  }
+  // temporada: decide la decoración de la fachada
+  function temporada(t) {
+    const forz = q.get('temporada') || (C.fachada || {}).temporada;
+    if (forz && forz !== 'auto') return forz === 'ninguna' ? '' : forz;
+    if (t.mes === 12 || (t.mes === 1 && t.dia <= 6)) return 'navidad';
+    return '';
+  }
+  let temp = null;
+  function aplicar() {
+    const t = madrid(), m = momento(t), tp = temporada(t);
+    calle.classList.remove('dia', 'tarde', 'noche'); calle.classList.add(m);
+    if (tp !== temp) {
+      if (temp) calle.classList.remove(temp);
+      temp = tp; if (tp) calle.classList.add(tp);
+      decorar(tp);
     }
-    if (inside !== inRoom) {
-      inside = inRoom;
-      document.body.classList.toggle('inside', inRoom);
-      eyeLayer.style.visibility = inRoom ? 'hidden' : 'visible';
-      room.style.visibility = inRoom ? 'visible' : 'hidden';
-      inRoom ? Guia.show() : Guia.hide();
-    }
-    // pausa el vídeo con el ojo abierto en cuanto empieza el zoom
-    if (zoomT > .002) { if (!video.paused && (video.currentTime < BLINK[0] || video.currentTime > BLINK[1])) video.pause(); }
-    else if (video.paused) video.play().catch(() => {});
-
-    if (inRoom) {
-      room.style.opacity = M.smooth(0, .45, t);
-      sala.setBase(M.mixPose(Sala.POSES.entrada, Sala.POSES.overview, M.ease(t)));
-      sala.enable(t > .985);
-    } else sala.enable(false);
   }
 
-  layout(true); cur = target = scrollY;
+  // ---------- decoración de Navidad ----------
+  const COLORES = ['#ff3b3b', '#ffd23f', '#3bd16f', '#5ab0ff', '#fff3c4'];
+  function guirnalda(x0, x1, y, tramos, cuelga) {
+    const paso = (x1 - x0) / tramos; let d = `M${x0} ${y}`, focos = '';
+    for (let i = 0; i < tramos; i++) {
+      const a = x0 + i * paso, b = a + paso;
+      d += ` Q${(a + b) / 2} ${y + cuelga * 2} ${b} ${y}`;
+      for (let j = 1; j < 6; j++) {   // bombillas a lo largo de la curva
+        const u = j / 6, bx = a + paso * u, by = y + cuelga * 2 * 2 * u * (1 - u);
+        focos += `<circle class="bombilla" cx="${bx.toFixed(1)}" cy="${(by + 2.5).toFixed(1)}" r="2.3" fill="${COLORES[(i * 5 + j) % 5]}" style="animation-delay:${((i * 5 + j) % 7) * -0.23}s"/>`;
+      }
+    }
+    const lazo = (x) => `<g transform="translate(${x} ${y})"><path d="M0 0 l-7 -5 v10z M0 0 l7 -5 v10z" fill="#c8102e"/><circle r="2.4" fill="#a00c25"/><path d="M-1 1 l-4 9 M1 1 l4 9" stroke="#c8102e" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    return `<path d="${d}" fill="none" stroke="#1d5530" stroke-width="7" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#2f7d45" stroke-width="4" stroke-dasharray="2 3" stroke-linecap="round"/>
+      <g class="luces-g">${focos}</g>${lazo(x0)}${lazo(x1)}`;
+  }
+  function arbolito(x, yb, h) {
+    const w = h * 0.62; let s = `<rect x="${x - 3}" y="${yb - 9}" width="6" height="9" fill="#6b4226"/>
+      <rect x="${x - 9}" y="${yb - 5}" width="18" height="8" rx="1.5" fill="#8b1e2d"/>
+      <path d="M${x} ${yb - h} L${x + w / 2} ${yb - 8} L${x - w / 2} ${yb - 8}Z" fill="#1f6a3a"/>
+      <path d="M${x} ${yb - h} L${x + w / 3} ${yb - h * .45} L${x - w / 3} ${yb - h * .45}Z" fill="#2a8049"/>
+      <path d="M${x} ${yb - h - 5} l1.6 3.6 3.9 .3 -3 2.5 1 3.8 -3.5 -2.1 -3.5 2.1 1 -3.8 -3 -2.5 3.9 -.3z" fill="#ffd23f"/><g class="luces-g">`;
+    for (let i = 0; i < 9; i++) { const u = (i + 1) / 10, yy = yb - h + (h - 10) * u, xx = x + (i % 2 ? 1 : -1) * w * u * 0.32;
+      s += `<circle class="bombilla" cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="1.7" fill="${COLORES[i % 5]}" style="animation-delay:${i * -0.31}s"/>`; }
+    return s + '</g>';
+  }
+  function corona(x, y, r) {
+    let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#1d5530" stroke-width="${r * .55}"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#2f7d45" stroke-width="${r * .3}" stroke-dasharray="2 2.5"/>`;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; s += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="1.8" fill="#d0142f"/>`; }
+    return s + `<path d="M${x} ${y + r * .8} l-7 -5 v10z M${x} ${y + r * .8} l7 -5 v10z" fill="#c8102e"/><path d="M${x - 1} ${y + r * .9} l-4 10 M${x + 1} ${y + r * .9} l4 10" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  function nieveCornisa() {
+    // nieve acumulada en tejado, cornisas, frontones de las buhardillas y chimeneas
+    const tiras = [[128, 600, 223], [88, 602, 412], [92, 598, 789], [66, 620, 984]];
+    let s = tiras.map(([a, b, y]) => `<path d="M${a} ${y} Q${a + 6} ${y - 5} ${a + 16} ${y - 4} ${Array.from({ length: Math.floor((b - a) / 26) }, (_, i) => `T${a + 16 + (i + 1) * 26} ${y - 4 - (i % 2) * 1.6}`).join(' ')} L${b} ${y - 1} L${b} ${y + 1.5} L${a} ${y + 1.5}Z" fill="#fbfdff"/>`).join('');
+    s += `<path d="M140 74 Q345 58 556 74 L556 79 Q345 64 140 79Z" fill="#fbfdff"/>`;
+    [[210, 76], [345, 76], [482, 76]].forEach(([x, y]) => { s += `<path d="M${x - 52} ${y + 32} L${x} ${y} L${x + 52} ${y + 32} L${x + 46} ${y + 32} L${x} ${y + 5} L${x - 46} ${y + 32}Z" fill="#fbfdff"/>`; });
+    [[117, 159, 8], [528, 574, 8]].forEach(([a, b, y]) => { s += `<rect x="${a}" y="${y - 4}" width="${b - a}" height="6" rx="3" fill="#fbfdff"/>`; });
+    return `<g class="nieve-c">${s}</g>`;
+  }
+  function decorar(tp) {
+    const old = edificio.querySelector('.decor'); if (old) old.remove();
+    nieve(tp === 'navidad');
+    if (tp !== 'navidad') return;
+    let s = nieveCornisa();
+    s += guirnalda(104, 572, 368, 6, 9);                       // balcón corrido de la 3.ª planta
+    s += guirnalda(146, 546, 744, 6, 8);                       // balcón de la 1.ª planta
+    [[164, 255], [299, 392], [437, 528]].forEach(([a, b]) => { s += guirnalda(a, b, 557, 1, 7); });   // balconcitos de la 2.ª
+    s += guirnalda(304, 381, 836, 2, 5);                       // sobre la puerta
+    s += corona(342.5, 893, 15);                               // corona en la puerta
+    s += arbolito(289, 982, 66) + arbolito(396, 982, 66);      // abetos a los lados de la puerta
+    edificio.insertAdjacentHTML('beforeend', `<svg class="decor" viewBox="0 0 ${IW} ${IH}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`);
+  }
 
-  (function loop(now) {
-    const dt = Math.min(64, now - last); last = now;
-    const k = M.reduce ? 1 : 1 - Math.pow(1 - .11, dt / 16.7);
-    const before = cur;
-    cur += (target - cur) * k; if (Math.abs(target - cur) < .05) cur = target;
-    if (first || Math.abs(cur - before) > 1e-3) { render(); first = false; }
-    requestAnimationFrame(loop);
-  })(last);
+  // copos de nieve cayendo (solo en Navidad; nada si se pide menos movimiento)
+  let copos = null;
+  function nieve(on) {
+    const cv = $('#nieve');
+    if (!on || M.reduce) { cv.hidden = true; copos = null; return; }
+    cv.hidden = false;
+    const ctx = cv.getContext('2d');
+    const tam = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+    tam(); addEventListener('resize', tam);
+    const n = Math.round(Math.min(110, innerWidth / 11));
+    copos = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .8 + Math.random() * 2.2, v: 14 + Math.random() * 26, f: Math.random() * 6.28 }));
+    let last = performance.now();
+    (function caer(now) {
+      if (!copos) return;
+      const dt = Math.min(50, now - last) / 1000; last = now;
+      ctx.clearRect(0, 0, innerWidth, innerHeight); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+      for (const c of copos) {
+        c.y += c.v * dt; c.f += dt * .8; c.x += Math.sin(c.f) * 12 * dt;
+        if (c.y > innerHeight + 4) { c.y = -4; c.x = Math.random() * innerWidth; }
+        ctx.moveTo(c.x + c.r, c.y); ctx.arc(c.x, c.y, c.r, 0, 6.283);
+      }
+      ctx.fill(); requestAnimationFrame(caer);
+    })(last);
+  }
 
-  video.play().catch(() => {});
+  if (matchMedia('(hover: none)').matches) $('#pista').textContent = 'Toca una ventana';
+  aplicar();
+  setInterval(aplicar, 60000);
 
-  // menú de bienvenida: se va al pulsar «entrar por el ojo» o al empezar a bajar, y vuelve arriba del todo
-  const menu = $('#bienvenida');
-  const showMenu = on => menu.classList.toggle('gone', !on);
-  $('#bienvenida-x').addEventListener('click', () => { showMenu(false); scrollTo({ top: innerHeight * .5, behavior: M.reduce ? 'auto' : 'smooth' }); });
-  addEventListener('scroll', () => { if (scrollY > 30) showMenu(false); else if (scrollY < 2) showMenu(true); }, { passive: true });
-  if (scrollY > 30) showMenu(false);
+  // ---------- Beks: saluda solo la primera vez que entras en la sesión ----------
+  Guia.mount();
+  const G = (C.guia || {});
+  try {
+    if (!sessionStorage.getItem('beca-fachada')) {
+      sessionStorage.setItem('beca-fachada', '1');
+      setTimeout(() => Guia.say(G.fachada || ['¡Hola! Esta es la casa de Beca.', 'Cada ventana lleva a un sitio: la puerta, al museo.']), 900);
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
