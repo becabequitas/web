@@ -57,7 +57,7 @@
   // ---------- hoja azul del buzón: un botón por red ----------
   function buzon() {
     const l = (C.redes || []).filter(r => M.has(M.url(r.url)));
-    poner('buzon', `<div class="carta"><h2>${M.esc(ct.instagram || 'Mis redes')}</h2><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11.500 4.500 4 12l7.500 7.500"/></svg>${M.esc(r.nombre)}</a></li>`).join('')}</ul></div>`, cerrar, '← Volver a la fachada');
+    poner('buzon', `<div class="carta"><h2>${M.esc(ct.instagram || 'Mis redes')}</h2><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener">${M.esc(r.nombre)}</a></li>`).join('')}</ul></div>`, cerrar, '← Volver a la fachada');
   }
 
   // ---------- láminas del cuaderno ----------

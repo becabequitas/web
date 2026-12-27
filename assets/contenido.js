@@ -109,8 +109,8 @@ window.CONTENIDO = {
   redes: [
     { nombre: 'Instagram', url: 'https://www.instagram.com/becabequitas' },
     { nombre: 'TikTok', url: 'https://www.tiktok.com/@becabequitas' },
-    { nombre: 'Substack', url: 'https://substack.com/@becabequitas' },
     { nombre: 'YouTube', url: 'https://www.youtube.com/@becabequitas' },
+    { nombre: 'Substack', url: 'https://substack.com/@becabequitas' },
   ],
 
   // Láminas del cuaderno (portada → Obras). zona: contorno de cada dibujo en la lámina, en % (no tocar).

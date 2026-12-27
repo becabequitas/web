@@ -38,10 +38,9 @@
 .carta h2{margin:0 0 26px;text-align:center;color:#000080;font:italic 400 clamp(30px,7vw,38px)/1.1 "IM Fell English",Georgia,serif}
 .carta ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,28px)}
 /* teclas blancas con relieve: cara, canto y sombra; al pulsar se hunden */
-.carta a{display:flex;align-items:center;justify-content:center;gap:7px;aspect-ratio:1;border-radius:24%;color:#0b0b0c;text-decoration:none;font:400 clamp(16px,4.3vw,19px)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
+.carta a{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:24%;color:#0b0b0c;text-decoration:none;text-transform:lowercase;font:400 clamp(19px,5.2vw,23px)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
   background:linear-gradient(180deg,#fbfbfb,#ededee);
   box-shadow:inset 0 2px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.7),0 1px 0 #d5d6d8,0 3px 0 #bfc1c4,0 5px 0 #a2a5a9,0 9px 8px rgba(18,28,44,.42),0 20px 24px rgba(18,28,44,.36);transition:transform .14s,box-shadow .14s}
-.carta a svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
 .carta a:hover{transform:translateY(1px);background:linear-gradient(180deg,#fff,#f3f3f4)}
 .carta a:active{transform:translateY(4px);box-shadow:inset 0 2px 1px #fff,0 1px 0 #a2a5a9,0 3px 4px rgba(18,28,44,.45),0 7px 10px rgba(18,28,44,.3)}
 .vn .carta a:focus-visible{outline-offset:8px}
