@@ -72,7 +72,7 @@ Esta web no usa cookies de publicidad ni de análisis.
 
 Guarda en tu navegador lo imprescindible para funcionar: los productos de tu cesta, las notas que has enviado y qué diálogos de Beks ya has visto. Esa información se queda en tu dispositivo y puedes borrarla desde los ajustes del navegador.
 
-Si reproduces un vídeo de YouTube o pagas con Stripe, esos servicios pueden usar sus propias cookies, según sus políticas.
+El vídeo de la Sala I está alojado en YouTube y empieza solo al entrar. Se usa el modo de privacidad mejorada, pero YouTube recibe tu dirección IP y puede guardar datos en tu navegador, según sus políticas. Si pagas con tarjeta, Stripe puede usar sus propias cookies.
 
 # Condiciones de venta
 

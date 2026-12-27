@@ -124,6 +124,11 @@
   // los vídeos de los ventanales empiezan solos (silenciados)
   M.playVideos = root => root.querySelectorAll('video.vt-video').forEach(v => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
 
+  // vídeo de YouTube que empieza solo. Los navegadores solo dejan que arranque sin sonido: el sonido se activa con un clic.
+  M.youtube = (id, { titulo = 'Vídeo', fondo = false } = {}) => {
+    const v = M.esc(id), auto = M.reduce && !fondo ? '' : '&autoplay=1&mute=1';
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v}?rel=0&playsinline=1&enablejsapi=1${auto}${fondo ? `&controls=0&disablekb=1&loop=1&playlist=${v}` : ''}" title="${M.esc(titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"${fondo ? ' tabindex="-1" aria-hidden="true" style="pointer-events:none"' : ' allowfullscreen'}></iframe>`;
+  };
   // la próxima obra: una interrogación que lleva al último reel (mientras no haya enlace, a los reels de su perfil)
   M.INCOGNITA = '<div class="incognita" aria-hidden="true"><b>?</b><span class="cuenta" data-cuenta></span></div>';
   // cuenta atrás de la próxima obra (contenido.js → estreno); cada segundo se actualiza donde se vea

@@ -65,10 +65,12 @@
     // pared central · vídeo
     const vid = C.video || {};
     const videoInner = M.has(vid.youtubeId)
-      ? `<img src="https://i.ytimg.com/vi/${M.esc(vid.youtubeId)}/hqdefault.jpg" alt="">`
+      ? `<img src="https://i.ytimg.com/vi/${M.esc(vid.youtubeId)}/hqdefault.jpg" alt=""><span id="tele"></span>`
       : '<div class="video-ph"><span class="play"></span></div>';
     h += P('', { w: 800, h: 466, x: -380, y: -90, z: -993 }, M.frame({ cls: 'screen', style: '--fw:800px;--fh:466px;--bw:14px', inner: videoInner }), 'data-target="centro"');
     h += P('', { w: 240, h: 90, x: -660, y: 205, z: -993 }, M.cartela({ k: 'Vídeo', t: vid.titulo, tFallback: 'Muy pronto' }), 'data-target="centro"');
+    // el vídeo se pone en marcha en la propia pared (sin sonido); en el móvil, al acercarse, para no cargar la sala
+    if (M.has(vid.youtubeId) && M.Q === 1 && !M.reduce) setTimeout(() => { const t = document.getElementById('tele'); if (t) t.innerHTML = M.youtube(vid.youtubeId, { fondo: true }); }, 1800);
     // pared central · reseñas en post-its (se rellenan cuando llegan las notas)
     h += P('', { w: 480, h: 480, x: 480, y: -90, z: -993 }, `<div class="postit-board" id="postits-3d">${postitBoard([])}</div>`, 'data-target="centro"');
     // cuando la sala ya está en la página, se cargan las notas
