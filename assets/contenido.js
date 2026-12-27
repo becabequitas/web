@@ -157,7 +157,7 @@ window.CONTENIDO = {
 
   guia: {
     // en la fachada, la primera vez que se entra
-    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Cada ventana lleva a un sitio: pasa por encima (o toca) para ver adónde. La puerta te lleva al museo.'],
+    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y un sitio para dejar una nota.', 'En las demás vive gente. ¡Fíjate bien, que a veces se asoman!'],
     nombre: 'Beks',
     // al pinchar a Beks cuando no está hablando
     hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',
