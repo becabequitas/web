@@ -63,10 +63,10 @@ window.CONTENIDO = {
   // Mueble bajo: 2 piezas
   ceramica: [
     { titulo: 'Sorbos de La Mancha', anio: '2026', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', historia: 'Quería hacer una obra que reflejase mis raíces. Soy de Ciudad Real y es muy típico el botijo (aunque este instrumento es de varios sitios de España). No se me ocurría mejor pieza que esta para reflejarlo.' },
-    { titulo: 'Use me as you want', anio: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
+    { titulo: 'Use me as you want', anio: '2026', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
   ],
   // Mueble alto: 1 pieza
-  estanteria: { titulo: 'El Pastillero', anio: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
+  estanteria: { titulo: 'El Pastillero', anio: '2026', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
 
   // ---------------- TIENDA DEL MUSEO ----------------
   tienda: {
@@ -86,12 +86,12 @@ window.CONTENIDO = {
       { titulo: '', precio: '', img: '' },
       { titulo: '', precio: '', img: '' },
     ],
-    // Mueble alto: 3 piezas de cerámica, de izquierda a derecha. Sin precio se ve «a consultar»; con precio ya se puede comprar.
-    // modelo: archivo .glb en assets/ceramica/ (si no lo hay, vale una foto en img)
+    // Mueble alto: hueco para 3 piezas de cerámica a la venta, de izquierda a derecha. Mientras no tengan título, el mueble se ve vacío.
+    // Con título salen en el mueble; con precio, además, se pueden comprar. modelo: archivo .glb · recorte: foto sin fondo
     ceramica: [
-      { titulo: 'Sorbos de La Mancha', precio: '', medidas: '', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', img: 'assets/img/ceramica/sorbos-de-la-mancha.webp' },
-      { titulo: 'Use me as you want', precio: '', medidas: '', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', img: 'assets/img/ceramica/use-me-as-you-want.webp' },
-      { titulo: 'El Pastillero', precio: '', medidas: '', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', img: 'assets/img/ceramica/el-pastillero.webp' },
+      { titulo: '', precio: '', medidas: '', modelo: '', recorte: '', img: '' },
+      { titulo: '', precio: '', medidas: '', modelo: '', recorte: '', img: '' },
+      { titulo: '', precio: '', medidas: '', modelo: '', recorte: '', img: '' },
     ],
   },
 
@@ -164,7 +164,7 @@ window.CONTENIDO = {
     sala4Vuelta: '¿Volvemos a mirar la cerámica?',
     sala5: [
       '¡Bienvenido a la tienda del museo! Ya estoy en mi puesto.',
-      'Al fondo tienes sus tres piezas de cerámica y, a su lado, las láminas de «qui sóc», en A5 y en A4.',
+      'Al fondo tienes un mueble que pronto tendrá piezas de cerámica y, a su lado, las láminas de «qui sóc», en A5 y en A4.',
       '¿Quieres hablar con Beca? Pásate por el mostrador y te doy su contacto. Y si me pinchas, te llevas una tarjeta.',
     ],
     sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
@@ -186,7 +186,7 @@ window.CONTENIDO = {
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
       laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración, en A5 o A4. Pincha la que quieras, elige el tamaño y la meto en tu cesta.',
-      piezas: 'Las tres piezas de cerámica de Beca. Si alguna te enamora, pregúntale el precio desde «Contacto».',
+      piezas: 'Este mueble espera las próximas piezas de cerámica de Beca. ¡Vuelve pronto!',
       tarjeta: '¿Hablamos? En la tarjeta puedes pinchar el email y el Instagram de Beca.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
       cesta: 'Tu cesta. Cuando lo tengas todo, pulsa «Tramitar el pedido».',

@@ -22,8 +22,9 @@
     { id: 'contacto', name: 'Mostrador', sub: 'Con Beks' },
   ];
   // acercarse al expositor sin salir de la sala
+  const PIEZAS_HAY = (T.ceramica || []).some(p => M.has(p.titulo));
   const VISTAS = {
-    piezas:  { name: 'Cerámica', sub: 'Piezas únicas', pose: { x: -110, y: 90, z: -330, yaw: 0, pitch: 0 } },
+    piezas:  { name: 'Cerámica', sub: PIEZAS_HAY ? 'Piezas únicas' : 'Próximamente', pose: { x: -110, y: 90, z: -330, yaw: 0, pitch: 0 } },
     laminas: { name: 'Láminas', sub: 'qui sóc', pose: { x: 410, y: -170, z: -290, yaw: -2, pitch: -4 } },
   };
   const skirt = '<div class="skirt"></div>', ring = '<div class="target-ring"></div>';
@@ -50,10 +51,10 @@
   // mueble alto con 3 piezas en la balda que queda a la altura de los ojos (se venden las que ya tienen precio)
   function muebleCeramica() {
     const huecos = [0, 1, 2].map(i => {
-      const p = PIEZAS[i] || {}; if (!M.has(p.titulo)) return { r: 1, c: i, p };
+      const p = PIEZAS[i] || {}; if (!M.has(p.titulo)) return null;   // aún sin pieza: la balda se ve vacía
       const pr = producto('ceramica', i, p, {}, 'Cerámica', 'Pieza de cerámica');
       return { r: 1, c: i, p, precio: pr.precio ? String(pr.precio).replace('.', ',') + ' €' : '', attrs: `${pr.precio ? `data-producto="${pr.id}" ` : ''}title="${M.esc(pr.titulo)}"` };
-    });
+    }).filter(Boolean);
     return M.estanteria({ x: -110, corte: 235, huecos, attrs: 'data-target="piezas"' });
   }
   // láminas: foto si la hay; si no, hueco. Cada una es un producto de la cesta
