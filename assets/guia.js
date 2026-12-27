@@ -24,6 +24,9 @@
       <g class="g-arm g-arm-l"><path d="M25 78 Q10 82 7 98" class="g-ink-line"/>
         <g class="g-postit"><rect x="-4" y="92" width="22" height="22" rx="1" transform="rotate(-10 7 103)" class="g-postit-p"/>
           <path d="M0 100 L13 98 M1 105 L14 103 M2 110 L11 108.5" transform="rotate(-10 7 103)" class="g-postit-l"/></g>
+        <g class="g-rosa"><path d="M7 104 Q5 84 3 64" class="g-rosa-t"/><path d="M5.6 86 Q-6 84 -9 75 Q3 74 5.6 86 Z M5 80 Q15 76 17 67 Q6 68 5 80 Z" class="g-rosa-h"/>
+          <path d="M-9 55 Q-10 42 2 41 Q15 41 15 54 Q13 67 3 67 Q-8 66 -9 55 Z" class="g-rosa-f"/><path d="M-3 53 Q2 45 9 52 Q9 60 2 59 Q-3 58 0 53 Q4 51 5 55 M-8 52 Q-4 64 5 65 M14 50 Q14 60 7 64" class="g-rosa-l"/></g>
+        <g class="g-regalo" transform="translate(6 8) scale(.92)"><rect x="-13" y="72" width="34" height="27" rx="1.5" class="g-regalo-c"/><rect x="-15" y="66" width="38" height="9" rx="1.5" class="g-regalo-t"/><path d="M4 66 V99" class="g-regalo-l"/><path d="M4 66 Q-9 50 -8 61 Q-7 66 4 66 Q15 66 16 61 Q17 50 4 66 Z" class="g-regalo-m"/></g>
         <circle cx="7" cy="100" r="4.2" class="g-hand"/></g>
       <g class="g-arm g-arm-r">
         <path d="M135 76 Q150 72 152 56" class="g-ink-line"/>
@@ -65,6 +68,9 @@
         <circle cx="80" cy="14.5" r="3" class="g-cap-v"/>
         <path d="M64 33 Q80 27 98 31" class="g-cap-line"/>
       </g>
+      <g class="g-gorrito"><path d="M58 40 L83 -14 L101 38 Q80 31 58 40 Z" class="g-gorrito-c"/><path d="M67.5 20 Q80 14 93 17 L89.5 6 Q82 3 74 6 Z" class="g-gorrito-r"/>
+        <circle cx="72" cy="31" r="2.6" fill="#fff"/><circle cx="84" cy="26" r="2.6" fill="#2d6cdf"/><circle cx="93" cy="31" r="2.4" fill="#fff"/><circle cx="81" cy="-2" r="2" fill="#e2334a"/>
+        <circle cx="83" cy="-15" r="6" class="g-gorrito-p"/><path d="M83 -15 L77 -20 M83 -15 L90 -20 M83 -15 L83 -24 M83 -15 L91 -12 M83 -15 L76 -11" class="g-gorrito-pl"/></g>
     </g>
   </g>
 </svg>`;
@@ -124,6 +130,7 @@
       const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260) * 7;
       look(dx / d * k, dy / d * k);
     }, { passive: true });
+    vestir(); Guia.hayRegalo = tocaRegalo() && M.has((regaloHoy() || {}).imagen); daRegalo();
     return Guia;
   }
 
@@ -349,6 +356,36 @@
     if (cardsBtn) cardsBtn.focus({ preventScroll: true });
   }
 
+  // ---------- regalos de días especiales: la rosa del 23 de abril y lo que Beca elija para el 25 ----------
+  // Los textos y las imágenes están en CONTENIDO.regalos (contenido.js). Sin imagen no hay regalo: Beks solo felicita.
+  const Cal = window.Calendario, dia = () => (Cal ? Cal.temporada() : '');
+  let regEl, regFin = null;
+  const regaloHoy = () => ((window.CONTENIDO || {}).regalos || {})[dia()];
+  function vestir() { const t = dia(), h = document.documentElement, R = regaloHoy() || {}; h.classList.toggle('dia-sanjordi', t === 'sanjordi'); h.classList.toggle('dia-cumple', t === 'cumple'); h.classList.toggle('con-regalo', t === 'cumple' && (M.has(R.imagen) || !!(window.PRUEBA || {}).temporada)); }
+  function regalo() {
+    const R = regaloHoy(); if (!R) return;
+    const fin = () => { const f = regFin; regFin = null; if (f) f(); };
+    const estrecho = innerWidth < 700;   // en el móvil el bocadillo taparía el regalo: lo dice en grande debajo
+    if (!M.has(R.imagen) || !estrecho) say(R.saluda, M.has(R.imagen) ? {} : { autoHide: true });
+    if (!M.has(R.imagen)) { regFin = null; return; }
+    if (!regEl) {
+      regEl = document.createElement('div'); regEl.className = 'tv-wrap rg-wrap'; regEl.setAttribute('role', 'dialog'); regEl.setAttribute('aria-modal', 'true');
+      regEl.innerHTML = `<div class="rg-stage"><img class="rg-img" alt=""></div><p class="rg-txt"></p><div class="tv-actions"><button type="button" class="tv-close"></button><button type="button" class="tv-save">Guardar en mi galería ↓</button></div><p class="tv-status" role="status" aria-live="polite"></p>`;
+      document.body.append(regEl);
+      const cerrar = () => { if (!regEl.classList.contains('on')) return; regEl.classList.remove('on'); close(); setTimeout(() => regEl.fin && regEl.fin(), 500); };
+      regEl.querySelector('.tv-close').addEventListener('click', cerrar); regEl.addEventListener('click', e => { if (e.target === regEl) cerrar(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+    }
+    regEl.fin = fin; const items = [{ url: M.asset(R.imagen), name: R.archivo || 'regalo-becabequitas.png' }];
+    regEl.setAttribute('aria-label', R.titulo); regEl.querySelector('.rg-img').src = items[0].url; regEl.querySelector('.rg-img').alt = R.titulo; regEl.querySelector('.rg-txt').textContent = estrecho ? [].concat(R.saluda).join(' ') : R.texto; regEl.querySelector('.tv-close').textContent = R.boton || 'Gracias, Beks'; regEl.querySelector('.tv-status').textContent = '';
+    M.prepareImages(items); regEl.querySelector('.tv-save').onclick = () => saveFrom(regEl, items, R.titulo); regEl.classList.add('on');
+    const st = regEl.querySelector('.rg-stage');
+    if (!M.reduce) { const a = body.getBoundingClientRect(), b = st.getBoundingClientRect(); st.style.transition = 'none'; st.style.transform = `translate(${a.left + a.width * .1 - b.left - b.width / 2}px,${a.top + a.height * .3 - b.top - b.height / 2}px) scale(.07) rotate(-40deg)`; st.getBoundingClientRect(); st.style.transition = 'transform 1.1s cubic-bezier(.2,.8,.2,1)'; st.style.transform = 'none'; }
+    regEl.querySelector('.tv-close').focus({ preventScroll: true });
+  }
+  const tocaRegalo = () => { try { return !!regaloHoy() && !sessionStorage.getItem('beca-regalo-' + dia()); } catch (e) { return false; } };
+  function daRegalo(t = 900) { if (!tocaRegalo()) return; try { sessionStorage.setItem('beca-regalo-' + dia(), '1'); } catch (e) {} setTimeout(regalo, t); }
+
   // "primera vez en esta sesión" (para no repetir la presentación al volver de una pared)
   function firstTime(key) {
     try { if (sessionStorage.getItem('guia-' + key)) return false; sessionStorage.setItem('guia-' + key, '1'); } catch (e) {}
@@ -381,7 +418,7 @@
   function mandil(on = true) { mount(); root.classList.toggle('con-mandil', on); }
 
   const Guia = window.Guia = {
-    mount, say, close, bindZoom, roomHooks, card, sticker, tienda, mandil, svg: SVG, text: G,
+    mount, say, close, bindZoom, roomHooks, card, sticker, tienda, mandil, svg: SVG, text: G, hayRegalo: false, trasRegalo(f) { regFin = f; }, regalo, vestir,
     get talking() { return !!root && root.classList.contains('talking'); },
     show() { if (!mounted) mount(); root.hidden = false; },
     hide() { if (mounted) { close(); root.hidden = true; } },

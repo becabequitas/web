@@ -1,6 +1,6 @@
 import bpy
 from lib import *
-NIEBLA=[]; M={}
+NIEBLA=[]; M={}; HUM=[1.]   # HUM: suelo mojado (1) o seco (0)
 class N:
     def __init__(s,name):
         m=bpy.data.materials.new(name); m.use_nodes=True; s.m=m; s.t=m.node_tree; s.t.nodes.clear(); s.out=s.n('ShaderNodeOutputMaterial'); M[name]=m
@@ -99,7 +99,7 @@ def make(t,nav=1):
     for n,c in {'verde':(.012,.06,.035),'granate':(.16,.01,.018),'azul':(.012,.025,.09)}.items(): simple('tienda_'+n,c,.32,Coat_Weight=.4); simple('toldo_'+n+'a',tuple(v*1.8 for v in c),.85); simple('toldo_'+n+'b',(.72,.68,.6),.85)
     # suelo
     q=N('acera'); x,y,z=q.sep(q.pos())[:3]; b=q.n('ShaderNodeTexBrick',{'Scale':1,'Mortar Size':.012,'Brick Width':1.1,'Row Height':.7,'Color1':(.24,.235,.23,1),'Color2':(.31,.30,.29,1),'Mortar':(.06,.06,.06,1)}); q.t.links.new(q.comb(x,y,0),b.inputs['Vector'])
-    f=q.ramp(q.math('ADD',q.math('MULTIPLY',q.noise(.45,6),.75),q.math('MULTIPLY',q.noise(4,6),.3)),[(.42,0.),(.56,1.)]); f=q.math('MULTIPLY',f,nav); wet=q.mix(.45,b.outputs[0],(.05,.055,.065)); col=q.mix(f,wet,(.80,.85,.92)); q.end(q.pbr(col,q.math('ADD',.28,q.math('MULTIPLY',f,.45)),normal=q.bump(q.math('ADD',q.math('MULTIPLY',b.outputs[1],-.4),q.math('MULTIPLY',f,1.2)),.6,.03)))
+    f=q.ramp(q.math('ADD',q.math('MULTIPLY',q.noise(.45,6),.75),q.math('MULTIPLY',q.noise(4,6),.3)),[(.42,0.),(.56,1.)]); f=q.math('MULTIPLY',f,nav); wet=q.mix(.45*HUM[0],b.outputs[0],(.05,.055,.065)); col=q.mix(f,wet,(.80,.85,.92)); q.end(q.pbr(col,q.math('ADD',.28+.42*(1-HUM[0]),q.math('MULTIPLY',f,.45)),normal=q.bump(q.math('ADD',q.math('MULTIPLY',b.outputs[1],-.4),q.math('MULTIPLY',f,1.2)),.6,.03)))
     q=N('asfalto'); x,y,z=q.sep(q.pos())[:3]
     # adoquín mojado con rodadas y nieve pisada entre ellas
     b=q.n('ShaderNodeTexBrick',{'Scale':1,'Mortar Size':.014,'Brick Width':.24,'Row Height':.15,'Color1':(.05,.052,.058,1),'Color2':(.095,.095,.10,1),'Mortar':(.02,.02,.022,1)}); q.t.links.new(q.comb(x,q.math('ADD',y,q.math('MULTIPLY',q.noise(.3,2),.0)),0),b.inputs['Vector'])
@@ -107,7 +107,7 @@ def make(t,nav=1):
     for c in(-7.6,-9.1,-10.8,-12.3):
         d=q.math('ABSOLUTE',q.math('SUBTRACT',yy,c)); k=q.math('SUBTRACT',1,q.math('DIVIDE',d,.42),clamp=True); tr=k if tr is None else q.math('MAXIMUM',tr,k)
     s_=q.math('ADD',q.math('MULTIPLY',q.noise(.8,7),.6),q.math('MULTIPLY',q.noise(9,6),.35)); f=q.ramp(q.math('SUBTRACT',s_,q.math('MULTIPLY',tr,.42)),[(.34,0.),(.5,1.)])
-    f=q.math('MULTIPLY',f,nav); snowc=q.mix(q.noise(2.5,6),(.50,.54,.60),(.84,.88,.94)); col=q.mix(f,b.outputs[0],snowc); q.end(q.pbr(col,q.math('ADD',.12,q.math('MULTIPLY',f,.55)),normal=q.bump(q.math('ADD',q.math('MULTIPLY',b.outputs[1],-.5),q.math('MULTIPLY',f,1.4)),.6,.03)))
+    f=q.math('MULTIPLY',f,nav); snowc=q.mix(q.noise(2.5,6),(.50,.54,.60),(.84,.88,.94)); col=q.mix(f,b.outputs[0],snowc); q.end(q.pbr(col,q.math('ADD',.12+.48*(1-HUM[0]),q.math('MULTIPLY',f,.55)),normal=q.bump(q.math('ADD',q.math('MULTIPLY',b.outputs[1],-.5),q.math('MULTIPLY',f,1.4)),.6,.03)))
     simple('bordillo',(.33,.32,.31),.6,0,.4,8,.55*nav)
     # coches
     for n,c in {'crema':(.72,.66,.50),'verde':(.02,.085,.06),'rojo':(.38,.012,.018),'azul':(.10,.22,.34)}.items(): simple('pint_'+n,c,.25,.05,Coat_Weight=1.,Coat_Roughness=.04)

@@ -79,12 +79,12 @@
   .ventana:hover,.ventana:focus-visible{z-index:5}
   @media (hover:none){
     .rotulo{opacity:1;transform:translate(-50%,0);padding:4px 7px 5px;bottom:4px;box-shadow:0 2px 8px rgba(0,0,30,.4)}
-    .rotulo.copia{display:none} .rotulo b{font-size:13.5px} .rotulo small{display:none}
+    .rotulo.copia{display:none} .ventana[aria-label^="Museo"] .rotulo{bottom:40%} .rotulo b{font-size:13.5px} .rotulo small{display:none}
     .ventana:hover .rotulo{transform:translate(-50%,0)}
   }
 
   /* buzón de la acera: por delante de los halos, para que se vea bien rojo; el cartelito va encima, sin taparlo */
-  .toma > #buzon{z-index:4}
+  .toma > #buzon,.toma > #gente{z-index:4}
   .tarde #buzon{filter:brightness(1.12) saturate(1.1)} .noche #buzon{filter:brightness(1.55) saturate(1.12)}
   .v-buzon .halo{opacity:.7} .v-buzon .halo::after{display:none}
   .v-buzon .rotulo{bottom:calc(100% + 5px)}
@@ -130,9 +130,12 @@
 
 <script src="assets/contenido.js?v=202612272145"></script>
 <script src="assets/museo.js?v=202612272145"></script>
+<script src="assets/calendario.js?v=202612272145"></script>
 <script src="assets/guia.js?v=202612272145"></script>
 <script src="assets/ventanas.js?v=202612272145"></script>
 <script src="assets/fachada-datos.js?v=202612272145"></script>
+<script src="assets/figuras.js?v=202612272145"></script>
+<script src="assets/temporadas.js?v=202612272145"></script>
 <script src="assets/fachada.js?v=202612272145"></script>
 </body>
 </html>

@@ -39,43 +39,41 @@
   addEventListener('hashchange', porEnlace); addEventListener('popstate', porEnlace);
   document.addEventListener('close', e => { if (e.target.matches('dialog.vn') && !e.target.open && enLinks()) history.replaceState(null, '', '/'); }, true);
   const buzon = new Image(); buzon.id = 'buzon'; buzon.alt = ''; toma.append(buzon); { const [x0, y0, x1, y1] = BUZON.capa; buzon.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`; }
-  function ponBuzon(tp, m) { const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
+  // la gente, los Reyes y Cupido pasan por delante del buzón
+  const cvG = document.createElement('canvas'); cvG.id = 'gente'; cvG.setAttribute('aria-hidden', 'true'); toma.append(cvG); const cxG = cvG.getContext('2d');
+  function ponBuzon(tp, m) { tp = NIEVE.includes(tp) ? 'navidad' : ''; const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
 
   // ---------- la hora en España: día, atardecer o noche ----------
   // salida y puesta de sol aproximadas en Madrid, a mitad de cada mes (hora local)
   const SOL = [[8.6, 18.2], [8.2, 18.8], [7.6, 19.4], [7.9, 20.8], [7.3, 21.3], [6.8, 21.8], [7.0, 21.7], [7.5, 21.2], [7.9, 20.4], [8.4, 19.6], [7.9, 18.0], [8.5, 17.9]];
-  const madrid = () => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
-      .formatToParts(new Date()).map(x => [x.type, x.value]));
-    return { mes: +p.month, dia: +p.day, h: +p.hour + +p.minute / 60 };
-  };
+  const madrid = Calendario.ahora, NIEVE = ['navidad', 'nochevieja', 'reyes'];   // temporadas con nieve
   function momento(t) {
-    if (['dia', 'tarde', 'noche'].includes(q.get('momento'))) return q.get('momento');
+    const f = (window.PRUEBA || {}).momento || q.get('momento'); if (['dia', 'tarde', 'noche'].includes(f)) return f;
     const [sale, pone] = SOL[t.mes - 1];
     if (t.h >= sale + 0.5 && t.h < pone - 0.6) return 'dia';
     if ((t.h >= sale - 0.4 && t.h < sale + 0.5) || (t.h >= pone - 0.6 && t.h < pone + 0.4)) return 'tarde';
     return 'noche';
   }
-  // temporada: decide la decoración (cada una es un render distinto de la calle)
-  function temporada(t) {
-    const forz = q.get('temporada') || (C.fachada || {}).temporada;
-    if (forz && forz !== 'auto') return forz === 'navidad' ? 'navidad' : '';
-    return t.mes === 12 || (t.mes === 1 && t.dia <= 6) ? 'navidad' : '';
-  }
-  let mom = '', temp = null;
+  // temporada: decide la decoración (cada una es un render distinto de la calle). Las fechas están en calendario.js
+  const RENDER = { invierno: 'normal', reyes: 'navidad' };
+  const ALT = { navidad: 'nevada y decorada por Navidad', nochevieja: 'en plena fiesta de Nochevieja, con la calle llena de gente', reyes: 'nevada, con los tres Reyes Magos pasando en camello', sanvalentin: 'decorada con corazones y rosas por San Valentín', primavera: 'cubierta de enredaderas y flores de colores', sanjordi: 'con rosas rojas y montones de libros en los balcones por Sant Jordi', cumple: 'llena de flores, globos y banderines por el cumpleaños de Beca', verano: 'en verano, con piscinas en los balcones y gente paseando', otono: 'en otoño, con guirnaldas de hojas y un puesto de castañas' };
+  let mom = '', temp = null, hoy = madrid(), santaViene = false;
   function aplicar() {
-    const t = madrid(), m = momento(t), tp = temporada(t);
+    const t = madrid(), m = momento(t), tp = Calendario.temporada(t); hoy = t; santaViene = Calendario.papaNoel(t);
     if (m === mom && tp === temp) return;
     mom = m; temp = tp;
-    calle.classList.remove('dia', 'tarde', 'noche', 'navidad'); calle.classList.add(m); if (tp) calle.classList.add(tp);
+    calle.classList.remove('dia', 'tarde', 'noche', ...Calendario.TODAS); calle.classList.add(m, tp); Temporadas.reinicia(); Temporadas.precarga(tp, m); viaje = null; sigViaje = 0;
     $('#cielo').style.backgroundImage = `url(${BASE}cielo-${m}.webp)`;
-    const grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750 ? '' : '-m', im = new Image();
-    im.onload = () => { ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, mom); };
-    // si falta el render de ese momento, el de noche
-    im.onerror = () => { im.onerror = null; calle.classList.add('noche'); $('#cielo').style.backgroundImage = `url(${BASE}cielo-noche.webp)`; mom = 'noche'; tinta(); im.src = `${BASE}calle-${tp || 'normal'}-noche${grande}.webp`; };
-    im.src = `${BASE}calle-${tp || 'normal'}-${m}${grande}.webp`;
-    tinta(); copos = null; if (tp === 'navidad') nevar();
-    if (tp !== 'navidad') ciudad.alt = 'Una calle con la casa-museo de BecaBequitas en el centro: fachada de piedra de cuatro plantas con buhardillas';
+    // se prueba el render grande, el pequeño y, si faltan los dos, el de noche
+    const n = RENDER[tp] || tp, grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750, im = new Image();
+    const lista = [grande && `${n}-${m}`, `${n}-${m}-m`, `${n}-noche-m`, `normal-${m}-m`].filter(Boolean); let k = 0;
+    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); };
+    im.onerror = () => { if (++k < lista.length) im.src = `${BASE}calle-${lista[k]}.webp`; };
+    im.src = `${BASE}calle-${lista[0]}.webp`;
+    // las flores y los libros tapan parte de los cristales: cada temporada tiene su máscara
+    if (vidrio0) ponVidrio();
+    tinta(); copos = null; if (NIEVE.includes(tp)) nevar(); else if (Temporadas) lienzoNieve();
+    ciudad.alt = 'Una calle con la casa-museo de BecaBequitas en el centro: fachada de piedra de cuatro plantas con buhardillas' + (ALT[tp] ? ', ' + ALT[tp] : '');
   }
 
   // ---------- encuadre: la casa siempre entera, y la calle llenando la pantalla ----------
@@ -94,14 +92,16 @@
     toma.style.cssText = `width:${W}px;height:${H}px;transform:translate(${X}px,${Y}px)`;
     toma.classList.toggle('borde', W < vw - 1);
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    [cvD, cvF].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * (c === cvD ? .5 : 1) * dpr); }); cvD.style.height = '50%';
+    [cvD, cvF, cvG].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * (c === cvD ? .5 : 1) * dpr); }); cvD.style.height = '50%';
     // con el cielo del render recortado, el cielo de fondo llega hasta los tejados
   }
   addEventListener('resize', () => { encuadre(); });
 
   // ---------- escenas de las ventanas ----------
   const carga = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  let vidrio = null; const EST = [];
+  let vidrio = null, vidrio0 = null; const EST = [];
+  const CON_MASCARA = ['sanvalentin', 'primavera', 'sanjordi', 'cumple', 'verano', 'otono'], NAVIDENAS = ['arbol', 'taza'];   // escenas con árbol o gorro de Navidad
+  async function ponVidrio() { const tp = temp; vidrio = vidrio0; if (!CON_MASCARA.includes(tp)) return; const i = await carga(`${BASE}vidrio-${tp}.webp`); if (i && temp === tp) vidrio = i; }
   const aux = document.createElement('canvas'), ax = aux.getContext('2d');
   function dibujaEscena(e, now) {
     const t = (now - e.t0) / 1000, dur = e.d.n / 6, luz = Math.min(suave(t / .5), 1 - suave((t - dur - e.cola) / .7));
@@ -122,7 +122,7 @@
     cxF.globalCompositeOperation = 'lighter'; cxF.fillStyle = gr; cxF.fillRect(px - ph, py - ph * .4, pw + 2 * ph, ph * 1.8); cxF.globalCompositeOperation = 'source-over';
   }
   async function ventanas() {
-    vidrio = await carga(BASE + 'vidrio.webp'); if (!vidrio) return;
+    vidrio0 = await carga(BASE + 'vidrio.webp'); if (!vidrio0) return; ponVidrio();
     const now = performance.now();
     Object.entries(D.escenas).forEach(([n, d], i) => EST.push({ n, d, t0: 0, sig: now + azar(1200, 15000), cola: d.cola || 0, im: null }));
     EST.sort(() => Math.random() - .5); if (EST[0]) EST[0].sig = now + 900; if (EST[1]) EST[1].sig = now + 3200;
@@ -132,7 +132,7 @@
     const activas = EST.filter(e => e.t0 || e.cargando).length;
     EST.forEach(e => {
       if (e.t0) dibujaEscena(e, now);
-      else if (!e.cargando && now > e.sig) {
+      else if (!e.cargando && now > e.sig && (NIEVE.includes(temp) || !NAVIDENAS.includes(e.n))) {
         if (activas >= 4 && !q.get('escena')) { e.sig = now + azar(2000, 6000); return; }
         e.cargando = true; carga(BASE + 'escena-' + e.n + '.webp').then(i => { e.cargando = false; e.im = i; if (i) e.t0 = performance.now(); else e.sig = Infinity; });
       }
@@ -141,7 +141,7 @@
 
   // ---------- lucecitas que titilan ----------
   function lucecitas(now) {
-    if (temp !== 'navidad' || !D.luces) return;
+    if (!NIEVE.includes(temp) || !D.luces) return;
     const n = D.luces.length / 2, r = Math.max(1.6, W * .0013) * dpr; cxF.globalCompositeOperation = 'lighter';
     for (let i = 0; i < n; i++) {
       const v = Math.sin(now * .0011 * (1 + i % 5 * .23) + i * 2.4); if (v < .55) continue;
@@ -171,7 +171,7 @@
   }
   const T0 = D.tejado, CH = D.chimenea;
   function trineo(now) {
-    if (temp !== 'navidad' || M.reduce || !tri) return;
+    if (!santaViene || M.reduce || !tri) return;
     if (!viaje) { if (!sigViaje) sigViaje = now + (q.get('trineo') ? 600 : azar(9000, 16000)); if (now < sigViaje) return; viaje = { t0: now, baja: q.get('trineo') === 'baja' || (q.get('trineo') !== 'pasa' && Math.random() < .55), y: azar(.03, .07) }; }
     const t = (now - viaje.t0) / 1000, vx0 = -X / W, vx1 = (innerWidth - X) / W, cielo = Math.max(.02, -Y / H + .03);
     if (!viaje.baja) {   // cruza el cielo por detrás de los tejados
@@ -203,18 +203,23 @@
 
   // ---------- nieve cayendo (tres planos de profundidad) ----------
   let copos = null; const cvN = $('#nieve'), cxN = cvN.getContext('2d'); let nr = 1;
+  function lienzoNieve() { nr = Math.min(1.5, window.devicePixelRatio || 1); cvN.width = innerWidth * nr; cvN.height = innerHeight * nr; }
   function nevar() {
-    if (M.reduce) return; nr = Math.min(1.5, window.devicePixelRatio || 1); cvN.width = innerWidth * nr; cvN.height = innerHeight * nr;
+    if (M.reduce) return; lienzoNieve();
     const n = Math.round(Math.min(230, innerWidth / 5.5));
     copos = Array.from({ length: n }, () => { const z = Math.pow(Math.random(), 2.4); return { x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .5 + z * 2.6, v: 16 + z * 58, f: Math.random() * 6.3, a: .85 - z * .45 }; });
   }
-  addEventListener('resize', () => { if (temp === 'navidad') nevar(); });
+  addEventListener('resize', () => { if (NIEVE.includes(temp)) nevar(); else lienzoNieve(); });
   function nieve(now, dt) {
-    cxN.clearRect(0, 0, cvN.width, cvN.height); if (!copos) return; const vi = Math.sin(now * .00013) * 14;
+    cxN.clearRect(0, 0, cvN.width, cvN.height); Temporadas.cae(cxN, vista(), now, dt); if (!copos) return; const vi = Math.sin(now * .00013) * 14;
     cxN.fillStyle = mom === 'noche' ? '#dfe5ff' : '#fff';
     for (const c of copos) { c.y += c.v * dt; c.f += dt; c.x += (Math.sin(c.f) * 9 + vi * (.4 + c.r * .4)) * dt; if (c.y > innerHeight + 4) { c.y = -4; c.x = Math.random() * innerWidth; } if (c.x > innerWidth + 4) c.x = -4; if (c.x < -4) c.x = innerWidth + 4; cxN.globalAlpha = c.a; cxN.beginPath(); cxN.arc(c.x * nr, c.y * nr, c.r * nr, 0, 6.283); cxN.fill(); }
     cxN.globalAlpha = 1;
   }
+
+  // lo que necesita temporadas.js para dibujar
+  const vista = () => ({ temp, mom, cxF, cxG, cxD, cv: cvF, W, H, X, Y, dpr, nr, vw: innerWidth, vh: innerHeight, D, quieto: M.reduce, t: hoy, forzada: !!Calendario.forzada() });
+  window.Fachada = { aplicar };
 
   // ---------- todo en marcha ----------
   encuadre(); aplicar(); setInterval(aplicar, 60000);
@@ -223,13 +228,13 @@
   (function bucle(now) {
     requestAnimationFrame(bucle); if (document.hidden) { ult = now; return; }
     const dt = Math.min(.05, (now - ult) / 1000); ult = now; nieve(now, dt);
-    if (par ^= 1) { cxF.clearRect(0, 0, cvF.width, cvF.height); cxD.clearRect(0, 0, cvD.width, cvD.height); if (vidrio) mueveVentanas(now); lucecitas(now); trineo(now); }
+    if (par ^= 1) { cxF.clearRect(0, 0, cvF.width, cvF.height); cxD.clearRect(0, 0, cvD.width, cvD.height); cxG.clearRect(0, 0, cvG.width, cvG.height); if (vidrio) mueveVentanas(now); lucecitas(now); Temporadas.pinta(vista(), now); trineo(now); }
   })(ult);
   if (matchMedia('(hover: none)').matches) $('#pista').textContent = 'Toca una ventana con luz';
 
   // ---------- Beks saluda solo la primera vez de la sesión ----------
   Guia.mount(); const directo = porEnlace();
   try {
-    if (!directo && !sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); setTimeout(() => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']), 1200); }
+    if (!directo && !sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); const hola = () => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']); if (Guia.hayRegalo) Guia.trasRegalo(hola); else setTimeout(hola, 1200); }
   } catch (e) {}
 })();

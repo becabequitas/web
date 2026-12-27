@@ -1,0 +1,2 @@
+// generado por fuentes-3d/post_temporadas.py: medidas de las figuras animadas
+window.FIGURAS = {"paseo":{"n":["v1","v2","v3","v4","v5","v6","v7","v8"],"w":175,"h":207,"aw":1.9,"ah":2.25,"pie":0.9176},"fiesta":{"n":["n1","n2","n3","n4","n5","n6","n7","n8","n9","n10"],"w":193,"h":253,"aw":2.1,"ah":2.75,"pie":0.9136},"reyes":{"n":["r1","r2","r3"],"w":432,"h":345,"aw":4.7,"ah":3.75,"pie":0.9615},"cupido":{"n":["cupido"],"w":299,"h":299,"aw":2.3,"ah":2.3,"pie":0.9816}};

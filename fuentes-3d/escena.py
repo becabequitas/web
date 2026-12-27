@@ -3,7 +3,8 @@ A=dict(a.split('=') for a in sys.argv[1:])
 t=A.get('t','dia'); W=int(A.get('w',900)); sp=int(A.get('s',32)); modo=A.get('m','foto'); out=A.get('o','/home/claude/b3d/out.png')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from lib import *; import fachada3d as F; from fachada3d import *; from mats import *; from coche import coche
-NAV=int(A.get('nav',1)); T0=time.time(); sc=bpy.context.scene; mats=make(t,NAV); g=Geo()
+NAV=int(A.get('nav',1)); TEMA=A.get('tema',''); T0=time.time(); sc=bpy.context.scene; 
+import mats as _m, temas as TM; _m.HUM[0]=TM.HUMEDO.get(TEMA,1.); mats=make(t,NAV); TM.materiales(); TM.TARDE[0]=t!='dia'; g=Geo()
 if NAV==0:
     import lib as _l
     def nada(*a,**k): pass
@@ -90,9 +91,12 @@ g.box('asfalto',-80,100,-14.2,-4.3,-.4,-.15); g.box('asfalto',XL+2.3,-9.2,-4.4,y
 g.box('bordillo',-80,100,-14.42,-14.2,-.3,.02); g.box('acera',-80,100,-44,-14.4,-.3,0)
 # nieve apartada junto a los bordillos
 bank(g,-60,XL+1.2,-4.55,.55,.44,-.17); bank(g,-8.4,-1.8,-4.5,.5,.42,-.17); bank(g,1.8,80,-4.5,.55,.48,-.17); bank(g,-70,80,-14.5,.75,.55,-.17); bank(g,.6,60,-9.5,.55,.42,-.1,'y')
-def aparca(x,y,rot,c): g.push(T(x,y,-.15)@RZ(rot)); coche(g,c); g.pop(); None
+def aparca(x,y,rot,c):
+    if TEMA=='nochevieja' and -24<x<24 and y<0: return   # fiesta: calle cortada
+    g.push(T(x,y,-.15)@RZ(rot)); coche(g,c); g.pop(); None
 aparca(6.6,-5.55,0,'rojo'); aparca(11.2,-5.5,180,'crema'); aparca(16.4,-5.55,2,'azul'); aparca(27,-5.5,0,'verde'); aparca(33,-5.5,180,'crema'); aparca(-22.6,-5.5,0,'verde'); aparca(-10.25,8,90,'azul'); aparca(-10.25,14.5,-90,'crema'); aparca(-10.3,27,90,'rojo'); aparca(-1.2,-12.95,180,'rojo'); aparca(-15.4,-13.0,178,'crema'); aparca(9.5,-12.95,181,'verde')
 # árboles y farolas
+if TEMA and TEMA!='nochevieja': tree=nada   # los pone temas.py, con hojas
 tree(g,(9.9,-3.2,0),13.5,3,True); tree(g,(19.8,-3.2,0),14.5,11,True); tree(g,(30,-3.2,0),14,8,True); tree(g,(41,-3.2,0),14,5); tree(g,(XL-2.8,-3.2,0),14,21,True)
 for i,y in enumerate((17,29,42,56)): tree(g,(-8.35,y,0),12,30+i,i<2)
 def farola(x,y):
@@ -110,7 +114,8 @@ if modo=='masc':
 if NAV==0:
     for k in list(g.d):
         if k in('nieve','hielo','luz','lazo','lazo_o','lazo_b','bola_r','bola_o','bola_b','estrella'): del g.d[k]
-obs=g.build(mats,mats_s)
+if TEMA and modo!='masc': TM.decora(g,TEMA)
+obs=g.build(mats,mats_s+TM.SUAVE)
 for i,cx,cz,w,h,y in P_:
     me=bpy.data.meshes.new('ob'); me.from_pydata([(cx-w/2,y,cz-h/2),(cx+w/2,y,cz-h/2),(cx+w/2,y,cz+h/2),(cx-w/2,y,cz+h/2)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); 
     for k,c in enumerate(((0,0),(1,0),(1,1),(0,1))): uv.data[k].uv=c
@@ -120,6 +125,11 @@ to=bpy.data.objects.new('rotulo',tx); to.location=(0,-.115,4.93); to.rotation_eu
 for o in obs:
     if o.name.startswith(('pint_','luna')):
         w_=o.modifiers.new('w','WELD'); w_.merge_threshold=.0005
+for tt,p_,sz_,m_,f_ in TM.TEXTOS:
+    q_=bpy.data.curves.new('t','FONT'); q_.body=tt; q_.size=sz_; q_.extrude=.008; q_.align_x=q_.align_y='CENTER'; q_.materials.append(mats[m_])
+    if f_=='i': q_.font=tx.font
+    u_=bpy.data.objects.new('t',q_); u_.location=p_; u_.rotation_euler=(math.pi/2,0,0); sc.collection.objects.link(u_)
+if TM.GENTE and modo!='masc': import figurantes; figurantes.pon(TM.GENTE,mats)
 print('polys',sum(len(o.data.polygons) for o in obs),'t',time.time()-T0)
 # ================= luz =================
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; nt=wd.node_tree; bg=nt.nodes['Background']
@@ -140,7 +150,13 @@ if modo!='masc':
     if t!='dia':
         for p in FAROL: light('POINT',p,{'tarde':70,'noche':110}[t] if p[2]>3.8 else 40,(1,.62,.3),shadow_soft_size=.06)
         # bañador cálido de la fachada, como en los edificios iluminados
-        for x in(-5.4,-1.9,1.9,5.4): o=light('SPOT',(x,-1.6,5.95),{'tarde':90,'noche':170}[t],(1,.66,.34),spot_size=1.7,spot_blend=.9,shadow_soft_size=.15); o.rotation_euler=Vector((0,.42,1)).to_track_quat('-Z','Y').to_euler()
+        for x in(-5.4,-1.9,1.9,5.4) if not TEMA else (-5.9,5.9): o=light('SPOT',(x,-1.6,5.95),{'tarde':90,'noche':170}[t]*(.45 if TEMA else 1),(1,.66,.34),spot_size=1.7,spot_blend=.9,shadow_soft_size=.15); o.rotation_euler=Vector((0,.42,1)).to_track_quat('-Z','Y').to_euler()
+if modo!='masc' and TEMA and TEMA!='nochevieja' and t!='dia':   # de noche, focos cálidos para que se luzca el decorado
+    k_={'tarde':.15,'noche':.40}[t]
+    def foco(p,a_,en,tam,c=(1,.74,.46)): o=light('AREA',p,en*k_,c,size=tam); o.rotation_euler=(Vector(a_)-Vector(p)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_glossy=False
+    foco((-4,-19,2.5),(0,0,12),3000,7); foco((5,-15,1.2),(1,0,17),1900,4); foco((-15,-8,2),(-7,6,10),900,4); foco((13,-12,1.5),(15,0,8),1300,5); foco((28,-12,1.5),(28,0,8),1300,5); foco((-24,-12,1.5),(-24,0,8),1100,5)
+    for x_,y_ in((9.9,-4.6),(19.8,-4.6),(-22.3,-4.6),(30,-4.6),(-9.6,15)): foco((x_-.6,y_-.5,.3),(x_,y_+1.4,7),420,.6)
+    foco((5.6,-3.6,2.6),(5.7,-2.2,.9),45,.5)
 hz={'dia':(.74,.82,.92,.95),'tarde':(.62,.36,.36,.5),'noche':(.055,.065,.15,.6)}[t]
 for q in (NIEBLA if modo!='masc' else ()):
     try: q.inputs[0].default_value=(*hz[:3],1); q.inputs[1].default_value=hz[3]

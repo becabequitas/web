@@ -13,10 +13,10 @@ def target(n):
     for l in gzip.decompress(Z.read(MD+n)).decode().splitlines():
         if l and l[0]!='#': a=l.split(); d[int(a[0])]=[float(x) for x in a[1:4]]
     return d
-def persona(name,sexo='f',ropa=None,mats=None,peso=None,falda=False,alto=1.0,pelo='largo'):
-    s='female' if sexo=='f' else 'male'; V=V0+target(f'caucasian-{s}-young.target.gz')
+def persona(name,sexo='f',ropa=None,mats=None,peso=None,falda=False,alto=1.0,pelo='largo',mangas=9,pernera=0,edad='young',holgura=.012,melena=0):
+    s='female' if sexo=='f' else 'male'; V=V0+target(f'caucasian-{s}-{edad}.target.gz')
     for n in Z.namelist():
-        if n.endswith(f'universal-{s}-young-averagemuscle-{peso or "averageweight"}.target.gz'): V=V+target(n[len(MD):])
+        if n.endswith(f'universal-{s}-{edad}-averagemuscle-{peso or "averageweight"}.target.gz'): V=V+target(n[len(MD):])
     P=np.stack([V[:,0],-V[:,2],V[:,1]],1)*.1; 
     base=P[:13380,2].min(); P[:,2]-=base; k=(1.66 if sexo=='f' else 1.78)*alto/P[:13380,2].max(); P*=k
     def J(b):
@@ -48,11 +48,11 @@ def persona(name,sexo='f',ropa=None,mats=None,peso=None,falda=False,alto=1.0,pel
     cx=lambda f: abs(sum(P[q][0] for q in f)/len(f)); cy=lambda f: sum(P[q][1] for q in f)/len(f)
     part('piel',GF['body'],mats['piel'])
     ti=[f for f in GF['helper-tights']]; waist=.60*h
-    part('top',[f for f in ti if cz(f)>waist and not(cz(f)>.875*h)],mats['top'],.018); 
+    part('top',[f for f in ti if cz(f)>waist and not(cz(f)>.875*h) and cx(f)<mangas*h],mats['top'],.018); 
     if falda: part('falda',GF['helper-skirt'],mats['bajo'],.01)
-    part('pant',[f for f in ti if cz(f)<=waist+.02],mats['bajo2' if falda else 'bajo'],.012 if not falda else .003)
+    part('pant',[f for f in ti if pernera*h<cz(f)<=waist+.02],mats['bajo2' if falda else 'bajo'],holgura if not falda else .003)
     part('zap',[f for f in GF['body'] if cz(f)<.045*h],mats['zap'],.012)
-    if pelo=='largo': part('pelo',[f for f in GF['helper-hair'] if not(cy(f)<.012*h and cz(f)<.952*h and cx(f)<.040*h) and not(cy(f)<-.012*h and cz(f)<.90*h)],mats['pelo'],.006)
+    if pelo=='largo': part('pelo',[f for f in GF['helper-hair'] if cz(f)>melena*h and not(cy(f)<.012*h and cz(f)<.952*h and cx(f)<.040*h) and not(cy(f)<-.012*h and cz(f)<.90*h)],mats['pelo'],.006)
     else: part('pelo',[f for f in GF['body'] if cz(f)>.925*h and (cy(f)>-.02*h-(cz(f)-.93*h)*1.1 or cz(f)>.968*h) and not (cx(f)>.036*h and cz(f)<.945*h and cy(f)<.0)],mats['pelo'],.02)
     ao['h']=h; return ao
 AX={'x':Vector((1,0,0)),'y':Vector((0,1,0)),'z':Vector((0,0,1))}

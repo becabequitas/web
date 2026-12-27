@@ -139,6 +139,13 @@ window.CONTENIDO = {
   // también 'navidad' o 'ninguna' para forzarla. El día y la noche van solos, con la hora de España.
   fachada: { temporada: 'auto' },
 
+  // Regalos de Beks en días especiales, nada más entrar en la web. Las fechas están en calendario.js
+  regalos: {
+    sanjordi: { imagen: 'assets/img/rosa-sant-jordi.webp', archivo: 'rosa-de-beks.png', titulo: 'Una rosa roja de parte de Beks', saluda: ['¡Feliz Sant Jordi! Toma, esta rosa es para ti.'], texto: 'Una rosa roja, para ti.', boton: '¡Gracias, Beks!' },
+    // 25 de abril, cumpleaños de Beca: falta decidir el regalo. Cuando haya imagen, Beks lo da solo; mientras, felicita con su gorrito.
+    cumple: { imagen: '', archivo: 'regalo-de-beks.png', titulo: 'Un regalo de cumpleaños de Beks', saluda: ['¡Hoy es el cumple de Beca! ¡Pasa, que estamos de fiesta!'], texto: '', boton: '¡Gracias, Beks!' },
+  },
+
   guia: {
     // en la fachada, la primera vez que se entra
     fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'Y en el buzón rojo de la acera están las redes de Beca.', 'En las demás ventanas vive gente. ¡Fíjate bien, que a veces se asoman!'],
