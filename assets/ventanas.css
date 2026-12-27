@@ -43,7 +43,7 @@
   -webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.7),inset 0 -10px 16px rgba(255,255,255,.22),inset 0 0 14px rgba(40,70,110,.10),0 1px 2px rgba(18,28,44,.20),0 10px 22px rgba(18,28,44,.24);transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .2s}
 .carta li a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 60% at 22% 0,rgba(255,255,255,.60),transparent),radial-gradient(60% 50% at 84% 100%,rgba(255,255,255,.45),transparent);pointer-events:none}
-.carta li a:hover{background-color:rgba(255,255,255,.35);transform:scale(1.02)}
+@media (hover:hover){.carta li a:hover{background-color:rgba(255,255,255,.35);transform:scale(1.02)}}
 .carta li a:active{transform:scale(.965)}
 
 .carta-mail{display:block;width:fit-content;margin:24px auto 0;padding:6px 4px;color:#000080;text-decoration:none;white-space:nowrap;font:italic 400 clamp(23px,6.4vw,28px)/1.15 "IM Fell English",Georgia,serif}

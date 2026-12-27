@@ -221,7 +221,8 @@
   ventanas(); Promise.all([carga(BASE + 'trineo.webp'), carga(BASE + 'santa.webp')]).then(([a, b]) => { tri0 = a; san0 = b; tinta(); });
   let ult = performance.now(), par = 0;
   (function bucle(now) {
-    requestAnimationFrame(bucle); if (document.hidden) { ult = now; return; }
+    requestAnimationFrame(bucle); if (document.hidden || document.querySelector('dialog.vn[open]')) { ult = now; return; }   // con una hoja abierta la calle se queda quieta: si no, el móvil se atasca
+   
     const dt = Math.min(.05, (now - ult) / 1000); ult = now; nieve(now, dt);
     if (par ^= 1) { cxF.clearRect(0, 0, cvF.width, cvF.height); cxD.clearRect(0, 0, cvD.width, cvD.height); if (vidrio) mueveVentanas(now); lucecitas(now); trineo(now); }
   })(ult);
