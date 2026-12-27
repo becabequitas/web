@@ -22,6 +22,7 @@
     sala5: 'sala-5/',              // Tienda
     contacto: 'sala-5/contacto/',
     tienda: 'tienda/',
+    legal: 'legal/',
   };
 
   const M = (window.Museo = {});
@@ -57,9 +58,15 @@
     const base = M.catalogo(); if (!d) return base; const r = new Map(d.productos.map(p => [String(p.id), p]));
     const l = base.filter(p => !r.has(p.id) || r.get(p.id).visible !== false).map(p => { const x = r.get(p.id); return x ? { ...p, precio: x.precio > 0 ? x.precio : null, stock: x.stock === '' || x.stock == null ? (p.tipo === 'Original' ? 1 : null) : +x.stock } : p; });
     const ya = new Set(base.map(p => p.id));
-    d.productos.forEach(x => { if (!ya.has(String(x.id)) && x.visible !== false && M.has(x.titulo)) l.push({ id: String(x.id), grupo: x.titulo, titulo: x.titulo, nombre: x.titulo, tipo: x.tipo || '', coleccion: x.coleccion || '', tamano: x.tamano || '', medidas: '', precio: x.precio > 0 ? x.precio : null, img: M.url(x.foto) || (/^assets\//.test(x.foto || '') ? x.foto : ''), stock: x.stock === '' || x.stock == null ? null : +x.stock }); });
+    d.productos.forEach(x => { if (/^original-/.test(x.id) && !(x.precio > 0)) return; if (!ya.has(String(x.id)) && x.visible !== false && M.has(x.titulo)) l.push({ id: String(x.id), grupo: x.titulo, titulo: x.titulo, nombre: x.titulo, tipo: x.tipo || '', coleccion: x.coleccion || '', tamano: x.tamano || '', medidas: '', precio: x.precio > 0 ? x.precio : null, img: M.url(x.foto) || (/^assets\//.test(x.foto || '') ? x.foto : ''), stock: x.stock === '' || x.stock == null ? null : +x.stock }); });
     return l;
   };
+  // Textos legales (legal/textos.txt). Mientras quede algún «[ESCRIBE AQUÍ…]» sin rellenar, ni se enseñan ni se enlazan;
+  // en cuanto están completos aparecen solos todos los enlaces con la clase .legal-l
+  M.legal = () => (M._legal = M._legal || fetch(ROOT + 'legal/textos.txt', { cache: 'no-cache' }).then(r => (r.ok ? r.text() : ''))
+    .then(t => { const ok = t && !/\[ESCRIBE/i.test(t); if (ok) html.classList.add('legal-listo'); return ok ? t : ''; }).catch(() => ''));
+  const estilo = document.createElement('style'); estilo.textContent = 'html:not(.legal-listo) .legal-l{display:none!important}'; document.head.append(estilo);
+  M.legal();
   // enlaces externos seguros (http/https/mailto); devuelve '' si no vale
   M.url = u => (typeof u === 'string' && /^(https?:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : '');
   M.asset = p => (/^(https?:|data:|blob:|\/)/.test(p) ? p : ROOT + p);

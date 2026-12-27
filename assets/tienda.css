@@ -74,3 +74,5 @@ legend{font:400 28px/1.15 "IM Fell English",Georgia,serif;padding:0;margin-botto
 .fin{max-width:620px}
 @media (max-width:860px){.prod{grid-template-columns:96px minmax(0,1fr);gap:14px 20px}.prod > img{width:96px;height:96px}.tams{grid-column:1/-1}.pago{grid-template-columns:minmax(0,1fr);gap:30px}.res{position:static;order:-1;padding:20px}main{padding-top:28px}}
 @media (max-width:480px){.tams li{grid-template-columns:minmax(0,1fr) 62px auto;gap:12px}.campos .c2,.campos .c4{grid-column:span 3}.pie{gap:12px}.bot{padding:14px 20px}}
+
+.pie-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;padding:40px 20px 110px;font-size:14px}.pie-legal a{color:inherit}

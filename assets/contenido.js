@@ -37,7 +37,7 @@ window.CONTENIDO = {
 
   // La interrogación del final de la pared lleva a tu último reel: pega aquí el enlace.
   // (Mientras esté vacío, lleva a los reels de @becabequitas.)
-  reel: '',
+  reel: 'https://www.instagram.com/reel/DhTYeU7RgM2/',
 
   // Pared central · 4 cuadros (añade más líneas cuando tengas más). historia: lo que cuenta la guía al ampliarlo
   cuadros: [

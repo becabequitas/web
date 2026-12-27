@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Información legal · BecaBequitas</title>
+<meta name="description" content="Aviso legal, privacidad, cookies y condiciones de venta de BecaBequitas.">
+<link rel="canonical" href="https://becabequitas.com/legal/">
+<meta name="theme-color" content="#fffdf6">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta property="og:title" content="Información legal · BecaBequitas"><meta property="og:type" content="website"><meta property="og:url" content="https://becabequitas.com/legal/">
+<meta property="og:description" content="Aviso legal, privacidad, cookies y condiciones de venta."><meta property="og:image" content="https://becabequitas.com/assets/img/compartir.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/tienda.css?v=202612271448">
+<meta name="robots" content="noindex">
+<style>
+  .lg{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+  .lg nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 10px}
+  .lg h1{margin-bottom:0}.lg h2{font-size:34px;margin:64px 0 8px;scroll-margin-top:20px}.lg h3{font-size:18px;margin:30px 0 6px}
+  .lg p,.lg li{line-height:1.6}.lg ul{padding-left:20px}.lg a{color:inherit}
+  .lg form{display:grid;gap:14px;margin-top:16px}.lg form label{display:grid;gap:5px}.lg form input{font:inherit;color:inherit;padding:11px 12px;border:1px solid;background:#fff}
+  .lg .bot{justify-self:start}
+</style>
+</head>
+<body>
+<header class="cab"><a class="marca" href="../">Beca<em>Bequitas</em></a></header>
+<main id="vista" class="lg" tabindex="-1"><h1>Información legal</h1><div id="tx"></div></main>
+<script src="../assets/contenido.js?v=202612271448"></script>
+<script src="../assets/museo.js?v=202612271448"></script>
+<script>
+  // Los textos están en legal/textos.txt:  # apartado · ## título · - lista
+  const M = Museo, tx = document.getElementById('tx'), ct = CONTENIDO.contacto;
+  const id = t => t.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim().split(' ').pop();
+  const lin = t => M.esc(t).replace(/([\w.]+@[\w.]+\w)/g, '<a href="mailto:$1">$1</a>');
+  M.legal().then(t => {
+    if (!t) { tx.innerHTML = `<p>Estamos terminando de preparar esta página. Si necesitas cualquier dato, escribe a <a href="mailto:${ct.email}">${ct.email}</a>.</p>`; return; }
+    const h = [], nav = []; let ul = false;
+    t.split(/\r?\n/).forEach(l => {
+      l = l.trim(); const li = l.startsWith('- ');
+      if (ul && !li) { h.push('</ul>'); ul = false; }
+      if (l.startsWith('## ')) h.push(`<h3 id="${id(l.slice(3))}">${M.esc(l.slice(3))}</h3>`);
+      else if (l.startsWith('# ')) { const n = l.slice(2); nav.push(`<a href="#${id(n)}">${M.esc(n)}</a>`); h.push(`<h2 id="${id(n)}">${M.esc(n)}</h2>`); }
+      else if (li) { if (!ul) { h.push('<ul>'); ul = true; } h.push(`<li>${lin(l.slice(2))}</li>`); }
+      else if (l) h.push(`<p>${lin(l)}</p>`);
+    });
+    if (ul) h.push('</ul>');
+    tx.innerHTML = `<nav aria-label="Apartados">${nav.join('')}<a href="#devolver">Desistir de una compra</a></nav>${h.join('')}
+      <h2 id="devolver">Desistir de una compra</h2>
+      <p>Rellena estos datos y se abrirá tu correo con el aviso ya escrito. Envíalo y te confirmaré que ha llegado.</p>
+      <form id="ds"><label>Nombre y apellidos<input name="nombre" required autocomplete="name"></label>
+        <label>Número de pedido<input name="pedido" required></label>
+        <label>Qué quieres devolver<input name="que" required placeholder="Todo el pedido, o solo una parte"></label>
+        <button class="bot">Confirmar desistimiento</button><p role="status" id="ds-e"></p></form>`;
+    document.getElementById('ds').addEventListener('submit', e => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), hoy = new Date().toLocaleDateString('es-ES');
+      const c = `Por la presente comunico que desisto de mi contrato de compra.\n\nPedido: ${d.pedido}\nProductos: ${d.que}\nNombre: ${d.nombre}\nFecha: ${hoy}`;
+      document.getElementById('ds-e').textContent = `Si no se abre tu correo, envía estos mismos datos a ${ct.email}.`;
+      location.href = `mailto:${ct.email}?subject=${encodeURIComponent('Desistimiento del pedido ' + d.pedido)}&body=${encodeURIComponent(c)}`;
+    });
+    if (location.hash) { const o = document.getElementById(location.hash.slice(1)); if (o) o.scrollIntoView(); }
+  });
+</script>
+</body>
+</html>

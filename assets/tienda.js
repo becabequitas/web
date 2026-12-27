@@ -32,7 +32,7 @@
     return `<h2>Tu pedido</h2><ul>${K.items.map(it => { const p = cat.find(x => x.id === it.id) || it; return `<li>${M.has(it.img) ? `<img src="${M.esc(/^https/.test(it.img) ? it.img : M.asset(it.img))}" alt="">` : '<span></span>'}<div><b>${M.esc(it.titulo)}</b>${paso(it.id, it.cantidad, max({ ...p, id: it.id }), it.titulo)}</div><span>${it.precio ? eur(it.precio * it.cantidad) : 'A consultar'}</span></li>`; }).join('')}</ul>
       <dl><dt>Envío</dt><dd>Incluido</dd><dt class="tot">Total</dt><dd class="tot">${hayConsulta() ? (total() ? eur(total()) + ' + a consultar' : 'A consultar') : eur(total())}</dd></dl>`;
   }
-  function textoBoton() { const t = datos.pago === 'Tarjeta' && !hayConsulta(); return t ? `Pagar ${eur(total())}` : 'Hacer el pedido'; }
+  function textoBoton() { const t = datos.pago === 'Tarjeta' && !hayConsulta(); return t ? `Pagar ${eur(total())}` : hayConsulta() ? 'Hacer el pedido' : 'Pedido con obligación de pago'; }
   function pago() {
     if (!K.count()) { vista.innerHTML = `<h1>Tu carrito está vacío</h1><p class="intro">Elige alguna lámina y vuelve por aquí.</p><a class="bot" href="#">Ver la tienda</a>`; return; }
     const tarjeta = !!(remoto && remoto.tarjeta) && !hayConsulta(); if (!datos.pago || (datos.pago === 'Tarjeta' && !tarjeta)) datos.pago = tarjeta ? 'Tarjeta' : 'Bizum';
@@ -44,7 +44,7 @@
       <fieldset><legend>Forma de pago</legend>${tarjeta ? op('Tarjeta', 'Tarjeta', 'Pago seguro con Stripe.') : ''}${op('Bizum', 'Bizum', luego)}${op('Transferencia', 'Transferencia', luego)}</fieldset>
       <label class="trampa" aria-hidden="true">No rellenar<input name="web" tabindex="-1" autocomplete="off"></label>
       <p class="error" role="alert" id="err"></p><button class="bot" id="enviar">${textoBoton()}</button>
-      <p class="priv">Tus datos solo se usan para preparar y enviar este pedido.</p></form><aside class="res" id="res" aria-label="Resumen del pedido">${resumen()}</aside></div>`;
+      <p class="priv">Tus datos solo se usan para preparar y enviar este pedido.<span class="legal-l"> Al confirmarlo aceptas las <a href="../legal/#venta" target="_blank">condiciones de venta</a> y la <a href="../legal/#privacidad" target="_blank">política de privacidad</a>. Tienes 14 días para devolverlo.</span></p></form><aside class="res" id="res" aria-label="Resumen del pedido">${resumen()}</aside></div>`;
     const f = $('#f'); f.addEventListener('input', e => { datos[e.target.name] = e.target.value; e.target.removeAttribute('aria-invalid'); if (e.target.name === 'pago') $('#enviar').textContent = textoBoton(); });
     f.addEventListener('submit', enviar);
   }
