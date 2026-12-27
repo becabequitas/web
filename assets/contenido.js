@@ -13,8 +13,8 @@ window.CONTENIDO = {
 
   // Pared central · vídeo de YouTube
   video: {
-    youtubeId: '',          // solo el ID: de https://youtu.be/AbCdEfGh123 → 'AbCdEfGh123'
-    titulo: '',
+    youtubeId: 'J17PyQo4n-s',          // solo el ID: de https://youtu.be/AbCdEfGh123 → 'AbCdEfGh123'
+    titulo: '¡Bienvenida a mi página web!',
     descripcion: '',
   },
 

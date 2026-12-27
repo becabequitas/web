@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../../assets/museo.css?v=202612271648">
+<link rel="stylesheet" href="../../assets/museo.css?v=202612271713">
 <style>
   .obra-video{flex:1 1 min(520px,100%);min-width:0;max-width:760px}
   .video-ph .tbd{background:transparent}
@@ -81,19 +81,19 @@
 </main>
 <div id="veil"></div>
 
-<script src="../../assets/contenido.js?v=202612271648"></script>
-<script src="../../assets/museo.js?v=202612271648"></script>
-<script src="../../assets/guia.js?v=202612271648"></script>
+<script src="../../assets/contenido.js?v=202612271713"></script>
+<script src="../../assets/museo.js?v=202612271713"></script>
+<script src="../../assets/guia.js?v=202612271713"></script>
 <script>
   const M = Museo, C = window.CONTENIDO || {}, v = C.video || {}, G = C.guia || {};
   const video = M.has(v.youtubeId)
-    ? `<iframe src="https://www.youtube-nocookie.com/embed/${M.esc(v.youtubeId)}?rel=0" title="${M.esc(v.titulo || 'Vídeo')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${M.esc(v.youtubeId)}?rel=0" title="${M.esc(v.titulo || 'Vídeo')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`
     : '<div class="video-ph"><span class="play"></span><span class="tbd">Vídeo por enlazar</span></div>';
   const swatches = M.POSTIT_COLORS.map((c, i) => `<input type="radio" name="color" id="pc-${c}" value="${c}"${i ? '' : ' checked'}><label for="pc-${c}" class="postit-${c}" style="background:var(--c)" title="${c}"></label>`).join('');
   document.getElementById('hang').innerHTML = `
     <div class="obra obra-video">
       ${M.frame({ cls: 'fluid screen', style: '--ar:16 / 9;--bw:14px', inner: video })}
-      ${M.cartela({ k: 'Vídeo', t: v.titulo, s: v.descripcion })}
+      ${M.cartela({ k: 'Vídeo', t: v.titulo, s: M.has(v.descripcion) ? v.descripcion : undefined })}
     </div>
     <section class="tablon" aria-labelledby="pf-t">
       <form class="postit postit-amarillo postit-form" id="pf" novalidate>
