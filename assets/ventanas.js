@@ -57,7 +57,9 @@
   // ---------- hoja azul del buzón: un botón por red ----------
   function buzon() {
     const l = (C.redes || []).filter(r => M.has(M.url(r.url)));
-    poner('buzon', `<div class="carta"><h2>${M.esc(ct.instagram || 'Mis redes')}</h2><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener">${M.esc(r.nombre)}</a></li>`).join('')}</ul></div>`, cerrar, '← Volver a la fachada');
+    poner('buzon', `<div class="carta"><h2>${M.esc(ct.instagram || 'Mis redes')}</h2><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener">${M.esc(r.nombre)}</a></li>`).join('')}</ul>${M.has(ct.email) ? `<a class="carta-mail" href="mailto:${M.esc(ct.email)}">${M.esc(ct.email)}</a><p class="carta-aviso" role="status"></p>` : ''}</div>`, cerrar, '← Volver a la fachada');
+    // si no hay programa de correo, que al menos quede la dirección copiada
+    const e = dentro.querySelector('.carta-mail'); if (e) e.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(ct.email).then(() => { const p = dentro.querySelector('.carta-aviso'); if (p) p.textContent = 'Abriendo tu correo… También te he copiado la dirección.'; }).catch(() => {}); });
   }
 
   // ---------- láminas del cuaderno ----------
