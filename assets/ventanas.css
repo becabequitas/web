@@ -33,12 +33,12 @@
 .hoja a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 
 /* hoja azul del buzón */
-.carta{width:min(430px,88vw);box-sizing:border-box;padding:clamp(34px,7vw,48px) clamp(26px,7vw,46px) clamp(38px,8vw,54px);background:#a7b6c6 url(img/papel/hoja.webp) center/cover;background-blend-mode:multiply;box-shadow:0 30px 70px rgba(0,0,20,.55);animation:carta .55s cubic-bezier(.2,.75,.2,1)}
+.carta{--k:clamp(88px,calc((100dvh - 310px)/4),124px);width:min(340px,84vw);box-sizing:border-box;padding:30px 24px 44px;background:#a7b6c6 url(img/papel/hoja.webp) center/cover;background-blend-mode:multiply;box-shadow:0 30px 70px rgba(0,0,20,.55);animation:carta .55s cubic-bezier(.2,.75,.2,1)}
 @keyframes carta{from{transform:translateY(60px) rotate(-2deg);opacity:0}}
-.carta h2{margin:0 0 26px;text-align:center;color:#000080;font:italic 400 clamp(30px,7vw,38px)/1.1 "IM Fell English",Georgia,serif}
-.carta ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,28px)}
+.carta h2{margin:0 0 22px;text-align:center;color:#000080;font:italic 400 clamp(30px,7vw,38px)/1.1 "IM Fell English",Georgia,serif}
+.carta ul{list-style:none;margin:0;padding:0;display:grid;justify-content:center;gap:22px}
 /* teclas blancas con relieve: cara, canto y sombra; al pulsar se hunden */
-.carta a{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:24%;color:#0b0b0c;text-decoration:none;text-transform:lowercase;font:400 clamp(19px,5.2vw,23px)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
+.carta a{display:flex;align-items:center;justify-content:center;width:var(--k);height:var(--k);border-radius:24%;color:#0b0b0c;text-decoration:none;text-transform:lowercase;font:400 calc(var(--k)*.165)/1 "Open Sans","Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;
   background:linear-gradient(180deg,#fbfbfb,#ededee);
   box-shadow:inset 0 2px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.7),0 1px 0 #d5d6d8,0 3px 0 #bfc1c4,0 5px 0 #a2a5a9,0 9px 8px rgba(18,28,44,.42),0 20px 24px rgba(18,28,44,.36);transition:transform .14s,box-shadow .14s}
 .carta a:hover{transform:translateY(1px);background:linear-gradient(180deg,#fff,#f3f3f4)}
