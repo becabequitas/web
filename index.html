@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/museo.css?v=202612271715">
-<link rel="stylesheet" href="assets/ventanas.css?v=202612271715">
+<link rel="stylesheet" href="assets/museo.css?v=202612272030">
+<link rel="stylesheet" href="assets/ventanas.css?v=202612272030">
 <style>
   html,body{height:100%;overflow:hidden}
   body{margin:0;background:#0b1034}
@@ -42,8 +42,8 @@
   .noche .luna{opacity:1}
   .toma{position:absolute;left:0;top:0;transform-origin:0 0}
   .toma > img,.toma > canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
-  #ciudad{opacity:0;transition:opacity 1s}
-  #ciudad.on{opacity:1}
+  #ciudad,#buzon{opacity:0;transition:opacity 1s}
+  #ciudad.on,#buzon.on{opacity:1}
   .borde::before,.borde::after{content:"";position:absolute;top:0;bottom:0;width:9%;z-index:3;pointer-events:none}
   .borde::before{left:-1px;background:linear-gradient(90deg,#0b1034,transparent)}
   .borde::after{right:-1px;background:linear-gradient(-90deg,#0b1034,transparent)}
@@ -82,6 +82,12 @@
     .rotulo.copia{display:none} .rotulo b{font-size:13.5px} .rotulo small{display:none}
     .ventana:hover .rotulo{transform:translate(-50%,0)}
   }
+
+  /* buzón de la acera: por delante de los halos, para que se vea bien rojo; el cartelito va encima, sin taparlo */
+  .toma > #buzon{z-index:4}
+  .tarde #buzon{filter:brightness(1.12) saturate(1.1)} .noche #buzon{filter:brightness(1.55) saturate(1.12)}
+  .v-buzon .halo{opacity:.7} .v-buzon .halo::after{display:none}
+  .v-buzon .rotulo{bottom:calc(100% + 5px)}
 
   .indice{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:center;gap:6px 26px;flex-wrap:wrap;padding:0 16px 0 120px;
     font:500 12px/1.7 "Spline Sans Mono",monospace;letter-spacing:.13em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,40,.8)}
@@ -122,11 +128,11 @@
 <a class="legal-l enlace-legal" href="legal/">Información legal</a>
 
 
-<script src="assets/contenido.js?v=202612271715"></script>
-<script src="assets/museo.js?v=202612271715"></script>
-<script src="assets/guia.js?v=202612271715"></script>
-<script src="assets/ventanas.js?v=202612271715"></script>
-<script src="assets/fachada-datos.js?v=202612271715"></script>
-<script src="assets/fachada.js?v=202612271715"></script>
+<script src="assets/contenido.js?v=202612272030"></script>
+<script src="assets/museo.js?v=202612272030"></script>
+<script src="assets/guia.js?v=202612272030"></script>
+<script src="assets/ventanas.js?v=202612272030"></script>
+<script src="assets/fachada-datos.js?v=202612272030"></script>
+<script src="assets/fachada.js?v=202612272030"></script>
 </body>
 </html>

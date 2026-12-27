@@ -17,17 +17,26 @@
     { h: 'p3b', t: 'Tienda', s: 'Láminas y originales', href: M.route('tienda') },
     { h: 'p1a', t: 'Contacto', s: 'Mi tarjeta', panel: 'tarjeta' },
     { h: 'b3', t: 'Opiniones', s: 'Déjame un post-it', panel: 'opiniones' },
+    { h: 'buzon', t: 'Redes', s: 'Mi buzón', panel: 'buzon' },
   ];
+  // el buzón de la acera: una capa aparte sobre la calle (fuentes-3d/buzon.py). capa = dónde va la imagen; huecos.buzon = la parte que se pincha
+  const BUZON = { capa: [.385, .675, .465, .785] }; D.huecos.buzon = [[.4010, .6920], [.4252, .6920], [.4252, .7660], [.4010, .7660]];
   const caja = p => { const x = p.map(a => a[0]), y = p.map(a => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
   toma.insertAdjacentHTML('beforeend', MENU.map(m => {
     const [x0, y0, x1, y1] = caja(D.huecos[m.h]), pc = v => (v * 100).toFixed(3) + '%';
     const st = `style="left:${pc(x0)};top:${pc(y0)};width:${pc(x1 - x0)};height:${pc(y1 - y0)}"`;
     const r = `<span class="halo"></span><span class="rotulo${m.copia ? ' copia' : ''}"><b>${M.esc(m.t)}</b><small>${M.esc(m.s)}</small></span>`;
     const ac = m.copia ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${M.esc(m.t + ' · ' + m.s)}"`;
-    return m.panel ? `<button type="button" class="ventana" data-ventana="${m.panel}" ${st} ${ac}>${r}</button>` : `<a class="ventana" href="${M.esc(m.href)}" ${st} ${ac}>${r}</a>`;
+    return m.panel ? `<button type="button" class="ventana v-${m.h}" data-ventana="${m.panel}" ${st} ${ac}>${r}</button>` : `<a class="ventana" href="${M.esc(m.href)}" ${st} ${ac}>${r}</a>`;
   }).join(''));
   $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? `<button type="button" data-ventana="${m.panel}">${M.esc(m.t)}</button>` : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (b) Ventanas.abrir(b.dataset.ventana); });
+
+  // becabequitas.com/#redes abre directamente la hoja del buzón (para ponerlo de enlace en los perfiles)
+  const porEnlace = () => { if (location.hash === '#redes') Ventanas.abrir('buzon'); };
+  addEventListener('hashchange', porEnlace);
+  const buzon = new Image(); buzon.id = 'buzon'; buzon.alt = ''; toma.append(buzon); { const [x0, y0, x1, y1] = BUZON.capa; buzon.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`; }
+  function ponBuzon(tp, m) { const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
 
   // ---------- la hora en España: día, atardecer o noche ----------
   // salida y puesta de sol aproximadas en Madrid, a mitad de cada mes (hora local)
@@ -58,7 +67,7 @@
     calle.classList.remove('dia', 'tarde', 'noche', 'navidad'); calle.classList.add(m); if (tp) calle.classList.add(tp);
     $('#cielo').style.backgroundImage = `url(${BASE}cielo-${m}.webp)`;
     const grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750 ? '' : '-m', im = new Image();
-    im.onload = () => { ciudad.src = im.src; ciudad.classList.add('on'); };
+    im.onload = () => { ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, mom); };
     // si falta el render de ese momento, el de noche
     im.onerror = () => { im.onerror = null; calle.classList.add('noche'); $('#cielo').style.backgroundImage = `url(${BASE}cielo-noche.webp)`; mom = 'noche'; tinta(); im.src = `${BASE}calle-${tp || 'normal'}-noche${grande}.webp`; };
     im.src = `${BASE}calle-${tp || 'normal'}-${m}${grande}.webp`;
@@ -216,8 +225,8 @@
   if (matchMedia('(hover: none)').matches) $('#pista').textContent = 'Toca una ventana con luz';
 
   // ---------- Beks saluda solo la primera vez de la sesión ----------
-  Guia.mount();
+  Guia.mount(); porEnlace();
   try {
-    if (!sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); setTimeout(() => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']), 1200); }
+    if (location.hash !== '#redes' && !sessionStorage.getItem('beca-fachada')) { sessionStorage.setItem('beca-fachada', '1'); setTimeout(() => Guia.say((C.guia || {}).fachada || ['¡Hola! Esta es la casa de Beca.']), 1200); }
   } catch (e) {}
 })();

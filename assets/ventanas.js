@@ -1,5 +1,6 @@
 /* Lo que se abre en las ventanas de la portada:
    · tarjeta: la tarjeta de visita; el email abre el correo y @becabequitas, la hoja con las redes
+   · buzon: la hoja azul del buzón, con un botón por cada red social (la lista «redes» de contenido.js)
    · obras: las láminas del cuaderno; cada dibujo abre la ficha con la obra real
    · opiniones: el post-it y el muro de notas (el mismo buzón que el de la Sala I) */
 (function () {
@@ -51,6 +52,12 @@
   function redes() {
     const l = (C.redes || []).filter(r => M.has(M.url(r.url)));
     poner('redes', `<div class="hoja"><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener">${M.esc(r.nombre)}</a></li>`).join('')}</ul></div>`, tarjeta);
+  }
+
+  // ---------- hoja azul del buzón: un botón por red ----------
+  function buzon() {
+    const l = (C.redes || []).filter(r => M.has(M.url(r.url)));
+    poner('buzon', `<div class="carta"><h2>${M.esc(ct.instagram || 'Mis redes')}</h2><ul>${l.map(r => `<li><a href="${M.esc(M.url(r.url))}" target="_blank" rel="noopener">${M.esc(r.nombre)}</a></li>`).join('')}</ul></div>`, cerrar, '← Volver a la fachada');
   }
 
   // ---------- láminas del cuaderno ----------
@@ -122,6 +129,6 @@
     });
   }
 
-  const V = { tarjeta, obras, opiniones, redes };
+  const V = { tarjeta, obras, opiniones, redes, buzon };
   window.Ventanas = { abrir(n) { if (V[n]) { foco = document.activeElement; V[n](); } }, cerrar };
 })();

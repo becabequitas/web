@@ -103,7 +103,8 @@ window.CONTENIDO = {
     disponibilidad: 'Mis chats siempre están abiertos ante cualquier idea loca',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
-  // Redes sociales: salen en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
+  // Redes sociales: salen en la hoja azul del buzón rojo (portada → Redes; enlace directo: becabequitas.com/#redes)
+  // y en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
   // Solo aparecen las que tienen enlace.
   redes: [
     { nombre: 'Instagram', url: 'https://www.instagram.com/becabequitas' },
@@ -140,7 +141,7 @@ window.CONTENIDO = {
 
   guia: {
     // en la fachada, la primera vez que se entra
-    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'En las demás vive gente. ¡Fíjate bien, que a veces se asoman!'],
+    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'Y en el buzón rojo de la acera están las redes de Beca.', 'En las demás ventanas vive gente. ¡Fíjate bien, que a veces se asoman!'],
     nombre: 'Beks',
     // al pinchar a Beks cuando no está hablando
     hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',

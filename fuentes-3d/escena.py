@@ -102,7 +102,8 @@ def farola(x,y):
     g.lathe('cristal_farol',[(.09,-.1),(.16,.31)],(0,0,0),6); g.lathe('hierro',[(.22,.31),(.2,.35),(.08,.48),(.05,.54),(.02,.56),(.02,.64),(0,.66)],(0,0,0),6); g.ball('luz_farol',(0,0,.08),.07,10); g.lathe('nieve',[(.21,.35),(.14,.44),(.085,.49),(0,.52)],(0,0,0),12); g.pop()
     FAROL.append((x,y,4.2)); garland(g,[(x+.14*math.cos(k*.9),y+.14*math.sin(k*.9),2.55+k*.06) for k in range(20)],.09,240,16,2); bow(g,(x,y-.2,3.25),.32)
 farola(7.35,-3.35); farola(-8.3,-3.35); farola(24.8,-3.35); farola(XL+1.2,-3.35); farola(-8.4,22.5); farola(37,-3.35)
-mats_s=('nieve','goma','llanta','cromo','luna','pint_crema','pint_verde','pint_rojo','pint_azul','bola_r','bola_o','bola_b','maceta','corteza','bombilla','laton','lazo','lazo_o','lazo_b','cortina','cortina_l','luz','luz_farol')
+if int(A.get('buz',0)): import buzon as BZ; BZ.materiales(mats); BZ.buzon(g,NAV)   # el buzón va en su propia capa (post_buzon.py)
+mats_s=('buzon','nieve','goma','llanta','cromo','luna','pint_crema','pint_verde','pint_rojo','pint_azul','bola_r','bola_o','bola_b','maceta','corteza','bombilla','laton','lazo','lazo_o','lazo_b','cortina','cortina_l','luz','luz_farol')
 if modo=='masc':
     for n,m in mats.items():
         nt=m.node_tree; nt.nodes.clear(); o=nt.nodes.new('ShaderNodeOutputMaterial'); e=nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(1,1,1,1) if n in('vidrio','vidrio2') else (0,0,0,1); nt.links.new(e.outputs[0],o.inputs[0])
