@@ -322,9 +322,9 @@
   // cerca: true → se puede girar con el dedo o el ratón
   M.pieza3d = (p = {}, { cerca = false } = {}) => {
     const alt = M.esc(p.titulo || 'Pieza de cerámica'), foto = M.has(p.recorte) ? M.esc(M.asset(p.recorte)) : '';
-    if (!M.has(p.modelo)) return `<img src="${foto || M.asset('assets/img/ceramica-hueco.svg')}" alt="${alt}">`;
+    if (!M.has(p.modelo) || (!cerca && M.Q < 1)) return `<img src="${foto || M.asset('assets/img/ceramica-hueco.svg')}" alt="${alt}">`;
     M.loadModelViewer();
-    return `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${alt}"${foto ? ` poster="${foto}"` : ''} auto-rotate auto-rotate-delay="0" rotation-per-second="${cerca ? 16 : 20}deg" autoplay tone-mapping="neutral" environment-image="neutral" ${cerca ? 'camera-controls disable-pan interaction-prompt="auto" shadow-intensity="1"' : 'interaction-prompt="none" disable-zoom shadow-intensity="0"'}></model-viewer>`;
+    return `<model-viewer class="ceramic-model"${p.bajar ? ` style="transform:translateY(${p.bajar}%)"` : ""} src="${M.esc(M.asset(p.modelo))}" alt="${alt}"${foto ? ` poster="${foto}"` : ''} camera-orbit="0deg ${p.vista || 74}deg auto" auto-rotate auto-rotate-delay="0" rotation-per-second="${cerca ? 16 : 20}deg" autoplay tone-mapping="neutral" environment-image="neutral" ${cerca ? 'camera-controls disable-pan interaction-prompt="auto" shadow-intensity="1"' : 'interaction-prompt="none" disable-zoom shadow-intensity="0"'}></model-viewer>`;
   };
 
   // Mueble alto con huecos (foto estanteria.png). huecos: [{ r, c, p, attrs, precio }] → balda, columna, pieza { titulo, modelo, img }
@@ -354,7 +354,7 @@
     if (document.querySelector('script[data-mv]')) return;
     const s = document.createElement('script');
     s.type = 'module'; s.dataset.mv = '1';
-    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+    s.src = M.asset('assets/vendor/model-viewer.min.js');
     document.head.append(s);
   };
 

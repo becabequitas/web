@@ -59,8 +59,8 @@ window.CONTENIDO = {
   // modelo: archivo 3D .glb de la pieza, p. ej. 'assets/ceramica/pieza-1.glb'
   // Mueble bajo: 2 piezas
   ceramica: [
-    { titulo: 'Sorbos de La Mancha', anio: '2026', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', modelo: '', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', historia: 'Quería hacer una obra que reflejase mis raíces. Soy de Ciudad Real y es muy típico el botijo (aunque este instrumento es de varios sitios de España). No se me ocurría mejor pieza que esta para reflejarlo.' },
-    { titulo: 'Use me as you want', anio: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', modelo: '', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
+    { titulo: 'Sorbos de La Mancha', anio: '2026', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', historia: 'Quería hacer una obra que reflejase mis raíces. Soy de Ciudad Real y es muy típico el botijo (aunque este instrumento es de varios sitios de España). No se me ocurría mejor pieza que esta para reflejarlo.' },
+    { titulo: 'Use me as you want', anio: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
   ],
   // Mueble alto: 1 pieza
   estanteria: { titulo: 'El Pastillero', anio: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
@@ -86,8 +86,8 @@ window.CONTENIDO = {
     // Mueble alto: 3 piezas de cerámica, de izquierda a derecha. Sin precio se ve «a consultar»; con precio ya se puede comprar.
     // modelo: archivo .glb en assets/ceramica/ (si no lo hay, vale una foto en img)
     ceramica: [
-      { titulo: 'Sorbos de La Mancha', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', img: 'assets/img/ceramica/sorbos-de-la-mancha.webp' },
-      { titulo: 'Use me as you want', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', img: 'assets/img/ceramica/use-me-as-you-want.webp' },
+      { titulo: 'Sorbos de La Mancha', precio: '', medidas: '', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', img: 'assets/img/ceramica/sorbos-de-la-mancha.webp' },
+      { titulo: 'Use me as you want', precio: '', medidas: '', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', img: 'assets/img/ceramica/use-me-as-you-want.webp' },
       { titulo: 'El Pastillero', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', img: 'assets/img/ceramica/el-pastillero.webp' },
     ],
   },
