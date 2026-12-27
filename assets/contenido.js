@@ -8,7 +8,7 @@ window.CONTENIDO = {
   // ---------------- SALA I · bienvenida ----------------
   sala1: {
     // Texto escrito en la pared izquierda (deja una línea en blanco entre párrafos; *así* va en cursiva)
-    textoPared: '',
+    textoPared: 'Mi plan favorito siempre será ir a museos (y tomar café), por eso no podía imaginarme esta web de otra forma. Adéntrate en las salas y, al finalizar, no dudes en dejar un post-it: ¡todos los comentarios siempre son bienvenidos!',
   },
 
   // Pared central · vídeo de YouTube
@@ -43,13 +43,13 @@ window.CONTENIDO = {
   cuadros: [
     // formato: proporción del lienzo (ancho / alto), para que el marco se ajuste sin recortarlo
     // medidas: ancho × alto en cm (cuando estén, se ajusta el formato a ellas)
-    // descripcion: el texto de Beca, en la cartela · disponible: true = el original se vende (al pincharlo va a la cesta), false = no
+    // descripcion: el texto de Beca, en la cartela · disponible: true = el original se vende (al pincharlo va a la cesta), 'pronto' = aún no se vende pero se anuncia con su precio, false = no
     // precio: del original, en euros (vacío = «precio a consultar»)
-    { titulo: '¿Quién soy?', anio: '2024', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-1.jpg', formato: '50 / 70', disponible: true, precio: '',
+    { titulo: '¿Quién soy?', anio: '2024', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-1.jpg', formato: '50 / 70', disponible: 'pronto', precio: 150,
       descripcion: 'La primera obra de mi autodescubrimiento: la autopercepción.' },
-    { titulo: 'La ducha', anio: '2025', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-2.jpg', formato: '74 / 100', disponible: true, precio: '',
+    { titulo: 'La ducha', anio: '2025', tecnica: 'Óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-2.jpg', formato: '74 / 100', disponible: 'pronto', precio: 200,
       descripcion: 'La segunda obra de esta serie es mi sitio de reflexión y de calma. Cuando tengo un mal momento, recurro a una ducha larga con la canción «Sofia», de Clairo.' },
-    { titulo: 'Efervescencia', anio: '2026', tecnica: 'Acrílico, óleo y pastel al óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-3.jpg', formato: '38 / 46', disponible: true, precio: '',
+    { titulo: 'Efervescencia', anio: '2026', tecnica: 'Acrílico, óleo y pastel al óleo sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-3.jpg', formato: '38 / 46', disponible: 'pronto', precio: 100,
       descripcion: 'Una noche pensé en una idea para una obra y, en ese momento, sentí por mi cuerpo como si un río me inundase por dentro y, a la vez, como si fuera una aspirina en un vaso de agua. Supe que necesitaba plasmarlo, reflejar lo que estaba sintiendo.' },
     { titulo: 'Unión social', anio: '2026', tecnica: 'Acrílico y posca sobre lienzo', medidas: '', img: 'assets/img/cuadros/qui-soc-4.jpg', formato: '81 / 65', disponible: false,
       descripcion: 'El título de esta obra surgió de una de mis pasiones y de una necesidad de la sociedad. Me encanta hablar, y la sociedad ahora lo necesita más que nunca. Estamos en una época en la que cada vez hay más distancia entre nosotros, y cada vez es más importante que hablemos.' },
@@ -59,12 +59,11 @@ window.CONTENIDO = {
   // modelo: archivo 3D .glb de la pieza, p. ej. 'assets/ceramica/pieza-1.glb'
   // Mueble bajo: 2 piezas
   ceramica: [
-    { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
-    { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
+    { titulo: 'Sorbos de La Mancha', anio: '2026', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', modelo: '', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', historia: 'Quería hacer una obra que reflejase mis raíces. Soy de Ciudad Real y es muy típico el botijo (aunque este instrumento es de varios sitios de España). No se me ocurría mejor pieza que esta para reflejarlo.' },
+    { titulo: 'Use me as you want', anio: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', modelo: '', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
   ],
-
   // Mueble alto: 1 pieza
-  estanteria: { titulo: '', anio: '', tecnica: '', modelo: '', historia: '' },
+  estanteria: { titulo: 'El Pastillero', anio: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
 
   // ---------------- TIENDA DEL MUSEO ----------------
   tienda: {
@@ -84,12 +83,12 @@ window.CONTENIDO = {
       { titulo: '', precio: '', img: '' },
       { titulo: '', precio: '', img: '' },
     ],
-    // Mueble alto: 3 piezas de cerámica, de izquierda a derecha. Sin título se ve el hueco; con título ya se puede comprar.
+    // Mueble alto: 3 piezas de cerámica, de izquierda a derecha. Sin precio se ve «a consultar»; con precio ya se puede comprar.
     // modelo: archivo .glb en assets/ceramica/ (si no lo hay, vale una foto en img)
     ceramica: [
-      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
-      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
-      { titulo: '', precio: '', medidas: '', modelo: '', img: '' },
+      { titulo: 'Sorbos de La Mancha', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', img: 'assets/img/ceramica/sorbos-de-la-mancha.webp' },
+      { titulo: 'Use me as you want', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', img: 'assets/img/ceramica/use-me-as-you-want.webp' },
+      { titulo: 'El Pastillero', precio: '', medidas: '', modelo: '', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', img: 'assets/img/ceramica/el-pastillero.webp' },
     ],
   },
 
@@ -98,14 +97,16 @@ window.CONTENIDO = {
     email: 'soybecabequitas@gmail.com',   // (de la tarjeta de visita)
     instagram: '@becabequitas',            // @usuario o https://www.instagram.com/usuario
     web: 'https://becabequitas.com',
-    disponibilidad: '',     // p. ej. 'Acepto encargos y colaboraciones'
+    disponibilidad: 'Mis chats siempre están abiertos ante cualquier idea loca',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
   // Redes sociales: salen en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
   // Solo aparecen las que tienen enlace.
   redes: [
     { nombre: 'Instagram', url: 'https://www.instagram.com/becabequitas' },
-    { nombre: 'TikTok', url: '' },
+    { nombre: 'TikTok', url: 'https://www.tiktok.com/@becabequitas' },
+    { nombre: 'Substack', url: 'https://substack.com/@becabequitas' },
+    { nombre: 'YouTube', url: 'https://www.youtube.com/@becabequitas' },
   ],
 
   // Láminas del cuaderno (portada → Obras). zona: contorno de cada dibujo en la lámina, en % (no tocar).
@@ -116,9 +117,9 @@ window.CONTENIDO = {
   },
   // Piezas de cerámica de esa lámina. foto: la foto real (mientras esté vacía, se ve la ilustración)
   piezas: [
-    { titulo: '', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-1.webp' },
-    { titulo: '', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-2.webp' },
-    { titulo: 'El Pastillero', medidas: '', tecnica: 'Cerámica', foto: '', dibujo: 'assets/img/papel/ceramica-3.webp' },
+    { titulo: 'Sorbos de La Mancha', medidas: '', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', foto: 'assets/img/ceramica/sorbos-de-la-mancha.webp', dibujo: 'assets/img/papel/ceramica-1.webp' },
+    { titulo: 'Use me as you want', medidas: '', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', foto: 'assets/img/ceramica/use-me-as-you-want.webp', dibujo: 'assets/img/papel/ceramica-2.webp' },
+    { titulo: 'El Pastillero', medidas: '', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', foto: 'assets/img/ceramica/el-pastillero.webp', dibujo: 'assets/img/papel/ceramica-3.webp' },
   ],
 
   // ---------------- TARJETA DE VISITA ----------------
@@ -160,7 +161,7 @@ window.CONTENIDO = {
     sala4Vuelta: '¿Volvemos a mirar la cerámica?',
     sala5: [
       '¡Bienvenido a la tienda del museo! Ya estoy en mi puesto.',
-      'Al fondo tienes un mueble para tres piezas de cerámica y, a su lado, las láminas de «qui sóc», en A5 y en A4.',
+      'Al fondo tienes sus tres piezas de cerámica y, a su lado, las láminas de «qui sóc», en A5 y en A4.',
       '¿Quieres hablar con Beca? Pásate por el mostrador y te doy su contacto. Y si me pinchas, te llevas una tarjeta.',
     ],
     sala5Vuelta: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
@@ -168,7 +169,7 @@ window.CONTENIDO = {
     cestaAnadido: '¡Buena elección! Ya está en tu cesta.',
     pedidoGracias: '¡Pedido hecho! Muchas gracias. Beca se pone con él enseguida.',
     paredes: {
-      izquierda: 'Esta pared la guarda Beca para unas palabras suyas.',
+      izquierda: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       centro: '¡No seas tímida, deja un post-it al final de tu visita!',
       texto: 'En esta pared, unas palabras de Beca. Acércate a leerlas.',
       cuadros: 'Esto es «qui sóc»: cuatro de sus cuadros. Amplía uno y lee lo que cuenta Beca de él.',
@@ -182,7 +183,7 @@ window.CONTENIDO = {
       banco: '¿Te sientas un rato? Pincha en el banco y mira la pared con calma.',
       contacto: '¿Te ha gustado la visita? Aquí tienes cómo hablar con Beca.',
       laminas: 'Láminas de «qui sóc», sus cuadros en formato ilustración, en A5 o A4. Pincha la que quieras, elige el tamaño y la meto en tu cesta.',
-      piezas: 'Aquí irán tres piezas de cerámica de Beca.',
+      piezas: 'Las tres piezas de cerámica de Beca. Si alguna te enamora, pregúntale el precio desde «Contacto».',
       tarjeta: '¿Hablamos? En la tarjeta puedes pinchar el email y el Instagram de Beca.',
       beks: '¿Te atiendo? Pincha en mí y te doy una tarjeta.',
       cesta: 'Tu cesta. Cuando lo tengas todo, pulsa «Tramitar el pedido».',
@@ -198,6 +199,7 @@ window.CONTENIDO = {
     sinHistoria: 'De esta obra aún no me han contado la historia… vuelve pronto.',
     // al ampliar un cuadro de «qui sóc» ({t} = título)
     cuadroDisponible: 'Aquí tienes lo que cuenta Beca de «{t}». El original está disponible: si te enamora, escríbele.',
+    cuadroPronto: 'Aquí tienes lo que cuenta Beca de «{t}». El original todavía no está a la venta, pero lo estará pronto. Mientras tanto, puedes llevártelo en lámina en la tienda del museo.',
     cuadroNoDisponible: 'Aquí tienes lo que cuenta Beca de «{t}». El original no está a la venta, pero puedes llevártelo en lámina en la tienda del museo.',
   },
 };

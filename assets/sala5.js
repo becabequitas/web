@@ -47,12 +47,12 @@
   const PIEZAS = (T.ceramica || []).slice(0, 3);
 
   // ---------- muebles ----------
-  // mueble alto con 3 piezas en la balda que queda a la altura de los ojos (se venden las que ya tienen título)
+  // mueble alto con 3 piezas en la balda que queda a la altura de los ojos (se venden las que ya tienen precio)
   function muebleCeramica() {
     const huecos = [0, 1, 2].map(i => {
       const p = PIEZAS[i] || {}; if (!M.has(p.titulo)) return { r: 1, c: i, p };
       const pr = producto('ceramica', i, p, {}, 'Cerámica', 'Pieza de cerámica');
-      return { r: 1, c: i, p, precio: pr.precio ? String(pr.precio).replace('.', ',') + ' €' : '', attrs: `data-producto="${pr.id}" title="${M.esc(pr.titulo)}"` };
+      return { r: 1, c: i, p, precio: pr.precio ? String(pr.precio).replace('.', ',') + ' €' : '', attrs: `${pr.precio ? `data-producto="${pr.id}" ` : ''}title="${M.esc(pr.titulo)}"` };
     });
     return M.estanteria({ x: -110, corte: 235, huecos, attrs: 'data-target="piezas"' });
   }

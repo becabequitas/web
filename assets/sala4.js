@@ -23,15 +23,6 @@
   const CH = { x: -235, z: -890, w: 560, h: 280, d: 200 };   // mueble bajo
   const SH = { x: 300, z: -944, w: 396, h: 700, d: 110 };      // mueble alto, pegado a la misma pared
 
-  // ¿hay algún modelo 3D? entonces carga <model-viewer> (Google) solo cuando haga falta
-  M.needModelViewer = () => {
-    if (![...(C.ceramica || []), C.estanteria || {}].some(c => M.has(c.modelo)) || document.querySelector('script[data-mv]')) return;
-    const s = document.createElement('script');
-    s.type = 'module'; s.dataset.mv = '1';
-    s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
-    document.head.append(s);
-  };
-
   const MESITA = { x: -580, z: 60 };   // mesita de las pegatinas
 
   function build() {
@@ -56,13 +47,9 @@
     const top = M.FLOOR - CH.h, pieces = (C.ceramica || []).slice(0, 2);
     [CH.x - 140, CH.x + 140].forEach((x, i) => {
       const c = pieces[i] || {};
-      if (M.has(c.modelo)) {
-        h += P('', { w: 220, h: 260, x, y: top - 130, z: CH.z },
-          `<model-viewer class="ceramic-model" src="${M.esc(M.asset(c.modelo))}" alt="${M.esc(c.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom shadow-intensity="0"></model-viewer>`, 'data-target="ceramica"');
-      } else {
-        [0, 90].forEach(ry => { h += P('ceramic-slot', { w: 150, h: 200, x, y: top - 100, z: CH.z, ry, img: M.cssUrl('assets/img/ceramica-hueco.svg') }); });
-      }
-      h += P('', { w: 170, h: 80, x: x - 70 + 85, y: -150, z: -993 }, M.cartela({ k: 'Pieza ' + M.ROMAN[i], t: c.titulo }), 'data-target="ceramica"');
+      if (M.has(c.modelo) || M.has(c.recorte)) h += P('pieza-pared', { w: 240, h: 300, x, y: top - 150, z: CH.z }, M.pieza3d(c), 'data-target="ceramica"');
+      else [0, 90].forEach(ry => { h += P('ceramic-slot', { w: 150, h: 200, x, y: top - 100, z: CH.z, ry, img: M.cssUrl('assets/img/ceramica-hueco.svg') }); });
+      h += P('', { w: 170, h: 80, x: x - 70 + 85, y: -260, z: -993 }, M.cartela({ k: 'Pieza ' + M.ROMAN[i], t: c.titulo }), 'data-target="ceramica"');
     });
 
     // alfombra, banqueta, lámpara, plantas
@@ -80,7 +67,6 @@
     h += M.flowers('lirios', { x: -820, z: -800 });
     h += M.flowers('orquidea', { x: 860, z: 700 });
     h += M.plant('monstera', { x: 785, z: 250, w: 400, h: 560 });
-    M.needModelViewer();
     return h;
   }
 

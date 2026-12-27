@@ -40,7 +40,7 @@
       const q = (C.cuadros || [])[i] || {}, t = M.has(b.titulo) ? b.titulo : q.titulo;
       (T.tamanosLaminas || []).forEach(o => l.push({ id: `lamina-${i + 1}-${o.id}`, grupo: `lamina-${i + 1}`, titulo: `Lámina «${t}»`, nombre: t, tipo: 'Lámina', coleccion: 'qui sóc', tamano: o.nombre, medidas: o.medidas, precio: num(o.precio), img: M.has(b.img) ? b.img : q.img, stock: null }));
     });
-    (C.cuadros || []).forEach((q, i) => { if (q.disponible) l.push({ id: `original-qui-soc-${i + 1}`, grupo: `original-${i + 1}`, titulo: `Original «${q.titulo}»`, nombre: q.titulo, tipo: 'Original', coleccion: 'qui sóc', tamano: 'Pieza única', medidas: q.medidas, precio: num(q.precio), img: q.img, stock: 1 }); });
+    (C.cuadros || []).forEach((q, i) => { if (q.disponible === true) l.push({ id: `original-qui-soc-${i + 1}`, grupo: `original-${i + 1}`, titulo: `Original «${q.titulo}»`, nombre: q.titulo, tipo: 'Original', coleccion: 'qui sóc', tamano: 'Pieza única', medidas: q.medidas, precio: num(q.precio), img: q.img, stock: 1 }); });
     (T.ceramica || []).forEach((p, i) => { if (M.has(p.titulo)) l.push({ id: `ceramica-${i + 1}`, grupo: `ceramica-${i + 1}`, titulo: p.titulo, nombre: p.titulo, tipo: 'Original', coleccion: 'Cerámica', tamano: 'Pieza única', medidas: p.medidas || '', precio: num(p.precio), img: p.img || '', stock: 1 }); });
     return l;
   };
@@ -311,6 +311,15 @@
     return P(('chest ' + cls).trim(), { x, y: FLOOR, z, ry }, s + inner, attrs);
   };
 
+  // Una pieza de cerámica: el modelo 3D girando; si no lo hay, su foto recortada; y si tampoco, la silueta del hueco.
+  // cerca: true → se puede girar con el dedo o el ratón
+  M.pieza3d = (p = {}, { cerca = false } = {}) => {
+    const alt = M.esc(p.titulo || 'Pieza de cerámica'), foto = M.has(p.recorte) ? M.esc(M.asset(p.recorte)) : '';
+    if (!M.has(p.modelo)) return `<img src="${foto || M.asset('assets/img/ceramica-hueco.svg')}" alt="${alt}">`;
+    M.loadModelViewer();
+    return `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${alt}"${foto ? ` poster="${foto}"` : ''} auto-rotate auto-rotate-delay="0" rotation-per-second="${cerca ? 16 : 20}deg" autoplay tone-mapping="neutral" environment-image="neutral" ${cerca ? 'camera-controls disable-pan interaction-prompt="auto" shadow-intensity="1"' : 'interaction-prompt="none" disable-zoom shadow-intensity="0"'}></model-viewer>`;
+  };
+
   // Mueble alto con huecos (foto estanteria.png). huecos: [{ r, c, p, attrs, precio }] → balda, columna, pieza { titulo, modelo, img }
   // El frente va en dos tramos, cortado a la altura `corte` (la de la tapa del mueble vecino), y las piezas van dentro del
   // propio frente: así Chrome no lo parte mal al ordenar los planos.
@@ -318,10 +327,7 @@
     const P = M.plane, fz = z + d / 2, top = FLOOR - h, h1 = h - corte, foto = img('assets/img/estanteria.png'), pc = n => (n * 100).toFixed(2) + '%';
     const dentro = huecos.map(({ r, c, p = {}, precio = '', attrs: a = '' }) => {
       const [v0, v1] = M.SHELF_ROWS[r], [u0, u1] = M.SHELF_COLS[c];
-      if (M.has(p.modelo)) M.loadModelViewer();
-      return `<div class="shelf-hueco" style="left:${pc(u0)};top:${pc(v0)};width:${pc(u1 - u0)};height:${pc(v1 - v0)}" ${a}>${M.has(p.modelo)
-        ? `<model-viewer class="ceramic-model" src="${M.esc(M.asset(p.modelo))}" alt="${M.esc(p.titulo || 'Pieza de cerámica')}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom></model-viewer>`
-        : `<img src="${M.esc(M.asset(M.has(p.img) ? p.img : 'assets/img/ceramica-hueco.svg'))}" alt="${M.esc(p.titulo || '')}">`}${precio ? `<b class="shelf-precio">${M.esc(precio)}</b>` : ''}</div>`;
+      return `<div class="shelf-hueco" style="left:${pc(u0)};top:${pc(v0)};width:${pc(u1 - u0)};height:${pc(v1 - v0)}" ${a}>${M.pieza3d(p)}${precio ? `<b class="shelf-precio">${M.esc(precio)}</b>` : ''}</div>`;
     }).join('');
     let s = '';
     [-1, 1].forEach(k => { s += P('shelf-side', { w: d, h, x: x + k * w / 2, y: top + h / 2, z, ry: k * 90 }, '', attrs); });
