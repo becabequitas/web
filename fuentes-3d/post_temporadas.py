@@ -6,7 +6,7 @@ TEMAS=('nochevieja','sanvalentin','primavera','sanjordi','cumple','verano','oton
 ref=np.array(Image.open(O+'calle-normal-dia-m.webp').convert('RGB')).astype(np.int16); V=Image.open(O+'vidrio.webp')
 for t in TEMAS:
     for m in('dia','tarde','noche'):
-        f=f'R_{t}_{m}.png'; d=O+f'calle-{t}-{m}'
+        f=f'gr/R_{t}_{m}.png'; f=f if os.path.exists(f) else f'R_{t}_{m}.png';  d=O+f'calle-{t}-{m}'
         if not os.path.exists(f) or (os.path.exists(d+'-m.webp') and os.path.getmtime(d+'-m.webp')>os.path.getmtime(f)): continue
         w=Image.open(f).width; post.H['placa']=[[.5,.5]]*4 if m=='noche' and t!='nochevieja' else PLACA; post.calle(f,f'calle-{t}-{m}',m)
         if w<=1700: os.remove(d+'.webp')      # prueba: solo tamaño pequeño
