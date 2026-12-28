@@ -2,8 +2,14 @@ import sys,json,os,cv2,numpy as np
 from PIL import Image
 H=json.load(open('huecos.json')); O='/home/claude/web/assets/img/fachada/'
 def calle(src,dst,t,nav=True):
-    im=cv2.imread(src,cv2.IMREAD_UNCHANGED).astype(np.float32)/255; h,w=im.shape[:2]; a=im[...,3:]; c=im[...,:3]
-    if t!='dia':   # placa iluminada por los faroles
+    im=acaba(cv2.imread(src,cv2.IMREAD_UNCHANGED),t); h,w=im.shape[:2]; o=Image.fromarray(im[...,[2,1,0,3]])
+    if w>2600:   # render ancho: el centro es la imagen de siempre y los lados van aparte (solo los cargan las pantallas anchas)
+        x=(w-2600)//2; [o.crop(b).save(O+dst.replace('calle','lado')+f'-{k}.webp','WEBP',quality=78,method=5,alpha_quality=80) for k,b in(('i',(0,0,x+8,h)),('d',(w-x-8,0,w,h)))]; o=o.crop((x,0,w-x,h)); w=2600
+    o.save(O+dst+'.webp','WEBP',quality=80,method=5,alpha_quality=80); o.resize((1700,round(1700*h/w)),Image.LANCZOS).save(O+dst+'-m.webp','WEBP',quality=78,method=5,alpha_quality=75)
+    print(dst,w,h,os.path.getsize(O+dst+'.webp')//1024,os.path.getsize(O+dst+'-m.webp')//1024); return o
+def acaba(im,t,placa=True):
+    im=im.astype(np.float32)/255; h,w=im.shape[:2]; a=im[...,3:]; c=im[...,:3]
+    if t!='dia' and placa:   # placa iluminada por los faroles
         q=np.array(H['placa']); dx=(w-2600)//2; x0,y0,x1,y1=[int(v) for v in (dx+q[:,0].min()*2600,q[:,1].min()*h-3,dx+q[:,0].max()*2600,q[:,1].max()*h+3)]; r=c[y0:y1,x0:x1]; lum=r.max(2,keepdims=True); k=np.clip((lum-.10)/.10,0,1); c[y0:y1,x0:x1]=np.clip(r*(1+1.9*k)+k*np.array([.02,.07,.10]),0,1)
     s=cv2.resize(c*a,(w//4,h//4),interpolation=cv2.INTER_AREA); br=np.clip(s.max(2,keepdims=True)-{'dia':.965,'tarde':.80,'noche':.70}[t],0,1)*s*{'dia':2.5,'tarde':2.2,'noche':2.4}[t]
     if t=='dia': br*=(s[...,2:3]-s[...,0:1]>.06)   # solo luces cálidas, no la nieve
@@ -11,11 +17,7 @@ def calle(src,dst,t,nav=True):
     c=1-(1-c)*(1-np.clip(g,0,1)); a2=np.maximum(a,np.clip(g.max(2,keepdims=True)*1.0,0,1)); 
     out=np.dstack([c,a2]); 
     v=out[...,:3]; m=v.mean(2,keepdims=True); out[...,:3]=np.clip(m+(v-m)*1.06,0,1)
-    o=Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8)[...,[2,1,0,3]]); 
-    if w>2600:   # render ancho: el centro es la imagen de siempre y los lados van aparte (solo los cargan las pantallas anchas)
-        x=(w-2600)//2; [o.crop(b).save(O+dst.replace('calle','lado')+f'-{k}.webp','WEBP',quality=78,method=5,alpha_quality=80) for k,b in(('i',(0,0,x+8,h)),('d',(w-x-8,0,w,h)))]; o=o.crop((x,0,w-x,h)); w=2600
-    o.save(O+dst+'.webp','WEBP',quality=80,method=5,alpha_quality=80); o.resize((1700,round(1700*h/w)),Image.LANCZOS).save(O+dst+'-m.webp','WEBP',quality=78,method=5,alpha_quality=75)
-    print(dst,w,h,os.path.getsize(O+dst+'.webp')//1024,os.path.getsize(O+dst+'-m.webp')//1024); return o
+    return (np.clip(out,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__' and len(sys.argv)>2:   # post.py {1|0} {dia|tarde|noche}: solo la calle, desde el render ancho
     calle(f'X_{sys.argv[1]}_{sys.argv[2]}.png',f"calle-{'navidad' if sys.argv[1]=='1' else 'normal'}-{sys.argv[2]}",sys.argv[2])
 elif __name__=='__main__':
