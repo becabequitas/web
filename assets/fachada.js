@@ -67,7 +67,7 @@
     // se prueba el render grande, el pequeño y, si faltan los dos, el de noche
     const n = RENDER[tp] || tp, grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750, im = new Image();
     const lista = [grande && `${n}-${m}`, `${n}-${m}-m`, `${n}-noche-m`, `normal-${m}-m`].filter(Boolean); let k = 0;
-    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); };
+    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); ponLados(); };
     im.onerror = () => { if (++k < lista.length) im.src = `${BASE}calle-${lista[k]}.webp`; };
     im.src = `${BASE}calle-${lista[0]}.webp`;
     // las flores y los libros tapan parte de los cristales: cada temporada tiene su máscara
@@ -80,19 +80,32 @@
   let W = 1, H = 1, X = 0, Y = 0, dpr = 1;
   const cvD = $('#detras'), cvF = $('#delante'), cxD = cvD.getContext('2d'), cxF = cvF.getContext('2d');
   const ED = caja(D.huecos.edificio), SUELO = ED[3];
+  // la calle sigue a los lados en dos imágenes aparte: solo las cargan las pantallas anchas
+  const lados = ['i', 'd'].map(() => { const im = new Image(); im.alt = ''; im.className = 'lado'; toma.prepend(im); return im; }); let AL = 0, MG = 0;
+  function ponLados() {
+    const falta = W < innerWidth - 1; if (!mom || !falta) { toma.classList.remove('borde'); return; }
+    const n = RENDER[temp] || temp;
+    ['i', 'd'].forEach((k, i) => {
+      const im = lados[i], u = `${BASE}lado-${n}-${mom}-${k}.webp`; if (im.dataset.u === u) return; im.dataset.u = u; im.classList.remove('on');
+      im.onload = () => { im.classList.add('on'); toma.classList.remove('borde'); }; im.onerror = () => toma.classList.add('borde'); im.src = u;   // sin imagen de los lados, el borde se funde con el cielo
+    });
+  }
   function encuadre() {
     const vw = innerWidth, vh = innerHeight, movil = vw < 700 || vw / vh < .9;
     const altoCasa = SUELO - ED[1], pie = movil ? Math.min(150, vh * .17) : Math.max(70, vh * .115), arriba = movil ? 108 : vh * .025;
     let h = (vh - pie - arriba) / altoCasa;                                   // que quepa de alto
     if (movil) h = Math.min(h, vw * 1.02 / (ED[2] - ED[0]) / D.ar);           // …y de ancho
-    let w = h * D.ar; if (!movil && w < vw) { w = Math.min(vw, w * 1.14); h = w / D.ar; }
-    H = h; W = w; const cx = (ED[0] + ED[2]) / 2;
+    let w = h * D.ar; if (!movil && w < vw) { w = Math.max(Math.min(vw, w * 1.14), vw / 1.58); h = w / D.ar; }   // lo que falte por los lados lo ponen las imágenes «lado»
+    W = Math.round(w); H = Math.round(W / D.ar); const cx = (ED[0] + ED[2]) / 2;
     X = movil ? vw / 2 - cx * W : Math.max(vw - W, Math.min(0, vw / 2 - (cx + .03) * W)); if (W < vw) X = (vw - W) / 2;
     Y = vh - pie - SUELO * H; if (Y + H < vh) Y = vh - H;
+    X = Math.round(X); Y = Math.round(Y);
     toma.style.cssText = `width:${W}px;height:${H}px;transform:translate(${X}px,${Y}px)`;
-    toma.classList.toggle('borde', W < vw - 1);
+    AL = W * .3; const so = W * 8 / 2600; lados.forEach((im, i) => { im.style.cssText = `left:${i ? W - so : -AL}px;width:${AL + so}px`; }); ponLados();   // se solapan 8 px con la central
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    [cvD, cvF, cvG].forEach(c => { c.width = Math.round(W * dpr); c.height = Math.round(H * (c === cvD ? .5 : 1) * dpr); }); cvD.style.height = '50%';
+    // los lienzos cubren también los lados, para que el trineo no desaparezca al llegar al borde de la imagen central
+    MG = W < vw - 1 ? AL : 0;
+    [cvD, cvF, cvG].forEach(c => { c.width = Math.round((W + 2 * MG) * dpr); c.height = Math.round(H * (c === cvD ? .5 : 1) * dpr); c.style.left = -MG + 'px'; c.style.width = W + 2 * MG + 'px'; c.getContext('2d').setTransform(1, 0, 0, 1, MG * dpr, 0); }); cvD.style.height = '50%';
     // con el cielo del render recortado, el cielo de fondo llega hasta los tejados
   }
   addEventListener('resize', () => { encuadre(); });
@@ -166,7 +179,7 @@
   }
   function pintaSanta(cx, x, y, f, corte) {
     if (!san) return; const w = 2.5 * esc * W * dpr; cx.save();
-    if (corte != null) { cx.beginPath(); cx.rect(0, 0, cvF.width, corte * H * dpr); cx.clip(); }
+    if (corte != null) { cx.beginPath(); cx.rect(-MG * dpr, 0, cvF.width, corte * H * dpr); cx.clip(); }
     cx.drawImage(san, f * D.santa.w, 0, D.santa.w, D.santa.w, x * W * dpr - w / 2, y * H * dpr - w * D.santa.pie, w, w); cx.restore();
   }
   const T0 = D.tejado, CH = D.chimenea;
@@ -218,7 +231,7 @@
   }
 
   // lo que necesita temporadas.js para dibujar
-  const vista = () => ({ temp, mom, cxF, cxG, cxD, cv: cvF, W, H, X, Y, dpr, nr, vw: innerWidth, vh: innerHeight, D, quieto: M.reduce, t: hoy, forzada: !!Calendario.forzada() });
+  const vista = () => ({ temp, mom, cxF, cxG, cxD, cv: cvF, W, H, X, Y, MG, dpr, nr, vw: innerWidth, vh: innerHeight, D, quieto: M.reduce, t: hoy, forzada: !!Calendario.forzada() });
   window.Fachada = { aplicar };
 
   // ---------- todo en marcha ----------
@@ -229,7 +242,7 @@
     requestAnimationFrame(bucle); if (document.hidden || document.querySelector('dialog.vn[open]')) { ult = now; return; }   // con una hoja abierta la calle se queda quieta: si no, el móvil se atasca
    
     const dt = Math.min(.05, (now - ult) / 1000); ult = now; nieve(now, dt);
-    if (par ^= 1) { cxF.clearRect(0, 0, cvF.width, cvF.height); cxD.clearRect(0, 0, cvD.width, cvD.height); cxG.clearRect(0, 0, cvG.width, cvG.height); if (vidrio) mueveVentanas(now); lucecitas(now); Temporadas.pinta(vista(), now); trineo(now); }
+    if (par ^= 1) { cxF.clearRect(-MG * dpr, 0, cvF.width, cvF.height); cxD.clearRect(-MG * dpr, 0, cvD.width, cvD.height); cxG.clearRect(-MG * dpr, 0, cvG.width, cvG.height); if (vidrio) mueveVentanas(now); lucecitas(now); Temporadas.pinta(vista(), now); trineo(now); }
   })(ult);
   if (matchMedia('(hover: none)').matches) $('#pista').textContent = 'Toca una ventana con luz';
 
