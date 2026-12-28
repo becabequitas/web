@@ -113,7 +113,7 @@
         <textarea name="texto" maxlength="280" aria-label="Tu opinión" placeholder="Escríbele algo a Beca"></textarea>
         <input type="text" name="nombre" maxlength="40" autocomplete="given-name" aria-label="Tu nombre" placeholder="Tu nombre (opcional)">
         <div class="op-fila"><fieldset><legend>Color del post-it</legend>${col}</fieldset><button type="submit">Pegar</button></div>
-        <p class="op-estado" role="status" aria-live="polite">Se verá aquí y en el museo cuando Beca lo revise.</p><p class="legal-l" style="margin:4px 0 0;font-size:12px"><a href="${M.route('legal','privacidad')}" target="_blank" style="color:inherit">Privacidad</a></p></form>
+        <p class="op-estado" role="status" aria-live="polite">Se verá aquí y en el museo al momento.</p><p class="legal-l" style="margin:4px 0 0;font-size:12px"><a href="${M.route('legal','privacidad')}" target="_blank" style="color:inherit">Privacidad</a></p></form>
       <div class="op-notas" aria-label="Opiniones de los visitantes"></div></div>`);
     const f = dentro.querySelector('form'), est = f.querySelector('.op-estado'), muro = dentro.querySelector('.op-notas'), t0 = Date.now();
     const pinta = l => { muro.innerHTML = l.slice(0, 24).map((r, i) => M.postit(r, i)).join(''); };
