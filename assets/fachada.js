@@ -113,7 +113,7 @@
   // ---------- escenas de las ventanas ----------
   const carga = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   let vidrio = null, vidrio0 = null; const EST = [];
-  const CON_MASCARA = ['sanvalentin', 'primavera', 'sanjordi', 'cumple', 'verano', 'otono'], NAVIDENAS = ['arbol', 'taza'];   // escenas con árbol o gorro de Navidad
+  const CON_MASCARA = ['nochevieja', 'sanvalentin', 'primavera', 'sanjordi', 'cumple', 'verano', 'otono'], NAVIDENAS = ['arbol', 'taza'];   // escenas con árbol o gorro de Navidad
   async function ponVidrio() { const tp = temp; vidrio = vidrio0; if (!CON_MASCARA.includes(tp)) return; const i = await carga(`${BASE}vidrio-${tp}.webp`); if (i && temp === tp) vidrio = i; }
   const aux = document.createElement('canvas'), ax = aux.getContext('2d');
   function dibujaEscena(e, now) {
