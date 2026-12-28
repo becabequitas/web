@@ -32,8 +32,8 @@
   $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? `<button type="button" data-ventana="${m.panel}">${M.esc(m.t)}</button>` : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (!b) return; if (b.dataset.ventana === 'buzon' && !enLinks()) history.pushState(null, '', '/links'); Ventanas.abrir(b.dataset.ventana); });
 
-  // becabequitas.com/links es la dirección de la hoja del buzón (la que va en los perfiles): links/index.html manda a /#redes,
-  // y aquí se abre la hoja y se deja /links en la barra. Sin barra final, para que las rutas relativas sigan saliendo de la raíz.
+  // becabequitas.com/links es una página propia con los enlaces (links/index.html). Al pinchar el buzón se abre aquí la hoja y se pone /links en la barra;
+  // /#redes también abre la hoja. Sin barra final, para que las rutas relativas sigan saliendo de la raíz.
   const enLinks = () => /^\/links\/?$/.test(location.pathname), hojaBuzon = () => document.querySelector('dialog.vn[open][data-v="buzon"]');
   const porEnlace = () => { if (location.hash === '#redes') history.replaceState(null, '', '/links'); if (enLinks()) { if (!hojaBuzon()) Ventanas.abrir('buzon'); return true; } if (hojaBuzon()) Ventanas.cerrar(); return false; };
   addEventListener('hashchange', porEnlace); addEventListener('popstate', porEnlace);
@@ -226,7 +226,8 @@
   ventanas(); Promise.all([carga(BASE + 'trineo.webp'), carga(BASE + 'santa.webp')]).then(([a, b]) => { tri0 = a; san0 = b; tinta(); });
   let ult = performance.now(), par = 0;
   (function bucle(now) {
-    requestAnimationFrame(bucle); if (document.hidden) { ult = now; return; }
+    requestAnimationFrame(bucle); if (document.hidden || document.querySelector('dialog.vn[open]')) { ult = now; return; }   // con una hoja abierta la calle se queda quieta: si no, el móvil se atasca
+   
     const dt = Math.min(.05, (now - ult) / 1000); ult = now; nieve(now, dt);
     if (par ^= 1) { cxF.clearRect(0, 0, cvF.width, cvF.height); cxD.clearRect(0, 0, cvD.width, cvD.height); cxG.clearRect(0, 0, cvG.width, cvG.height); if (vidrio) mueveVentanas(now); lucecitas(now); Temporadas.pinta(vista(), now); trineo(now); }
   })(ult);

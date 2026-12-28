@@ -103,7 +103,7 @@ window.CONTENIDO = {
     disponibilidad: 'Mis chats siempre están abiertos ante cualquier idea loca',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
-  // Redes sociales: salen en la hoja azul del buzón rojo (portada → Redes; enlace directo: becabequitas.com/links)
+  // Redes sociales: salen en la hoja azul del buzón rojo (portada → Redes; la página becabequitas.com/links se cambia aparte, en links/index.html)
   // y en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
   // Solo aparecen las que tienen enlace.
   redes: [

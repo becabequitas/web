@@ -171,7 +171,11 @@
   // paredes en las que Beks saca algo mientras habla
   const PROPS = { centro: 'postit', notas: 'postit' };
 
+  let antes = null;   // felicitación del día: va delante de lo primero que diga Beks
+  let ocupado = false;   // mientras Beks da un regalo, lo demás que quiera decir espera a que se cierre
   function say(list, o = {}) {
+    if (ocupado && !o.regalo) { regFin = () => say(list, o); return; }
+    if (antes) { list = [].concat(antes, list); antes = null; }
     if (!mounted) mount();
     list = [].concat(list).filter(M.has);
     if (!list.length) return;
@@ -364,10 +368,10 @@
   function vestir() { const t = dia(), h = document.documentElement, R = regaloHoy() || {}; h.classList.toggle('dia-sanjordi', t === 'sanjordi'); h.classList.toggle('dia-cumple', t === 'cumple'); h.classList.toggle('con-regalo', t === 'cumple' && (M.has(R.imagen) || !!(window.PRUEBA || {}).temporada)); }
   function regalo() {
     const R = regaloHoy(); if (!R) return;
-    const fin = () => { const f = regFin; regFin = null; if (f) f(); };
+    const fin = () => { ocupado = false; const f = regFin; regFin = null; if (f) f(); };
     const estrecho = innerWidth < 700;   // en el móvil el bocadillo taparía el regalo: lo dice en grande debajo
-    if (!M.has(R.imagen) || !estrecho) say(R.saluda, M.has(R.imagen) ? {} : { autoHide: true });
-    if (!M.has(R.imagen)) { regFin = null; return; }
+    if (!M.has(R.imagen) || !estrecho) say(R.saluda, M.has(R.imagen) ? { regalo: true } : { autoHide: true, regalo: true });
+    if (!M.has(R.imagen)) return;
     if (!regEl) {
       regEl = document.createElement('div'); regEl.className = 'tv-wrap rg-wrap'; regEl.setAttribute('role', 'dialog'); regEl.setAttribute('aria-modal', 'true');
       regEl.innerHTML = `<div class="rg-stage"><img class="rg-img" alt=""></div><p class="rg-txt"></p><div class="tv-actions"><button type="button" class="tv-close"></button><button type="button" class="tv-save">Guardar en mi galería ↓</button></div><p class="tv-status" role="status" aria-live="polite"></p>`;
@@ -384,7 +388,7 @@
     regEl.querySelector('.tv-close').focus({ preventScroll: true });
   }
   const tocaRegalo = () => { try { return !!regaloHoy() && !sessionStorage.getItem('beca-regalo-' + dia()); } catch (e) { return false; } };
-  function daRegalo(t = 900) { if (!tocaRegalo()) return; try { sessionStorage.setItem('beca-regalo-' + dia(), '1'); } catch (e) {} setTimeout(regalo, t); }
+  function daRegalo(t = 900) { if (!tocaRegalo()) return; try { sessionStorage.setItem('beca-regalo-' + dia(), '1'); } catch (e) {} if (M.has(regaloHoy().imagen)) { ocupado = true; setTimeout(regalo, t); } else { antes = regaloHoy().saluda; setTimeout(() => { if (antes) { const a = antes; antes = null; say(a, { autoHide: true }); } }, 2600); } }
 
   // "primera vez en esta sesión" (para no repetir la presentación al volver de una pared)
   function firstTime(key) {
