@@ -25,7 +25,7 @@
   function figura(c, v, g, n, fase, x, y, o = {}) {
     const F = G[g], im_ = hoja(g, v.mom); if (!F || !im_) return; const fila = F.n.indexOf(n); if (fila < 0) return;
     const [px, py] = punto(x, y, o.z != null ? o.z : suelo(y)), m = metro(x, y) * v.W * v.dpr * (o.k || 1), w = F.aw * m, h = F.ah * m, X = px * v.W * v.dpr, Y = py * v.H * v.dpr, f = ((Math.floor(fase * 12) % 12) + 12) % 12;
-    if (X < -w || X > v.W * v.dpr + w) return;
+    if (X < -v.MG * v.dpr - w || X > (v.W + v.MG) * v.dpr + w) return;
     if (!o.z) {   // sombra
       c.save(); c.translate(X, Y);
       if (v.mom === 'dia') {
@@ -39,8 +39,9 @@
   // los coches tapan a quien pasa por detrás
   function conCoches(v, mascara, pinta) {
     const m = cargar('coches-' + mascara).i; if (!m) return; const y0 = Math.floor(v.H * v.dpr * .5), W = v.cv.width, H = v.cv.height - y0;
-    if (capa.width !== W || capa.height !== H) { capa.width = W; capa.height = H; } cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H); cx.save(); cx.translate(0, -y0); pinta(cx);
-    cx.globalCompositeOperation = 'destination-out'; cx.drawImage(m, 0, 0, v.cv.width, v.cv.height); cx.restore(); v.cxG.drawImage(capa, 0, y0);
+    if (capa.width !== W || capa.height !== H) { capa.width = W; capa.height = H; } cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, H); cx.save(); cx.translate(v.MG * v.dpr, -y0); pinta(cx);
+    cx.globalCompositeOperation = 'destination-out'; cx.drawImage(m, -.3 * v.W * v.dpr, 0, 1.6 * v.W * v.dpr, v.H * v.dpr); cx.restore();   // la silueta de los coches abarca también los lados
+    v.cxG.save(); v.cxG.setTransform(1, 0, 0, 1, 0, 0); v.cxG.drawImage(capa, 0, y0); v.cxG.restore();
   }
   const visto = (v, y, margen) => [enX(-v.X / v.W, y) - margen, enX((v.vw - v.X) / v.W, y) + margen];
 
@@ -54,7 +55,7 @@
   let paseo = null;
   function verano(v, now) {
     if (!paseo) paseo = [['v1', -3.95, 1, .0], ['v2', -3.95, 1, .035], ['v5', -15.4, -1, .30], ['v7', -15.5, -1, .335], ['v6', -3.95, 1, .45], ['v4', -16.3, 1, .55], ['v3', -3.95, 1, .74], ['v8', -4.0, 1, .765], ['v4', -3.9, -1, .20], ['v3', -15.3, -1, .72], ['v2', -16.4, 1, .12], ['v6', -15.4, -1, .92], ['v1', -16.3, 1, .84], ['v5', -3.9, -1, .60]].map(p => ({ n: p[0], y: p[1], s: p[2], o: p[3], vel: 1.02 + Math.random() * .06 }));
-    const L = 46, pon = (c, l) => l.sort((p, q) => q.y - p.y).forEach(p => { let x = ((p.o * L + p.s * now / 1000 * p.vel) % L + L) % L - 20; const nino = p.n === 'v7' || p.n === 'v8'; figura(c, v, 'paseo', p.n, now / 1000 * (nino ? 1.05 : .86) + p.o * 7, x, p.y, { flip: p.s < 0, z: undefined }); });
+    const pon = (c, l) => l.sort((p, q) => q.y - p.y).forEach(p => { const [a, b] = v.MG ? visto(v, p.y, 1.5) : [-20, 26], A = Math.min(-20, a), L = Math.max(26, b) - A; let x = ((p.o * L + p.s * now / 1000 * p.vel) % L + L) % L + A; const nino = p.n === 'v7' || p.n === 'v8'; figura(c, v, 'paseo', p.n, now / 1000 * (nino ? 1.05 : .86) + p.o * 7, x, p.y, { flip: p.s < 0, z: undefined }); });
     conCoches(v, 'B', c => pon(c, paseo.filter(p => p.y > -10))); pon(v.cxG, paseo.filter(p => p.y < -10));
   }
   // ---------- 31 de diciembre: fiesta en la calle ----------
@@ -68,7 +69,7 @@
   const TONOS = [['255,214,120', '255,170,60'], ['255,90,110', '255,190,190'], ['120,190,255', '220,240,255'], ['140,255,170', '240,255,200'], ['220,140,255', '255,210,255'], ['255,255,245', '255,214,120']];
   function fuegos(v, now) {
     const dt = Math.min(.06, (now - ultF) / 1000 || .03); ultF = now; const c = v.cxD, e = v.W * v.dpr, izq = -v.X / v.W, der = (v.vw - v.X) / v.W;
-    if (now > sigCohete) { sigCohete = now + (Math.random() < .25 ? 160 : azar(520, 1300)); cohetes.push({ x: azar(Math.max(.04, izq + .04), Math.min(.97, der - .04)), y: .40, a: v.Y > 0 ? azar(.13, .26) : azar(Math.max(.035, -v.Y / v.H + .05), .24), dx: azar(-.02, .02), T: TONOS[Math.floor(Math.random() * TONOS.length)], k: Math.random() }); }
+    if (now > sigCohete) { sigCohete = now + (Math.random() < .25 ? 160 : azar(520, 1300)); cohetes.push({ x: azar(Math.max(v.MG ? -1 : .04, izq + .04), (v.MG ? der : Math.min(1.01, der)) - .04), y: .40, a: v.Y > 0 ? azar(.13, .26) : azar(Math.max(.035, -v.Y / v.H + .05), .24), dx: azar(-.02, .02), T: TONOS[Math.floor(Math.random() * TONOS.length)], k: Math.random() }); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     cohetes = cohetes.filter(r => {
       const vy = Math.max(.05, (r.y - r.a) * 1.9); r.y -= vy * dt; r.x += r.dx * dt; c.strokeStyle = 'rgba(255,220,160,.75)'; c.lineWidth = 1.6 * v.dpr; c.beginPath(); c.moveTo(r.x * e, r.y * v.H * v.dpr); c.lineTo(r.x * e, (r.y + .02) * v.H * v.dpr); c.stroke();

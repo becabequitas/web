@@ -62,6 +62,7 @@ bank(g,-6.9,-1.9,-.25,.32,.16,0); bank(g,1.9,40,-.25,.32,.16,0); bank(g,.3,40,-7
 # ================= vecinos =================
 def vecino(x0,w,sz,m,bays,shop=None,dorm=True,lit=(),z2=None,dep=12,flank=False):
     lit=(); g.push(T(x0+w/2,0,0)@S(1,1,sz)); facade(g,w,bays=bays,mat=m,mat2=m+'2',shop=shop,dorm=dorm,lit=lit,ids=True,snowq=1); g.box('cuarto',-w/2+.4,w/2-.4,4.6,dep-.4,.2,21)
+    for s_ in(-1,1): g.box(m,min(s_*(w/2+.02),s_*(w/2-.35)),max(s_*(w/2+.02),s_*(w/2-.35)),-.004,dep-.3,0,21.45 if dorm else 21.12)   # medianeras: sin ellas se veía un hueco entre tejados
     if dorm: roof(g,w,21.2,dep,False,False)
     else: g.box(m,-w/2,w/2,.0,.4,21.1,21.9); g.box('zinc_n',-w/2,w/2,0,dep,21.1,21.4); snow(g,-w/2,w/2,-.05,.45,21.9,.18)
     g.pop()
@@ -164,7 +165,8 @@ for q in (NIEBLA if modo!='masc' else ()):
 # ================= cámara =================
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 C0=Vector((-20,-45,7.2)); co.location=C0; yaw=math.degrees(math.atan2(20-.3,45)); co.rotation_euler=(math.pi/2,0,-math.radians(yaw))
-FW,FH=1.12,.80     # ancho y alto del encuadre en unidades de tangente
+EX=float(A.get('ex',1)); FW,FH=1.12*EX,.80; W=round(W*EX)   # ex=1.5: la misma vista con más calle a los lados
+#     # ancho y alto del encuadre en unidades de tangente
 cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; cam.lens=36/FW; cam.shift_y=(.45-FH/2)/FW; cam.clip_end=600
 sc.render.resolution_x=W; sc.render.resolution_y=round(W*FH/FW); sc.render.film_transparent=True; sc.render.use_persistent_data=False
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.samples=sp; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.02; cy.use_denoising=modo!='masc'; cy.max_bounces=6; cy.diffuse_bounces=3; cy.glossy_bounces=3; cy.transmission_bounces=4; cy.transparent_max_bounces=10; cy.sample_clamp_indirect=4; cy.sample_clamp_direct=20; cy.caustics_reflective=False; cy.caustics_refractive=False
@@ -173,8 +175,9 @@ if modo!='masc':
     try: sc.view_settings.look='AgX - High Contrast'
     except Exception as ex: print(ex)
     sc.view_settings.exposure=float(A.get('e',{'dia':.1,'tarde':.75,'noche':.95}[t]))
-if 'b' in A:
-    x0,y0,x1,y1=map(float,A['b'].split(',')); r=sc.render; r.use_border=True; r.use_crop_to_border=True; r.border_min_x=x0;r.border_max_x=x1;r.border_min_y=1-y1;r.border_max_y=1-y0
+BS=[tuple(map(float,b.split(','))) for b in A['b'].split(';')] if 'b' in A else []   # recortes: b=x0,y0,x1,y1;…  (varios → out_0.png, out_1.png…)
+def borde(b): x0,y0,x1,y1=b; r=sc.render; r.use_border=True; r.use_crop_to_border=True; r.border_min_x=x0;r.border_max_x=x1;r.border_min_y=1-y1;r.border_max_y=1-y0
+if BS: borde(BS[0])
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=out
 # proyección de los huecos
 from bpy_extras.object_utils import world_to_camera_view as wc
@@ -185,7 +188,9 @@ def quad(n,x0,x1,z0,z1,y=.2): H[n]=[P(x0,y,z1),P(x1,y,z1),P(x1,y,z0),P(x0,y,z0)]
 for i,x in enumerate((-3.8,0,3.8)):
     k='abc'[i]; quad('p1'+k,x-.8,x+.8,5.76,9.8); quad('p2'+k,x-.8,x+.8,11.08,14.6); quad('p3'+k,x-.8,x+.8,15.98,19.6); quad('b%d'%(i+1),x-.725,x+.725,21.41,23.7,.3)
 quad('pu',-.92,.92,.12,3.95); quad('e1',-4.67,-2.93,1.15,4.48); quad('e2',2.93,4.67,1.15,4.48); quad('placa',-1.05,1.05,4.68,5.18,-.1); quad('edificio',-7.5,7,0,27.8); quad('chim',5.6,6.7,27.2,28.2,2.2); quad('tejado',-5,5,25,26,2)
-json.dump(H,open('/home/claude/b3d/huecos.json','w'))
+if EX==1: json.dump(H,open('/home/claude/b3d/huecos.json','w'))
 if modo=='persona': exec(open('/home/claude/b3d/persona_modo.py').read())
 else:
-    a=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',time.time()-a)
+    for i,b in enumerate(BS or [None]):
+        if len(BS)>1: borde(b); sc.render.filepath=out.replace('.png',f'_{i}.png')
+        a=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',time.time()-a,flush=True)
