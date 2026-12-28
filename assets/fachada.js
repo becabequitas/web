@@ -41,6 +41,9 @@
   const buzon = new Image(); buzon.id = 'buzon'; buzon.alt = ''; toma.append(buzon); { const [x0, y0, x1, y1] = BUZON.capa; buzon.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`; }
   // la gente, los Reyes y Cupido pasan por delante del buzón
   const cvG = document.createElement('canvas'); cvG.id = 'gente'; cvG.setAttribute('aria-hidden', 'true'); toma.append(cvG); const cxG = cvG.getContext('2d');
+  // en las temporadas (menos Navidad e invierno) la pared del edificio gris va en una capa aparte, justo encima de la calle: sin ella se ve un hueco en su tejado
+  const tejado = new Image(); tejado.id = 'tejado'; tejado.alt = ''; ciudad.after(tejado); tejado.style.cssText = 'left:66%;top:9.967%;width:17%;height:21.005%';
+  function ponTejado(n, m) { tejado.classList.remove('on'); if (n === 'normal' || n === 'navidad') { tejado.removeAttribute('src'); return; } tejado.onload = () => tejado.classList.add('on'); tejado.src = `${BASE}tejado-${n}-${m}.webp`; }
   function ponBuzon(tp, m) { tp = NIEVE.includes(tp) ? 'navidad' : ''; const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
 
   // ---------- la hora en España: día, atardecer o noche ----------
@@ -67,7 +70,7 @@
     // se prueba el render grande, el pequeño y, si faltan los dos, el de noche
     const n = RENDER[tp] || tp, grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750, im = new Image();
     const lista = [grande && `${n}-${m}`, `${n}-${m}-m`, `${n}-noche-m`, `normal-${m}-m`].filter(Boolean); let k = 0;
-    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); ponLados(); };
+    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); ponTejado(n, m); ponLados(); };
     im.onerror = () => { if (++k < lista.length) im.src = `${BASE}calle-${lista[k]}.webp`; };
     im.src = `${BASE}calle-${lista[0]}.webp`;
     // las flores y los libros tapan parte de los cristales: cada temporada tiene su máscara
