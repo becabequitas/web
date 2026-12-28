@@ -17,12 +17,10 @@
     { h: 'p3b', t: 'Tienda', s: 'Láminas y originales', href: M.route('tienda') },
     { h: 'p1a', t: 'Contacto', s: 'Mi tarjeta', panel: 'tarjeta' },
     { h: 'b3', t: 'Opiniones', s: 'Déjame un post-it', panel: 'opiniones' },
-    { h: 'buzon', t: 'Redes', s: 'Mi buzón', panel: 'buzon' },
+    { t: 'Redes', panel: 'buzon' },   // sin sitio en la calle: solo en el menú de abajo
   ];
-  // el buzón de la acera: una capa aparte sobre la calle (fuentes-3d/buzon.py). capa = dónde va la imagen; huecos.buzon = la parte que se pincha
-  const BUZON = { capa: [.385, .675, .465, .785] }; D.huecos.buzon = [[.4010, .6920], [.4252, .6920], [.4252, .7660], [.4010, .7660]];
   const caja = p => { const x = p.map(a => a[0]), y = p.map(a => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
-  toma.insertAdjacentHTML('beforeend', MENU.map(m => {
+  toma.insertAdjacentHTML('beforeend', MENU.filter(m => m.h).map(m => {
     const [x0, y0, x1, y1] = caja(D.huecos[m.h]), pc = v => (v * 100).toFixed(3) + '%';
     const st = `style="left:${pc(x0)};top:${pc(y0)};width:${pc(x1 - x0)};height:${pc(y1 - y0)}"`;
     const r = `<span class="halo"></span><span class="rotulo${m.copia ? ' copia' : ''}"><b>${M.esc(m.t)}</b><small>${M.esc(m.s)}</small></span>`;
@@ -32,19 +30,17 @@
   $('#indice').innerHTML = MENU.filter(m => !m.copia).map(m => m.panel ? `<button type="button" data-ventana="${m.panel}">${M.esc(m.t)}</button>` : `<a href="${M.esc(m.href)}">${M.esc(m.t)}</a>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest('[data-ventana]'); if (!b) return; if (b.dataset.ventana === 'buzon' && !enLinks()) history.pushState(null, '', '/links'); Ventanas.abrir(b.dataset.ventana); });
 
-  // becabequitas.com/links es una página propia con los enlaces (links/index.html). Al pinchar el buzón se abre aquí la hoja y se pone /links en la barra;
+  // becabequitas.com/links es una página propia con los enlaces (links/index.html). Al pinchar «Redes» se abre aquí la hoja y se pone /links en la barra;
   // /#redes también abre la hoja. Sin barra final, para que las rutas relativas sigan saliendo de la raíz.
   const enLinks = () => /^\/links\/?$/.test(location.pathname), hojaBuzon = () => document.querySelector('dialog.vn[open][data-v="buzon"]');
   const porEnlace = () => { if (location.hash === '#redes') history.replaceState(null, '', '/links'); if (enLinks()) { if (!hojaBuzon()) Ventanas.abrir('buzon'); return true; } if (hojaBuzon()) Ventanas.cerrar(); return false; };
   addEventListener('hashchange', porEnlace); addEventListener('popstate', porEnlace);
   document.addEventListener('close', e => { if (e.target.matches('dialog.vn') && !e.target.open && enLinks()) history.replaceState(null, '', '/'); }, true);
-  const buzon = new Image(); buzon.id = 'buzon'; buzon.alt = ''; toma.append(buzon); { const [x0, y0, x1, y1] = BUZON.capa; buzon.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`; }
-  // la gente, los Reyes y Cupido pasan por delante del buzón
+  // la gente, los Reyes y Cupido pasan por delante de la calle
   const cvG = document.createElement('canvas'); cvG.id = 'gente'; cvG.setAttribute('aria-hidden', 'true'); toma.append(cvG); const cxG = cvG.getContext('2d');
   // en las temporadas (menos Navidad e invierno) la pared del edificio gris va en una capa aparte, justo encima de la calle: sin ella se ve un hueco en su tejado
   const tejado = new Image(); tejado.id = 'tejado'; tejado.alt = ''; ciudad.after(tejado); tejado.style.cssText = 'left:66%;top:9.967%;width:17%;height:21.005%';
   function ponTejado(n, m) { tejado.classList.remove('on'); if (n === 'normal' || n === 'navidad') { tejado.removeAttribute('src'); return; } tejado.onload = () => tejado.classList.add('on'); tejado.src = `${BASE}tejado-${n}-${m}.webp`; }
-  function ponBuzon(tp, m) { tp = NIEVE.includes(tp) ? 'navidad' : ''; const i = new Image(); i.onload = () => { buzon.src = i.src; buzon.classList.add('on'); }; i.src = `${BASE}buzon-${tp || 'normal'}-${m}.webp`; }
 
   // ---------- la hora en España: día, atardecer o noche ----------
   // salida y puesta de sol aproximadas en Madrid, a mitad de cada mes (hora local)
@@ -70,7 +66,7 @@
     // se prueba el render grande, el pequeño y, si faltan los dos, el de noche
     const n = RENDER[tp] || tp, grande = Math.max(W * (window.devicePixelRatio || 1), 0) > 1750, im = new Image();
     const lista = [grande && `${n}-${m}`, `${n}-${m}-m`, `${n}-noche-m`, `normal-${m}-m`].filter(Boolean); let k = 0;
-    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponBuzon(tp, m); ponTejado(n, m); ponLados(); };
+    im.onload = () => { if (mom !== m || temp !== tp) return; ciudad.src = im.src; ciudad.classList.add('on'); ponTejado(n, m); ponLados(); };
     im.onerror = () => { if (++k < lista.length) im.src = `${BASE}calle-${lista[k]}.webp`; };
     im.src = `${BASE}calle-${lista[0]}.webp`;
     // las flores y los libros tapan parte de los cristales: cada temporada tiene su máscara

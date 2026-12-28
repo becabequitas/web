@@ -63,7 +63,7 @@ window.CONTENIDO = {
   // Mueble bajo: 2 piezas
   ceramica: [
     { titulo: 'Sorbos de La Mancha', anio: '2026', tecnica: 'Barro rojo y barro blanco de baja temperatura, hecho con churros y planchas', modelo: 'assets/ceramica/sorbos-de-la-mancha.glb', recorte: 'assets/img/ceramica/sorbos-de-la-mancha-recorte.webp', historia: 'Quería hacer una obra que reflejase mis raíces. Soy de Ciudad Real y es muy típico el botijo (aunque este instrumento es de varios sitios de España). No se me ocurría mejor pieza que esta para reflejarlo.' },
-    { titulo: 'Use me as you want', anio: '2026', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
+    { titulo: 'Use me as you want', anio: '2026', tecnica: 'Barro blanco y esmaltes de colores, hecho con pellizco', vista: 60, bajar: 25, modelo: 'assets/ceramica/use-me-as-you-want.glb?v=2', recorte: 'assets/img/ceramica/use-me-as-you-want-recorte.webp', historia: 'Es una pieza experimental y con muchos usos posibles, de ahí el nombre. La idea original era hacer una vela.' },
   ],
   // Mueble alto: 1 pieza
   estanteria: { titulo: 'El Pastillero', anio: '2026', tecnica: 'Barro blanco y engobes aguados, hecho con pellizco', vista: 48, radio: '118%', modelo: 'assets/ceramica/el-pastillero.glb', recorte: 'assets/img/ceramica/el-pastillero-recorte.webp', historia: 'Es la primera pieza de la colección «Nostalgia // No te sulfures». Tristemente no es la definitiva, ya que se rompió, pero me parece importante que tenga un espacio en nuestra galería, ya que, para mí, es la colección más importante.' },
@@ -103,7 +103,7 @@ window.CONTENIDO = {
     disponibilidad: 'Mis chats siempre están abiertos ante cualquier idea loca',     // p. ej. 'Acepto encargos y colaboraciones'
   },
 
-  // Redes sociales: salen en la hoja azul del buzón rojo (portada → Redes; la página becabequitas.com/links se cambia aparte, en links/index.html)
+  // Redes sociales: salen en la hoja azul de «Redes» (menú de la portada; la página becabequitas.com/links se cambia aparte, en links/index.html)
   // y en la hoja de papel al pinchar @becabequitas en la tarjeta (portada → Contacto).
   // Solo aparecen las que tienen enlace.
   redes: [
@@ -148,7 +148,7 @@ window.CONTENIDO = {
 
   guia: {
     // en la fachada, la primera vez que se entra
-    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'Y en el buzón rojo de la acera están las redes de Beca.', 'En las demás ventanas vive gente. ¡Fíjate bien, que a veces se asoman!'],
+    fachada: ['¡Hola! Soy Beks. Esta es la casa de Beca.', 'Las ventanas con luz se pueden abrir: el museo está en la puerta; y más arriba, el contacto, las obras, la tienda y, en el tejado, un post-it para dejar tu opinión.', 'Abajo, en «Redes», están las redes de Beca.', 'En las demás ventanas vive gente. ¡Fíjate bien, que a veces se asoman!'],
     nombre: 'Beks',
     // al pinchar a Beks cuando no está hablando
     hola: 'Soy Beks. Pincha una pared o un cuadro y te lo cuento.',
