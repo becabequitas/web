@@ -37,7 +37,7 @@ window.CONTENIDO = {
 
   // La interrogación del final de la pared lleva a tu último reel: pega aquí el enlace.
   // (Mientras esté vacío, lleva a los reels de @becabequitas.)
-  reel: 'https://www.instagram.com/reel/DhTYeU7RgM2/',
+  reel: 'https://www.instagram.com/reel/DhlaEh4xptP/',
 
   // Cuenta atrás debajo de la interrogación: día y hora en que acaba (hora de España)
   estreno: '2027-01-13T00:00:00+01:00',
